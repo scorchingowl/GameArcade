@@ -33,14 +33,27 @@
 <section class="panel library"><h2>🕹️ Game library</h2><div class="tiles"><div class="tile"><span>🏓</span><strong>Pong</strong><small class="muted">Ready to play</small></div><div class="tile"><span>✨</span><strong>Your next game</strong><small class="muted">Coming soon</small></div><div class="tile"><span>🎮</span><strong>Your idea</strong><small class="muted">Coming soon</small></div></div></section>
 <section class="panel library"><div class="gamehead"><h2>❎ Tic-Tac-Toe</h2><span class="muted">LOCAL · 2 PLAYERS</span></div><p class="muted">Take turns placing X and O. Get three in a row to win.</p><div class="ttt-status" id="tttStatus">X goes first</div><div class="ttt-board" id="tttBoard"><button class="ttt-cell" data-cell="0" aria-label="Square 1"></button><button class="ttt-cell" data-cell="1" aria-label="Square 2"></button><button class="ttt-cell" data-cell="2" aria-label="Square 3"></button><button class="ttt-cell" data-cell="3" aria-label="Square 4"></button><button class="ttt-cell" data-cell="4" aria-label="Square 5"></button><button class="ttt-cell" data-cell="5" aria-label="Square 6"></button><button class="ttt-cell" data-cell="6" aria-label="Square 7"></button><button class="ttt-cell" data-cell="7" aria-label="Square 8"></button><button class="ttt-cell" data-cell="8" aria-label="Square 9"></button></div><div class="controls"><button id="tttReset" class="primary">New game</button></div></section><div class="footer">GAMEARCADE · BUILT TO GROW WITH YOUR GAMES</div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 window.addEventListener('error',e=>{const n=document.getElementById('notice');if(n)n.textContent='Game script error: '+(e.message||'Unknown error')+' (refresh the page).';});
 window.addEventListener('unhandledrejection',e=>{const n=document.getElementById('notice');if(n)n.textContent='Game error: '+(e.reason?.message||String(e.reason))+' (refresh the page).';});
 const SUPABASE_URL="https://vbosylcndlbhgpzlczvs.supabase.co";
 const SUPABASE_KEY="sb_publishable_5eTaL2XCmxvZDQ0gcUmh6Q_t4EvTA0q";
 const $=id=>document.getElementById(id);
-const supabase=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+let supabase=null;
+async function ensureSupabase(){
+ if(supabase)return supabase;
+ if(window.supabase?.createClient){supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return supabase;}
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  script.onload=resolve;
+  script.onerror=()=>reject(new Error('Could not load the online service library.'));
+  document.head.appendChild(script);
+ });
+ if(!window.supabase?.createClient)throw new Error('Online service library did not initialise.');
+ supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ return supabase;
+}
 let online=false,channel=null,role=null,room=null,peer=false,started=false,raf=0,last=0;
 let state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,s1:0,s2:0,running:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -80,7 +93,7 @@ $('arena').addEventListener('pointerdown',dragStart);$('arena').addEventListener
 $('start').addEventListener('click',startGame);$('reset').addEventListener('click',reset);
 function code(){return Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X')}
 async function connect(roomCode,asHost){
- if(!supabase){say('Supabase failed to load. Refresh and try again.');return;}
+ try{await ensureSupabase();}catch(error){say('Online play could not load: '+error.message);return;}
  room=roomCode;role=asHost?'host':'guest';online=true;reset();$('modeLabel').textContent='ONLINE · '+role.toUpperCase();$('gameHint').textContent=role==='host'?'You are Player 1. Your friend is Player 2.':'You are Player 2. The host controls Player 1.';
  $('roomCode').textContent=room; $('roleText').textContent='You are '+(asHost?'Player 1 (host)':'Player 2');roomUI(true);
  channel=supabase.channel('pong-'+room,{config:{broadcast:{self:false},presence:{key:Math.random().toString(36).slice(2)}}});
@@ -89,7 +102,7 @@ async function connect(roomCode,asHost){
  channel.on('broadcast',{event:'state'},({payload})=>{if(role==='guest'&&payload){const running=state.running;state={...payload};if(state.running&&!running){last=performance.now();raf=requestAnimationFrame(loop);}if(!state.running&&running)cancelAnimationFrame(raf);render();$('start').textContent=state.running?'Pause':'Start game';}});
  channel.subscribe(async status=>{if(status==='SUBSCRIBED'){await channel.track({name:$('playerName').value.trim()||'Player',joined_at:Date.now()});if(asHost)snapshot();say(asHost?'Room created. Share the code with your friend.':'Joined room. Waiting for the host to start.');}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){say('Could not connect to the room. Check your connection and try again.');}});
 }
-$('create').onclick=async()=>{if(!supabase){say('Could not load the online service.');return;}const c=code();await connect(c,true);};
+$('create').onclick=async()=>{const c=code();await connect(c,true);};
 $('join').onclick=async()=>{const c=$('roomInput').value.trim().toUpperCase();if(c.length!==6){say('Enter the six-character room code.');return;}await connect(c,false);};
 $('leave').onclick=async()=>{if(channel){await supabase.removeChannel(channel);channel=null;}online=false;role=null;room=null;peer=false;roomUI(false);$('modeLabel').textContent='LOCAL · 2 PLAYERS';$('gameHint').textContent='Player 1: W / S · Player 2: ↑ / ↓. On phones, use the paddle buttons or drag on your side.';reset();say('You left the room.');};
 render();
