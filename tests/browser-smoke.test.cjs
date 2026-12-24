@@ -43,6 +43,25 @@ test('real mobile browser runs local Pong without the online service', async () 
     const afterPaddle = await paddle.evaluate(el => el.style.top);
     assert.notEqual(afterPaddle, beforePaddle, 'touching the P1 control should move its paddle');
 
+    // Two independent pointers must be able to drag opposite paddles at once.
+    const beforeP1 = await page.locator('#pad1').evaluate(el => el.style.top);
+    const beforeP2 = await page.locator('#pad2').evaluate(el => el.style.top);
+    await page.locator('#arena').evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const fire = (type, id, x, y) => el.dispatchEvent(new PointerEvent(type, {
+        pointerId: id, pointerType: 'touch', isPrimary: id === 101,
+        bubbles: true, cancelable: true, clientX: x, clientY: y
+      }));
+      fire('pointerdown', 101, r.left + 18, r.top + r.height * .78);
+      fire('pointerdown', 202, r.right - 18, r.top + r.height * .22);
+      fire('pointermove', 101, r.left + 18, r.top + r.height * .68);
+      fire('pointermove', 202, r.right - 18, r.top + r.height * .32);
+      fire('pointerup', 101, r.left + 18, r.top + r.height * .68);
+      fire('pointerup', 202, r.right - 18, r.top + r.height * .32);
+    });
+    assert.notEqual(await page.locator('#pad1').evaluate(el => el.style.top), beforeP1, 'first pointer should move Player 1');
+    assert.notEqual(await page.locator('#pad2').evaluate(el => el.style.top), beforeP2, 'second pointer should move Player 2');
+
     assert.deepEqual(pageErrors, [], 'the page should not throw JavaScript errors');
     await context.close();
   } finally {
