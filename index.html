@@ -65,7 +65,9 @@ render();raf=requestAnimationFrame(loop);
 function move(which,delta){if(which==='p1'&&(online&&role==='guest'))return;if(which==='p2'&&(online&&role==='host'))return;state[which==='p1'?'y1':'y2']=clamp(state[which==='p1'?'y1':'y2']+delta,.02,.79);render();if(online){send('paddle',{which,y:state[which==='p1'?'y1':'y2']});if(role==='host')snapshot();}}
 document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.preventDefault();const p=e.key.toLowerCase()==='w'||e.key==='ArrowUp'?'p1':'p2';move(p,-.045*(p==='p1'&&['s','S'].includes(e.key)||p==='p2'&&e.key==='ArrowDown'?-1:1));}});
 document.querySelectorAll('[data-move]').forEach(b=>{const action=()=>{const v=b.dataset.move;move(v.startsWith('p1')?'p1':'p2',v.endsWith('up')?-.055:.055)};b.addEventListener('pointerdown',e=>{e.preventDefault();action()});});
-$('arena').addEventListener('pointerdown',e=>{const r=$('arena').getBoundingClientRect(),y=clamp((e.clientY-r.top)/r.height-.095,.02,.79);const p=(e.clientX-r.left)<r.width/2?'p1':'p2';if(online&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1')))return;state[p==='p1'?'y1':'y2']=y;render();if(online){send('paddle',{which:p,y});if(role==='host')snapshot();}});
+function dragPaddle(e){const r=$('arena').getBoundingClientRect(),y=clamp((e.clientY-r.top)/r.height-.095,.02,.79);const p=(e.clientX-r.left)<r.width/2?'p1':'p2';if(online&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1')))return;state[p==='p1'?'y1':'y2']=y;render();if(online){send('paddle',{which:p,y});if(role==='host')snapshot();}} 
+$('arena').addEventListener('pointerdown',e=>{ $('arena').setPointerCapture(e.pointerId);dragPaddle(e);});
+$('arena').addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')dragPaddle(e);});
 $('start').onclick=startGame;$('reset').onclick=reset;
 function code(){return Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X')}
 async function connect(roomCode,asHost){
