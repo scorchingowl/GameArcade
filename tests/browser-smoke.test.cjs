@@ -50,3 +50,42 @@ test('real mobile browser runs local Pong without the online service', async () 
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+
+test('published GitHub Pages site runs both games on a mobile browser', { skip: !process.env.GAMEARCADE_URL }, async () => {
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true
+    });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.route('**/supabase-js@2', route => route.abort());
+    await page.goto(process.env.GAMEARCADE_URL + '?live-check=' + Date.now(), { waitUntil: 'networkidle' });
+
+    const square = page.locator('[data-cell="0"]');
+    await square.tap();
+    assert.equal(await square.textContent(), 'X', 'published Tic-Tac-Toe should respond to a tap');
+
+    const ball = page.locator('#ball');
+    const beforeBall = await ball.evaluate(el => el.style.left);
+    await page.locator('#start').tap();
+    await page.waitForTimeout(250);
+    assert.notEqual(await ball.evaluate(el => el.style.left), beforeBall, 'published Pong should start and move');
+
+    const paddle = page.locator('#pad1');
+    const beforePaddle = await paddle.evaluate(el => el.style.top);
+    await page.getByRole('button', { name: '▲ P1' }).tap();
+    assert.notEqual(await paddle.evaluate(el => el.style.top), beforePaddle, 'published paddle control should respond');
+
+    assert.deepEqual(pageErrors, [], 'published page should not throw JavaScript errors');
+    await context.close();
+  } finally {
+    if (browser) await browser.close();
+  }
+});
