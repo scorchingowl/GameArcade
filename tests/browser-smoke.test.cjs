@@ -39,7 +39,7 @@ test('real mobile browser runs local Pong without the online service', async () 
 
     const paddle = page.locator('#pad1');
     const beforePaddle = await paddle.evaluate(el => el.style.top);
-    await page.getByRole('button', { name: '▲ P1' }).tap();
+    await page.getByRole('button', { name: 'Player 1 move up' }).tap();
     const afterPaddle = await paddle.evaluate(el => el.style.top);
     assert.notEqual(afterPaddle, beforePaddle, 'touching the P1 control should move its paddle');
 
@@ -99,7 +99,7 @@ test('published GitHub Pages site runs both games on a mobile browser', { skip: 
 
     const paddle = page.locator('#pad1');
     const beforePaddle = await paddle.evaluate(el => el.style.top);
-    await page.getByRole('button', { name: '▲ P1' }).tap();
+    await page.getByRole('button', { name: 'Player 1 move up' }).tap();
     assert.notEqual(await paddle.evaluate(el => el.style.top), beforePaddle, 'published paddle control should respond');
 
     assert.deepEqual(pageErrors, [], 'published page should not throw JavaScript errors');
