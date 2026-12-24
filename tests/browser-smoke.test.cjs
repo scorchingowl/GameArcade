@@ -62,6 +62,27 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.notEqual(await page.locator('#pad1').evaluate(el => el.style.top), beforeP1, 'first pointer should move Player 1');
     assert.notEqual(await page.locator('#pad2').evaluate(el => el.style.top), beforeP2, 'second pointer should move Player 2');
 
+    // Two separate fingers must also hold the two on-screen controls simultaneously.
+    const buttonP1 = await page.locator('#pad1').evaluate(el => el.style.top);
+    const buttonP2 = await page.locator('#pad2').evaluate(el => el.style.top);
+    const p1Up = page.getByRole('button', { name: 'Player 1 move up' });
+    const p2Down = page.getByRole('button', { name: 'Player 2 move down' });
+    await p1Up.evaluate(el => el.dispatchEvent(new PointerEvent('pointerdown', {
+      pointerId: 301, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true
+    })));
+    await p2Down.evaluate(el => el.dispatchEvent(new PointerEvent('pointerdown', {
+      pointerId: 302, pointerType: 'touch', isPrimary: false, bubbles: true, cancelable: true
+    })));
+    await page.waitForTimeout(150);
+    await p1Up.evaluate(el => el.dispatchEvent(new PointerEvent('pointerup', {
+      pointerId: 301, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true
+    })));
+    await p2Down.evaluate(el => el.dispatchEvent(new PointerEvent('pointerup', {
+      pointerId: 302, pointerType: 'touch', isPrimary: false, bubbles: true, cancelable: true
+    })));
+    assert.notEqual(await page.locator('#pad1').evaluate(el => el.style.top), buttonP1, 'first finger should hold Player 1 control');
+    assert.notEqual(await page.locator('#pad2').evaluate(el => el.style.top), buttonP2, 'second finger should hold Player 2 control');
+
     assert.deepEqual(pageErrors, [], 'the page should not throw JavaScript errors');
     await context.close();
   } finally {
