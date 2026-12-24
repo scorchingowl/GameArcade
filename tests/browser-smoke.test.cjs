@@ -1,0 +1,52 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('/tmp/gamearcade-browser/node_modules/playwright');
+
+test('real mobile browser runs local Pong without the online service', async () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'));
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(html);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true
+    });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+
+    // Deliberately block Supabase: local play must not depend on the online service.
+    await page.route('**/supabase-js@2', route => route.abort());
+    await page.goto(`http://127.0.0.1:${server.address().port}`);
+
+    const ball = page.locator('#ball');
+    const beforeBall = await ball.evaluate(el => el.style.left);
+    await page.getByRole('button', { name: 'Start game' }).tap();
+    await page.waitForTimeout(250);
+    const afterBall = await ball.evaluate(el => el.style.left);
+    assert.notEqual(afterBall, beforeBall, 'Start should move the ball in a real browser');
+
+    const paddle = page.locator('#pad1');
+    const beforePaddle = await paddle.evaluate(el => el.style.top);
+    await page.getByRole('button', { name: '▲ P1' }).tap();
+    const afterPaddle = await paddle.evaluate(el => el.style.top);
+    assert.notEqual(afterPaddle, beforePaddle, 'touching the P1 control should move its paddle');
+
+    assert.deepEqual(pageErrors, [], 'the page should not throw JavaScript errors');
+    await context.close();
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
