@@ -133,7 +133,7 @@ async function connect(roomCode,asHost){
  channel.subscribe(async(status,error)=>{if(status==='SUBSCRIBED'){await channel.track({name:$('playerName').value.trim()||'Player',joined_at:Date.now()});if(asHost)snapshot();say(asHost?'Room created. Share the code with your friend.':'Joined room. Waiting for the host to start.');}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){const detail=error?.message||error?.code||status;say('Online connection failed ('+status+'): '+detail);online=false;role=null;roomUI(false);}});
 }
 async function copyRoomCode(){const value=$('roomCode').textContent;if(!value||value==='------')return;try{await navigator.clipboard.writeText(value);$('copyCode').textContent='Copied!';say('Invite code copied. Send it to your friend.');}catch(_){const field=document.createElement('textarea');field.value=value;document.body.appendChild(field);field.select();try{document.execCommand('copy');$('copyCode').textContent='Copied!';say('Invite code copied. Send it to your friend.');}catch(__){say('Your room code is '+value+'. Copy it to invite your friend.');}field.remove();}}
-$('copyCode').addEventListener('click',copyRoomCode);
+$('copyCode')?.addEventListener('click',copyRoomCode);
 $('roomInput').addEventListener('input',()=>{$('roomInput').value=$('roomInput').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
 $('create').onclick=async()=>{const c=code();await connect(c,true);};
 $('join').onclick=async()=>{const c=$('roomInput').value.trim().toUpperCase();if(c.length!==6){say('Enter the six-character room code.');return;}await connect(c,false);};
