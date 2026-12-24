@@ -43,16 +43,29 @@ let supabase=null;
 async function ensureSupabase(){
  if(supabase)return supabase;
  if(window.supabase?.createClient){supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return supabase;}
- await new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-  script.onload=resolve;
-  script.onerror=()=>reject(new Error('Could not load the online service library.'));
-  document.head.appendChild(script);
- });
- if(!window.supabase?.createClient)throw new Error('Online service library did not initialise.');
- supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- return supabase;
+ const sources=[
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+  'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'
+ ];
+ let lastError=null;
+ for(const src of sources){
+  try{
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=src;
+    script.async=true;
+    script.onload=resolve;
+    script.onerror=()=>reject(new Error('Could not download '+new URL(src).hostname));
+    document.head.appendChild(script);
+   });
+   if(window.supabase?.createClient){
+    supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    return supabase;
+   }
+   lastError=new Error('The file loaded from '+new URL(src).hostname+' but did not expose the Supabase client.');
+  }catch(error){lastError=error;}
+ }
+ throw new Error((lastError?.message||'Supabase library unavailable')+' Try disabling content blockers or using Chrome.');
 }
 let online=false,channel=null,role=null,room=null,peer=false,started=false,raf=0,last=0;
 let state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,s1:0,s2:0,running:false};
