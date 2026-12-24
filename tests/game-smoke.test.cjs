@@ -14,9 +14,7 @@ class FakeElement {
     this.listeners = {};
     this.classList = { toggle() {} };
   }
-  addEventListener(type, fn) {
-    (this.listeners[type] ||= []).push(fn);
-  }
+  addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
   dispatch(type, extra = {}) {
     for (const fn of this.listeners[type] || []) fn({
       type, preventDefault() {}, pointerId: 1, clientX: 10, clientY: 10, ...extra
@@ -38,13 +36,10 @@ function loadGame() {
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new FakeElement(id)]));
   elements.start.textContent = 'Start game';
-  elements.roomInfo.classList = { toggle() {} };
-
+  elements.notice.textContent = 'Online play is ready to connect. Create a room to invite a friend.';
   const moveButtons = [
-    new FakeElement('', { move: 'p1up' }),
-    new FakeElement('', { move: 'p1down' }),
-    new FakeElement('', { move: 'p2up' }),
-    new FakeElement('', { move: 'p2down' })
+    new FakeElement('', { move: 'p1up' }), new FakeElement('', { move: 'p1down' }),
+    new FakeElement('', { move: 'p2up' }), new FakeElement('', { move: 'p2down' })
   ];
   const cells = Array.from({ length: 9 }, (_, i) => new FakeElement('', { cell: String(i) }));
   const documentListeners = {};
@@ -57,14 +52,9 @@ function loadGame() {
       return [];
     }
   };
-  let rafId = 0;
+  let rafId = 0, clock = 1000;
   const rafCallbacks = new Map();
-  const windowListeners = {};
-  const window = {
-    supabase: undefined,
-    addEventListener(type, fn) { (windowListeners[type] ||= []).push(fn); }
-  };
-  let clock = 1000;
+  const window = { supabase: undefined, addEventListener() {} };
   const context = {
     window, document, console, Math, Date,
     performance: { now: () => clock },
