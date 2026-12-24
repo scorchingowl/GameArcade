@@ -77,7 +77,7 @@ if(!online||role==='host'){
 }
 render();raf=requestAnimationFrame(loop);
 }
-function move(which,delta){if(which==='p1'&&(online&&role==='guest'))return;if(which==='p2'&&(online&&role==='host'))return;state[which==='p1'?'y1':'y2']=clamp(state[which==='p1'?'y1':'y2']+delta,.02,.79);render();if(online){send('paddle',{which,y:state[which==='p1'?'y1':'y2']});if(role==='host')snapshot();}}
+function move(which,delta){if(which==='p1'&&(online&&role==='guest'))return;if(which==='p2'&&(online&&role==='host'))return;state[which==='p1'?'y1':'y2']=clamp(state[which==='p1'?'y1':'y2']+delta,0,.95);render();if(online){send('paddle',{which,y:state[which==='p1'?'y1':'y2']});if(role==='host')snapshot();}}
 document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.preventDefault();const p=e.key.toLowerCase()==='w'||e.key==='ArrowUp'?'p1':'p2';move(p,-.045*(p==='p1'&&['s','S'].includes(e.key)||p==='p2'&&e.key==='ArrowDown'?-1:1));}});
 const activePaddlePointers=new Map();
 let dragging=null;
@@ -109,7 +109,7 @@ document.querySelectorAll('[data-move]').forEach(btn=>{
  });
 });
 function dragStart(e){e.preventDefault();const r=$('arena').getBoundingClientRect();const p=e.clientX-r.left<r.width/2?'p1':'p2';if(online&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1')))return;dragging={id:e.pointerId,which:p};try{$('arena').setPointerCapture(e.pointerId);}catch(_){}dragMove(e);}
-function dragMove(e){if(!dragging||e.pointerId!==dragging.id)return;e.preventDefault();const r=$('arena').getBoundingClientRect(),y=clamp((e.clientY-r.top)/r.height-.095,.02,.79),p=dragging.which;state[p==='p1'?'y1':'y2']=y;render();if(online){send('paddle',{which:p,y});if(role==='host')snapshot();}}
+function dragMove(e){if(!dragging||e.pointerId!==dragging.id)return;e.preventDefault();const r=$('arena').getBoundingClientRect(),y=clamp((e.clientY-r.top)/r.height-.095,0,.95),p=dragging.which;state[p==='p1'?'y1':'y2']=y;render();if(online){send('paddle',{which:p,y});if(role==='host')snapshot();}}
 function dragEnd(e){if(dragging&&e.pointerId===dragging.id)dragging=null;}
 $('arena').addEventListener('pointerdown',dragStart);$('arena').addEventListener('pointermove',dragMove);$('arena').addEventListener('pointerup',dragEnd);$('arena').addEventListener('pointercancel',dragEnd);
 $('start').addEventListener('click',startGame);$('reset').addEventListener('click',reset);
@@ -122,7 +122,7 @@ async function connect(roomCode,asHost){
  channel.on('presence',{event:'sync'},()=>{const users=channel.presenceState();peer=Object.keys(users).length>1;say(peer?'Friend connected. Ready to play!':'Room created. Waiting for player 2…');});
  channel.on('broadcast',{event:'paddle'},({payload})=>{if(!payload)return;if(payload.which==='p1')state.y1=payload.y;else state.y2=payload.y;render();if(role==='host')snapshot();});
  channel.on('broadcast',{event:'state'},({payload})=>{if(role==='guest'&&payload){const running=state.running;state={...payload};if(state.running&&!running){last=performance.now();raf=requestAnimationFrame(loop);}if(!state.running&&running)cancelAnimationFrame(raf);render();$('start').textContent=state.running?'Pause':'Start game';}});
- channel.subscribe(async status=>{if(status==='SUBSCRIBED'){await channel.track({name:$('playerName').value.trim()||'Player',joined_at:Date.now()});if(asHost)snapshot();say(asHost?'Room created. Share the code with your friend.':'Joined room. Waiting for the host to start.');}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){say('Could not connect to the room. Check your connection and try again.');}});
+ channel.subscribe(async(status,error)=>{if(status==='SUBSCRIBED'){await channel.track({name:$('playerName').value.trim()||'Player',joined_at:Date.now()});if(asHost)snapshot();say(asHost?'Room created. Share the code with your friend.':'Joined room. Waiting for the host to start.');}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){const detail=error?.message||error?.code||status;say('Online connection failed ('+status+'): '+detail);online=false;role=null;roomUI(false);}});
 }
 $('create').onclick=async()=>{const c=code();await connect(c,true);};
 $('join').onclick=async()=>{const c=$('roomInput').value.trim().toUpperCase();if(c.length!==6){say('Enter the six-character room code.');return;}await connect(c,false);};
