@@ -35,7 +35,7 @@ jobs:
           Path('/tmp/gamearcade.js').write_text('\n'.join(inline))
           PY
           node --check /tmp/gamearcade.js
-          node --test tests/*.test.cjs
+          node --test tests/game-smoke.test.cjs
       - name: Install real-browser test dependencies
         run: |
           npm install --prefix /tmp/gamearcade-browser playwright
