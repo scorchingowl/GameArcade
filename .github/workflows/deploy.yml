@@ -28,9 +28,11 @@ jobs:
           from pathlib import Path
           import re
           html = Path('index.html').read_text()
-          scripts = re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html)
+          scripts = re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>', html)
           inline = [s for s in scripts if s.strip()]
-          Path('/tmp/gamearcade.js').write_text('\\n'.join(inline))
+          if not inline:
+              raise SystemExit("No inline game JavaScript was found")
+          Path('/tmp/gamearcade.js').write_text('\n'.join(inline))
           PY
           node --check /tmp/gamearcade.js
       - name: Upload website
