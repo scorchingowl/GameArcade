@@ -125,7 +125,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 
 </section>
 </div>
-<section class="panel library" id="tic-tac-toe"><div class="gamehead"><div><div class="eyebrow">ANOTHER ROUND?</div><h2>❎ Tic-Tac-Toe</h2></div><span class="mode-pill">LOCAL · 2 PLAYERS</span></div><p class="muted">Take turns. First to get three in a row wins.</p><div class="ttt-status" id="tttStatus">X goes first</div><div class="ttt-board" id="tttBoard"><button class="ttt-cell" data-cell="0" aria-label="Square 1"></button><button class="ttt-cell" data-cell="1" aria-label="Square 2"></button><button class="ttt-cell" data-cell="2" aria-label="Square 3"></button><button class="ttt-cell" data-cell="3" aria-label="Square 4"></button><button class="ttt-cell" data-cell="4" aria-label="Square 5"></button><button class="ttt-cell" data-cell="5" aria-label="Square 6"></button><button class="ttt-cell" data-cell="6" aria-label="Square 7"></button><button class="ttt-cell" data-cell="7" aria-label="Square 8"></button><button class="ttt-cell" data-cell="8" aria-label="Square 9"></button></div><div class="controls"><button id="tttReset" class="primary">New game</button></div></section><div class="footer">A LITTLE FRIENDLY COMPETITION · SCORCHED OWL</div>
+<section class="panel library" id="tic-tac-toe"><div class="gamehead"><div><div class="eyebrow">ANOTHER ROUND?</div><h2>❎ Tic-Tac-Toe</h2></div><span class="mode-pill">LOCAL · 2 PLAYERS</span></div><p class="muted">Take turns. First to get three in a row wins.</p><div class="ttt-status" id="tttStatus" role="status" aria-live="polite">X goes first</div><div class="ttt-board" id="tttBoard"><button class="ttt-cell" data-cell="0" aria-label="Square 1"></button><button class="ttt-cell" data-cell="1" aria-label="Square 2"></button><button class="ttt-cell" data-cell="2" aria-label="Square 3"></button><button class="ttt-cell" data-cell="3" aria-label="Square 4"></button><button class="ttt-cell" data-cell="4" aria-label="Square 5"></button><button class="ttt-cell" data-cell="5" aria-label="Square 6"></button><button class="ttt-cell" data-cell="6" aria-label="Square 7"></button><button class="ttt-cell" data-cell="7" aria-label="Square 8"></button><button class="ttt-cell" data-cell="8" aria-label="Square 9"></button></div><div class="controls"><button id="tttReset" class="primary">New game</button></div></section><div class="footer">A LITTLE FRIENDLY COMPETITION · SCORCHED OWL</div>
 </main>
 <script>
 window.addEventListener('error',e=>{const n=document.getElementById('notice');if(n)n.textContent='Game script error: '+(e.message||'Unknown error')+' (refresh the page).';});
@@ -158,7 +158,7 @@ async function ensureSupabase(){
  }
  throw new Error((lastError?.message||'Supabase library unavailable')+' Try disabling content blockers or using Chrome.');
 }
-let online=false,channel=null,role=null,room=null,peer=false,started=false,raf=0,last=0,guestPaddleTouched=false;
+let online=false,channel=null,role=null,room=null,peer=false,raf=0,last=0,guestPaddleTouched=false;
 let state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,s1:0,s2:0,running:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function render(){ $('pad1').style.top=(state.y1*81+2)+'%';$('pad2').style.top=(state.y2*81+2)+'%';$('ball').style.left=(state.bx*100)+'%';$('ball').style.top=(state.by*100)+'%';$('s1').textContent=state.s1;$('s2').textContent=state.s2;}
@@ -166,9 +166,9 @@ function say(t){$('notice').textContent=t}
 function roomUI(on){$('roomInfo').classList.toggle('hide',!on);$('create').disabled=on;$('join').disabled=on;$('leave').disabled=!on;$('connection').textContent=on?'● '+(peer?'FRIEND CONNECTED':'ROOM OPEN'):'● READY';document.querySelectorAll('[data-move]').forEach(btn=>{const p=btn.dataset.move.startsWith('p1')?'p1':'p2';btn.disabled=on&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1'));});$('copyCode').textContent='Copy code';}
 function send(type,payload){if(channel)channel.send({type:'broadcast',event:type,payload});}
 function snapshot(){send('state',{...state});}
-function stopGame(){state.running=false;started=false;$('start').textContent='Start game';cancelAnimationFrame(raf);render();if(online)snapshot();}
+function stopGame(){state.running=false;$('start').textContent='Start game';cancelAnimationFrame(raf);render();if(online)snapshot();}
 function reset(){state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,s1:0,s2:0,running:false};stopGame();$('start').textContent='Start game';render();if(online)snapshot();}
-function startGame(){if(online&&role==='guest'){say('The host starts the game.');return;}if(!state.running){state.running=true;started=true;$('start').textContent='Pause';last=performance.now();raf=requestAnimationFrame(loop);if(online)snapshot();}else{stopGame();}}
+function startGame(){if(online&&role==='guest'){say('The host starts the game.');return;}if(!state.running){state.running=true;$('start').textContent='Pause';last=performance.now();raf=requestAnimationFrame(loop);if(online)snapshot();}else{stopGame();}}
 function loop(now){if(!state.running)return;const dt=Math.min((now-last)/1000,.04);last=now;
 if(!online||role==='host'){
  state.bx+=state.vx*dt;state.by+=state.vy*dt;
