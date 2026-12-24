@@ -52,14 +52,14 @@ async function ensureSupabase(){
     script.src=src;
     script.async=true;
     script.onload=resolve;
-    script.onerror=()=>reject(new Error('Could not download '+new URL(src).hostname));
+    script.onerror=()=>reject(new Error('Could not download '+new URL(src,document.baseURI).hostname));
     document.head.appendChild(script);
    });
    if(window.supabase?.createClient){
     supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
     return supabase;
    }
-   lastError=new Error('The file loaded from '+new URL(src).hostname+' but did not expose the Supabase client.');
+   lastError=new Error('The file loaded from '+new URL(src,document.baseURI).hostname+' but did not expose the Supabase client.');
   }catch(error){lastError=error;}
  }
  throw new Error((lastError?.message||'Supabase library unavailable')+' Try disabling content blockers or using Chrome.');
