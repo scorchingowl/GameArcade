@@ -20,7 +20,7 @@
 <script>
 (()=> {
 const N=5,dirs=[{x:0,y:-1,a:'↑',name:'up'},{x:1,y:0,a:'→',name:'right'},{x:0,y:1,a:'↓',name:'down'},{x:-1,y:0,a:'←',name:'left'}];
-let board=[],turn='E',selected=null,winner=null,history=[];
+let board=[],turn='E',selected=null,selectedDir=0,winner=null,history=[];
 const $=id=>document.getElementById(id),idx=(x,y)=>y*N+x,inside=(x,y)=>x>=0&&x<N&&y>=0&&y<N;
 function initial(){board=Array(N*N).fill(null);[1,2,3].forEach(x=>board[idx(x,2)]={type:'rock'});turn='E';selected=null;winner=null;history=[];render();say("Elephants move first. Select an animal or deploy from reserve.");}
 function clone(){return JSON.parse(JSON.stringify({board,turn,winner}));}
@@ -39,31 +39,31 @@ $('selectElephant').disabled=!!winner||turn!=='E'||ownerCount('E')>=5;$('selectR
 $('board').innerHTML='';
 board.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='cell'+(p?.type==='rock'?' rock':'')+(selected===i?' selected':'')+(legalTargets(i).includes(i)?' target':'');b.setAttribute('aria-label',cellLabel(p,i));b.dataset.index=i;if(p){b.textContent=p.type==='rock'?'🪨':p.type==='E'?'🐘':'🦏';if(p.type!=='rock'){const a=document.createElement('span');a.className='arrow';a.textContent=dirs[p.dir].a;b.appendChild(a);}}b.addEventListener('click',()=>cellClick(i));$('board').appendChild(b);});
 $('selectionTitle').textContent=selected===null?'No animal selected':selected==='E'?'Elephant reserve':selected==='R'?'Rhino reserve':playerName(board[selected]?.type||turn)+' selected';
-$('selectionHelp').textContent=selected===null?'Select one of your animals on the board, or choose your reserve to deploy an animal onto an empty edge space.':selected==='E'||selected==='R'?'Tap an empty edge square to bring an animal onto the board.': 'Tap an adjacent empty square to move, or the square in front to attempt a push. Use rotate to change its facing.';
-const active=selected!==null&&selected!=='E'&&selected!=='R'&&!winner&&board[selected]?.type===turn;
+$('selectionHelp').textContent=selected===null?'Select one of your animals on the board, or choose your reserve to deploy an animal onto an empty edge space.':selected==='E'||selected==='R'?'Tap an empty edge square to deploy. Set its facing with the turn buttons first.': 'Tap an adjacent empty square to move, or the square in front to attempt a push. Use rotate to change its facing.';
+const active=selected!==null&&!winner&&(selected==='E'||selected==='R'||board[selected]?.type===turn);
 $('rotateLeft').disabled=!active;$('rotateRight').disabled=!active;$('returnSupply').disabled=!active||!isEdge(selected);
 $('undo').disabled=!history.length||!!winner;
 }
 function cellLabel(p,i){const x=i%N+1,y=Math.floor(i/N)+1;return 'Row '+y+', column '+x+': '+(!p?'empty':p.type==='rock'?'rock':playerName(p.type)+' facing '+dirs[p.dir].name);}
 function isEdge(i){return i%N===0||i%N===N-1||Math.floor(i/N)===0||Math.floor(i/N)===N-1;}
 function legalTargets(i){if(selected===null||selected==='E'||selected==='R'||winner||!board[i])return[];return[];}
-function endTurn(){selected=null;turn=other(turn);render();}
+function endTurn(){selected=null;selectedDir=0;turn=other(turn);render();}
 function cellClick(i){
 if(winner)return;
 const p=board[i];
-if(selected===null){if(p&&p.type===turn){selected=i;render();}else say('Select one of your own animals first.');return;}
+if(selected===null){if(p&&p.type===turn){selected=i;selectedDir=p.dir;render();}else say('Select one of your own animals first.');return;}
 if(selected==='E'||selected==='R'){
  if(turn!==selected)return;
  if(p||!isEdge(i)){say('Animals enter on an empty edge square.');return;}
- save();board[i]=animal(turn,0);endTurn();say(playerName(other(turn))+' to play.');return;
+ save();board[i]=animal(turn,selectedDir);endTurn();say(playerName(turn)+' to play.');return;
 }
 if(i===selected){selected=null;render();return;}
 const sx=selected%N,sy=Math.floor(selected/N),x=i%N,y=Math.floor(i/N),dx=x-sx,dy=y-sy;
-if(Math.abs(dx)+Math.abs(dy)!==1){if(p&&p.type===turn){selected=i;render();}else say('Choose an adjacent square.');return;}
-if(!p){save();board[i]=board[selected];board[selected]=null;endTurn();say(playerName(other(turn))+' to play.');return;}
+if(Math.abs(dx)+Math.abs(dy)!==1){if(p&&p.type===turn){selected=i;selectedDir=p.dir;render();}else say('Choose an adjacent square.');return;}
+if(!p){save();board[i]=board[selected];board[selected]=null;endTurn();say(playerName(turn)+' to play.');return;}
 const dir=dirs[board[selected].dir];
 if(dx!==dir.x||dy!==dir.y){say('To push, move forwards in the direction your animal is facing. Rotate first if needed.');return;}
-if(tryPush(selected,dx,dy)){save();const result=pushLine(selected,dx,dy);if(result.winner){winner=result.winner;selected=null;render();say(playerName(winner)+' win! A rock has been pushed off the board.');}else{endTurn();say(playerName(other(turn))+' to play.');}return;}
+if(tryPush(selected,dx,dy)){save();const result=pushLine(selected,dx,dy);if(result.winner){winner=result.winner;selected=null;render();say(playerName(winner)+' win! A rock has been pushed off the board.');}else{endTurn();say(playerName(turn)+' to play.');}return;}
 say('Not enough pushing strength. Turn or reposition your animals first.');
 }
 function pushLine(from,dx,dy){
@@ -78,18 +78,18 @@ return{winner};
 function tryPush(from,dx,dy){
 const chain=[];let x=from%N+dx,y=Math.floor(from/N)+dy;
 while(inside(x,y)&&board[idx(x,y)]){chain.push(board[idx(x,y)]);x+=dx;y+=dy;}
-const rocks=chain.filter(p=>p.type==='rock').length;if(!rocks)return false;
+const rocks=chain.filter(p=>p.type==='rock').length;if(!chain.length)return false;
 const dir=dirs.findIndex(d=>d.x===dx&&d.y===dy);let strength=1;
 for(const p of chain)if(p.type!=='rock'){if(p.dir===dir)strength++;else if(p.dir===(dir+2)%4)strength--;}
-return strength>=rocks;
+return rocks?strength>=rocks:strength>0;
 }
-function rotate(delta){if(selected===null||selected==='E'||selected==='R'||winner)return;save();board[selected].dir=(board[selected].dir+delta+4)%4;endTurn();say(playerName(other(turn))+' to play.');}
-$('selectElephant').onclick=()=>{if(turn==='E'&&!winner){selected='E';render();}};
-$('selectRhino').onclick=()=>{if(turn==='R'&&!winner){selected='R';render();}};
+function rotate(delta){if(selected===null||winner)return;if(selected==='E'||selected==='R'){selectedDir=(selectedDir+delta+4)%4;render();say('New '+playerName(turn).toLowerCase()+'s will face '+dirs[selectedDir].name+'.');return;}save();board[selected].dir=(board[selected].dir+delta+4)%4;endTurn();say(playerName(turn)+' to play.');}
+$('selectElephant').onclick=()=>{if(turn==='E'&&!winner){selected='E';selectedDir=0;render();}};
+$('selectRhino').onclick=()=>{if(turn==='R'&&!winner){selected='R';selectedDir=0;render();}};
 $('rotateLeft').onclick=()=>rotate(3);$('rotateRight').onclick=()=>rotate(1);
 $('returnSupply').onclick=()=>{if(typeof selected!=='number'||!isEdge(selected)||winner)return;save();board[selected]=null;endTurn();say(playerName(other(turn))+' to play.');};
 $('newGame').onclick=initial;
-$('undo').onclick=()=>{if(!history.length||winner)return;const s=history.pop();board=s.board;turn=s.turn;winner=s.winner;selected=null;render();say('Last turn undone.');};
+$('undo').onclick=()=>{if(!history.length||winner)return;const s=history.pop();board=s.board;turn=s.turn;winner=s.winner;selected=null;selectedDir=0;render();say('Last turn undone.');};
 initial();
 })();
 </script></body></html>
