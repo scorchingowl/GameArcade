@@ -6,7 +6,7 @@ const path = require('node:path');
 const { chromium } = require('/tmp/gamearcade-browser/node_modules/playwright');
 
 test('real mobile browser runs local Pong without the online service', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')) };
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')) };
   const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end(pages[new URL(req.url, 'http://localhost').pathname] || pages['/']);
