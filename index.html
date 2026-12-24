@@ -43,10 +43,7 @@ let supabase=null;
 async function ensureSupabase(){
  if(supabase)return supabase;
  if(window.supabase?.createClient){supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return supabase;}
- const sources=[
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
-  'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'
- ];
+ const sources=['supabase.min.js'];
  let lastError=null;
  for(const src of sources){
   try{
