@@ -69,7 +69,7 @@ let state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,s1:0,s2:0,running:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function render(){ $('pad1').style.top=(state.y1*81+2)+'%';$('pad2').style.top=(state.y2*81+2)+'%';$('ball').style.left=(state.bx*100)+'%';$('ball').style.top=(state.by*100)+'%';$('s1').textContent=state.s1;$('s2').textContent=state.s2;}
 function say(t){$('notice').textContent=t}
-function roomUI(on){$('roomInfo').classList.toggle('hide',!on);$('create').disabled=on;$('join').disabled=on;$('leave').disabled=!on;$('connection').textContent=on?'● ROOM CONNECTED':'● ARCADE READY';}
+function roomUI(on){$('roomInfo').classList.toggle('hide',!on);$('create').disabled=on;$('join').disabled=on;$('leave').disabled=!on;$('connection').textContent=on?'● ROOM CONNECTED':'● ARCADE READY';document.querySelectorAll('[data-move]').forEach(btn=>{const p=btn.dataset.move.startsWith('p1')?'p1':'p2';btn.disabled=on&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1'));});}
 function send(type,payload){if(channel)channel.send({type:'broadcast',event:type,payload});}
 function snapshot(){send('state',{...state});}
 function stopGame(){state.running=false;started=false;$('start').textContent='Start game';cancelAnimationFrame(raf);render();if(online)snapshot();}
@@ -87,8 +87,8 @@ if(!online||role==='host'){
 }
 render();raf=requestAnimationFrame(loop);
 }
-function move(which,delta){if(which==='p1'&&(online&&role==='guest'))return;if(which==='p2'&&(online&&role==='host'))return;state[which==='p1'?'y1':'y2']=clamp(state[which==='p1'?'y1':'y2']+delta,0,.95);render();if(online){send('paddle',{which,y:state[which==='p1'?'y1':'y2']});if(role==='host')snapshot();}}
-document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.preventDefault();const p=e.key.toLowerCase()==='w'||e.key==='ArrowUp'?'p1':'p2';move(p,-.045*(p==='p1'&&['s','S'].includes(e.key)||p==='p2'&&e.key==='ArrowDown'?-1:1));}});
+function move(which,delta){if(online&&((role==='host'&&which!=='p1')||(role==='guest'&&which!=='p2')))return;state[which==='p1'?'y1':'y2']=clamp(state[which==='p1'?'y1':'y2']+delta,0,.95);render();if(online){if(role==='host')snapshot();else send('paddle',{which:'p2',y:state.y2});}}
+document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.preventDefault();const p=['w','W','s','S'].includes(e.key)?'p1':'p2';const down=['s','S','ArrowDown'].includes(e.key);move(p,down?.045:-.045);}});
 const activePaddlePointers=new Map();
 let dragging=null;
 function applyMove(which,delta){move(which,delta);}
@@ -130,13 +130,13 @@ async function connect(roomCode,asHost){
  $('roomCode').textContent=room; $('roleText').textContent='You are '+(asHost?'Player 1 (host)':'Player 2');roomUI(true);
  channel=supabase.channel('pong-'+room,{config:{broadcast:{self:false},presence:{key:Math.random().toString(36).slice(2)}}});
  channel.on('presence',{event:'sync'},()=>{const users=channel.presenceState();peer=Object.keys(users).length>1;say(peer?'Friend connected. Ready to play!':'Room created. Waiting for player 2…');});
- channel.on('broadcast',{event:'paddle'},({payload})=>{if(!payload)return;if(payload.which==='p1')state.y1=payload.y;else state.y2=payload.y;render();if(role==='host')snapshot();});
+ channel.on('broadcast',{event:'paddle'},({payload})=>{if(role!=='host'||!payload||payload.which!=='p2'||!Number.isFinite(payload.y))return;state.y2=clamp(payload.y,0,.95);render();snapshot();});
  channel.on('broadcast',{event:'state'},({payload})=>{if(role==='guest'&&payload){const running=state.running;state={...payload};if(state.running&&!running){last=performance.now();raf=requestAnimationFrame(loop);}if(!state.running&&running)cancelAnimationFrame(raf);render();$('start').textContent=state.running?'Pause':'Start game';}});
  channel.subscribe(async(status,error)=>{if(status==='SUBSCRIBED'){await channel.track({name:$('playerName').value.trim()||'Player',joined_at:Date.now()});if(asHost)snapshot();say(asHost?'Room created. Share the code with your friend.':'Joined room. Waiting for the host to start.');}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){const detail=error?.message||error?.code||status;say('Online connection failed ('+status+'): '+detail);online=false;role=null;roomUI(false);}});
 }
 $('create').onclick=async()=>{const c=code();await connect(c,true);};
 $('join').onclick=async()=>{const c=$('roomInput').value.trim().toUpperCase();if(c.length!==6){say('Enter the six-character room code.');return;}await connect(c,false);};
-$('leave').onclick=async()=>{if(channel){await supabase.removeChannel(channel);channel=null;}online=false;role=null;room=null;peer=false;roomUI(false);$('modeLabel').textContent='LOCAL · 2 PLAYERS';$('gameHint').textContent='Player 1: W / S · Player 2: ↑ / ↓. On phones, use the paddle buttons or drag on your side.';reset();say('You left the room.');};
+$('leave').onclick=async()=>{if(channel){await supabase.removeChannel(channel);channel=null;}online=false;role=null;room=null;peer=false;roomUI(false);$('modeLabel').textContent='LOCAL · 2 PLAYERS';$('gameHint').textContent='Player 1: W / S · Player 2: ↑ / ↓. On phones, use the paddle buttons or drag on your side.';roomUI(false);reset();say('You left the room.');};
 render();
 let tttCells=Array(9).fill(''),tttTurn='X',tttOver=false;
 const tttWins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
