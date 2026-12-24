@@ -35,6 +35,8 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+window.addEventListener('error',e=>{const n=document.getElementById('notice');if(n)n.textContent='Game script error: '+(e.message||'Unknown error')+' (refresh the page).';});
+window.addEventListener('unhandledrejection',e=>{const n=document.getElementById('notice');if(n)n.textContent='Game error: '+(e.reason?.message||String(e.reason))+' (refresh the page).';});
 const SUPABASE_URL="https://vbosylcndlbhgpzlczvs.supabase.co";
 const SUPABASE_KEY="sb_publishable_5eTaL2XCmxvZDQ0gcUmh6Q_t4EvTA0q";
 const $=id=>document.getElementById(id);
@@ -69,13 +71,13 @@ function applyMove(which,delta){move(which,delta);}
 document.querySelectorAll('[data-move]').forEach(btn=>{
  const begin=e=>{e.preventDefault();const v=btn.dataset.move;const which=v.startsWith('p1')?'p1':'p2',delta=v.endsWith('up')?-.055:.055;if(heldTimer)clearInterval(heldTimer);heldMove={which,delta};applyMove(which,delta);heldTimer=setInterval(()=>applyMove(which,delta),65);};
  const end=()=>{if(heldTimer)clearInterval(heldTimer);heldTimer=null;heldMove=null;};
- btn.addEventListener('pointerdown',begin);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,end));
+ btn.addEventListener('pointerdown',begin);btn.addEventListener('click',e=>{if(!heldMove){const v=btn.dataset.move;applyMove(v.startsWith('p1')?'p1':'p2',v.endsWith('up')?-.11:.11);}});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,end));
 });
 function dragStart(e){e.preventDefault();const r=$('arena').getBoundingClientRect();const p=e.clientX-r.left<r.width/2?'p1':'p2';if(online&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1')))return;dragging={id:e.pointerId,which:p};try{$('arena').setPointerCapture(e.pointerId);}catch(_){}dragMove(e);}
 function dragMove(e){if(!dragging||e.pointerId!==dragging.id)return;e.preventDefault();const r=$('arena').getBoundingClientRect(),y=clamp((e.clientY-r.top)/r.height-.095,.02,.79),p=dragging.which;state[p==='p1'?'y1':'y2']=y;render();if(online){send('paddle',{which:p,y});if(role==='host')snapshot();}}
 function dragEnd(e){if(dragging&&e.pointerId===dragging.id)dragging=null;}
 $('arena').addEventListener('pointerdown',dragStart);$('arena').addEventListener('pointermove',dragMove);$('arena').addEventListener('pointerup',dragEnd);$('arena').addEventListener('pointercancel',dragEnd);
-$('start').onclick=startGame;$('reset').onclick=reset;
+$('start').addEventListener('click',startGame);$('reset').addEventListener('click',reset);
 function code(){return Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X')}
 async function connect(roomCode,asHost){
  if(!supabase){say('Supabase failed to load. Refresh and try again.');return;}
