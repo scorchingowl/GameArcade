@@ -89,7 +89,7 @@ render();raf=requestAnimationFrame(loop);
 function move(which,delta){if(online&&((role==='host'&&which!=='p1')||(role==='guest'&&which!=='p2')))return;state[which==='p1'?'y1':'y2']=clamp(state[which==='p1'?'y1':'y2']+delta,0,.95);if(online&&role==='guest'&&which==='p2')guestPaddleTouched=true;render();if(online){if(role==='host')snapshot();else send('paddle',{which:'p2',y:state.y2});}}
 document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.preventDefault();const p=['w','W','s','S'].includes(e.key)?'p1':'p2';const down=['s','S','ArrowDown'].includes(e.key);move(p,down?.045:-.045);}});
 const activePaddlePointers=new Map();
-let dragging=null;
+const arenaPointers=new Map();
 function applyMove(which,delta){move(which,delta);}
 document.querySelectorAll('[data-move]').forEach(btn=>{
  btn.style.touchAction='none';
@@ -117,9 +117,9 @@ document.querySelectorAll('[data-move]').forEach(btn=>{
   if(e.detail===0){const v=btn.dataset.move;applyMove(v.startsWith('p1')?'p1':'p2',v.endsWith('up')?-.11:.11);}
  });
 });
-function dragStart(e){e.preventDefault();const r=$('arena').getBoundingClientRect();const p=e.clientX-r.left<r.width/2?'p1':'p2';if(online&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1')))return;dragging={id:e.pointerId,which:p};try{$('arena').setPointerCapture(e.pointerId);}catch(_){}dragMove(e);}
-function dragMove(e){if(!dragging||e.pointerId!==dragging.id)return;e.preventDefault();const r=$('arena').getBoundingClientRect(),y=clamp((e.clientY-r.top)/r.height-.095,0,.95),p=dragging.which;state[p==='p1'?'y1':'y2']=y;if(online&&role==='guest'&&p==='p2')guestPaddleTouched=true;render();if(online){send('paddle',{which:p,y});if(role==='host')snapshot();}}
-function dragEnd(e){if(dragging&&e.pointerId===dragging.id)dragging=null;}
+function dragStart(e){e.preventDefault();const r=$('arena').getBoundingClientRect();const p=e.clientX-r.left<r.width/2?'p1':'p2';if(online&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1')))return;arenaPointers.set(e.pointerId,p);try{$('arena').setPointerCapture(e.pointerId);}catch(_){}dragMove(e);}
+function dragMove(e){const p=arenaPointers.get(e.pointerId);if(!p)return;e.preventDefault();const r=$('arena').getBoundingClientRect(),y=clamp((e.clientY-r.top)/r.height-.095,0,.95);state[p==='p1'?'y1':'y2']=y;if(online&&role==='guest'&&p==='p2')guestPaddleTouched=true;render();if(online){send('paddle',{which:p,y});if(role==='host')snapshot();}}
+function dragEnd(e){arenaPointers.delete(e.pointerId);}
 $('arena').addEventListener('pointerdown',dragStart);$('arena').addEventListener('pointermove',dragMove);$('arena').addEventListener('pointerup',dragEnd);$('arena').addEventListener('pointercancel',dragEnd);
 $('start').addEventListener('click',startGame);$('reset').addEventListener('click',reset);
 function code(){return Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X')}
