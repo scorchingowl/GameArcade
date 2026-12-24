@@ -52,3 +52,7 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify the published website in a mobile browser
+        env:
+          GAMEARCADE_URL: https://scorchingowl.github.io/GameArcade/
+        run: node --test tests/browser-smoke.test.cjs
