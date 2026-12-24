@@ -25,8 +25,8 @@ jobs:
       - name: Bundle the Supabase client for same-origin hosting
         run: |
           npm install --prefix /tmp/gamearcade-supabase @supabase/supabase-js@2.49.4
-          cp /tmp/gamearcade-supabase/node_modules/@supabase/supabase-js/dist/umd/supabase.js ./supabase.min.js
-          test -s ./supabase.min.js
+          cp /tmp/gamearcade-supabase/node_modules/@supabase/supabase-js/dist/umd/supabase.js ./supabase.js
+          test -s ./supabase.js
       - name: Validate game JavaScript
         run: |
           python3 - <<'PY'
