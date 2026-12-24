@@ -24,7 +24,7 @@ class FakeElement {
 }
 
 function loadGame() {
-  const html = fs.readFileSync('index.html', 'utf8');
+  const html = fs.readFileSync('pong.html', 'utf8');
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1]).filter(script => script.trim());
   assert.equal(scripts.length, 1, 'expected exactly one inline game script');
@@ -102,16 +102,6 @@ test('mobile paddle buttons move the corresponding paddle', () => {
   assert.notEqual(game.elements.pad2.style.top, rightBefore);
   game.moveButtons[3].dispatch('pointerup', { pointerId: 32 });
 });
-
-test('local Tic-Tac-Toe accepts moves and alternates turns', () => {
-  const game = loadGame();
-  game.cells[0].dispatch('click');
-  assert.equal(game.cells[0].textContent, 'X');
-  assert.equal(game.elements.tttStatus.textContent, 'O to play');
-  game.cells[4].dispatch('click');
-  assert.equal(game.cells[4].textContent, 'O');
-});
-
 
 test('two Pong paddle buttons can be held simultaneously and released independently', () => {
   const game = loadGame();
