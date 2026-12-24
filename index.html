@@ -79,12 +79,34 @@ render();raf=requestAnimationFrame(loop);
 }
 function move(which,delta){if(which==='p1'&&(online&&role==='guest'))return;if(which==='p2'&&(online&&role==='host'))return;state[which==='p1'?'y1':'y2']=clamp(state[which==='p1'?'y1':'y2']+delta,.02,.79);render();if(online){send('paddle',{which,y:state[which==='p1'?'y1':'y2']});if(role==='host')snapshot();}}
 document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.preventDefault();const p=e.key.toLowerCase()==='w'||e.key==='ArrowUp'?'p1':'p2';move(p,-.045*(p==='p1'&&['s','S'].includes(e.key)||p==='p2'&&e.key==='ArrowDown'?-1:1));}});
-let heldMove=null,heldTimer=null,dragging=null;
+const activePaddlePointers=new Map();
+let dragging=null;
 function applyMove(which,delta){move(which,delta);}
 document.querySelectorAll('[data-move]').forEach(btn=>{
- const begin=e=>{e.preventDefault();const v=btn.dataset.move;const which=v.startsWith('p1')?'p1':'p2',delta=v.endsWith('up')?-.055:.055;if(heldTimer)clearInterval(heldTimer);heldMove={which,delta};applyMove(which,delta);heldTimer=setInterval(()=>applyMove(which,delta),65);};
- const end=()=>{if(heldTimer)clearInterval(heldTimer);heldTimer=null;heldMove=null;};
- btn.addEventListener('pointerdown',begin);btn.addEventListener('click',e=>{if(!heldMove){const v=btn.dataset.move;applyMove(v.startsWith('p1')?'p1':'p2',v.endsWith('up')?-.11:.11);}});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,end));
+ btn.style.touchAction='none';
+ const begin=e=>{
+  e.preventDefault();
+  const v=btn.dataset.move,which=v.startsWith('p1')?'p1':'p2',delta=v.endsWith('up')?-.055:.055;
+  const pointerId=e.pointerId;
+  if(activePaddlePointers.has(pointerId))return;
+  try{btn.setPointerCapture(pointerId);}catch(_){}
+  applyMove(which,delta);
+  const timer=setInterval(()=>applyMove(which,delta),65);
+  activePaddlePointers.set(pointerId,{btn,timer});
+ };
+ const end=e=>{
+  const active=activePaddlePointers.get(e.pointerId);
+  if(!active||active.btn!==btn)return;
+  clearInterval(active.timer);
+  activePaddlePointers.delete(e.pointerId);
+ };
+ btn.addEventListener('pointerdown',begin);
+ btn.addEventListener('pointerup',end);
+ btn.addEventListener('pointercancel',end);
+ btn.addEventListener('lostpointercapture',end);
+ btn.addEventListener('click',e=>{
+  if(e.detail===0){const v=btn.dataset.move;applyMove(v.startsWith('p1')?'p1':'p2',v.endsWith('up')?-.11:.11);}
+ });
 });
 function dragStart(e){e.preventDefault();const r=$('arena').getBoundingClientRect();const p=e.clientX-r.left<r.width/2?'p1':'p2';if(online&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1')))return;dragging={id:e.pointerId,which:p};try{$('arena').setPointerCapture(e.pointerId);}catch(_){}dragMove(e);}
 function dragMove(e){if(!dragging||e.pointerId!==dragging.id)return;e.preventDefault();const r=$('arena').getBoundingClientRect(),y=clamp((e.clientY-r.top)/r.height-.095,.02,.79),p=dragging.which;state[p==='p1'?'y1':'y2']=y;render();if(online){send('paddle',{which:p,y});if(role==='host')snapshot();}}
