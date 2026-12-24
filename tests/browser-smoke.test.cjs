@@ -83,6 +83,21 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.notEqual(await page.locator('#pad1').evaluate(el => el.style.top), buttonP1, 'first finger should hold Player 1 control');
     assert.notEqual(await page.locator('#pad2').evaluate(el => el.style.top), buttonP2, 'second finger should hold Player 2 control');
 
+    await page.goto(`http://127.0.0.1:${server.address().port}/siam.html`);
+    assert.equal(await page.locator('#board .cell').count(), 25, 'Siam should render a 5x5 board');
+    assert.equal(await page.locator('#board .rock').count(), 3, 'Siam should start with three rocks');
+    await page.locator('#selectElephant').tap();
+    await page.locator('#board .cell').nth(0).tap();
+    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Elephant facing up/);
+    assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'Elephants should move first');
+    await page.goto(process.env.GAMEARCADE_URL + '?siam-check=' + Date.now());
+    await page.getByRole('link', { name: 'Siam' }).tap();
+    await page.waitForURL('**/siam.html');
+    assert.equal(await page.locator('#board .cell').count(), 25, 'published Siam should show a 5x5 board');
+    assert.equal(await page.locator('#board .rock').count(), 3, 'published Siam should show three starting rocks');
+    await page.locator('#selectElephant').tap();
+    await page.locator('#board .cell').nth(0).tap();
+    assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'published Siam should accept the first move');
     assert.deepEqual(pageErrors, [], 'the page should not throw JavaScript errors');
     await context.close();
   } finally {
