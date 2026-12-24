@@ -54,16 +54,19 @@ function loadGame() {
   };
   let rafId = 0, clock = 1000;
   const rafCallbacks = new Map();
+  const intervalCallbacks = new Map();
+  let intervalId = 0;
   const window = { supabase: undefined, addEventListener() {} };
   const context = {
     window, document, console, Math, Date,
     performance: { now: () => clock },
     requestAnimationFrame(fn) { const id = ++rafId; rafCallbacks.set(id, fn); return id; },
     cancelAnimationFrame(id) { rafCallbacks.delete(id); },
-    setInterval, clearInterval,
+    setInterval(fn) { const id = ++intervalId; intervalCallbacks.set(id, fn); return id; },
+    clearInterval(id) { intervalCallbacks.delete(id); },
   };
   vm.runInNewContext(scripts.join('\n'), context, { timeout: 1000 });
-  return { elements, moveButtons, cells, rafCallbacks, setClock: n => { clock = n; } };
+  return { elements, moveButtons, cells, rafCallbacks, intervalCallbacks, setClock: n => { clock = n; } };
 }
 
 test('game script initialises without browser runtime errors', () => {
@@ -105,4 +108,24 @@ test('local Tic-Tac-Toe accepts moves and alternates turns', () => {
   assert.equal(game.elements.tttStatus.textContent, 'O to play');
   game.cells[4].dispatch('click');
   assert.equal(game.cells[4].textContent, 'O');
+});
+
+
+test('two Pong paddle buttons can be held simultaneously and released independently', () => {
+  const game = loadGame();
+  game.moveButtons[0].dispatch('pointerdown', { pointerId: 11 });
+  game.moveButtons[3].dispatch('pointerdown', { pointerId: 22 });
+  assert.equal(game.intervalCallbacks.size, 2, 'each pressed button should have its own repeat timer');
+  const leftBefore = game.elements.pad1.style.top;
+  const rightBefore = game.elements.pad2.style.top;
+  for (const repeat of game.intervalCallbacks.values()) repeat();
+  assert.notEqual(game.elements.pad1.style.top, leftBefore, 'Player 1 should keep moving');
+  assert.notEqual(game.elements.pad2.style.top, rightBefore, 'Player 2 should keep moving');
+  game.moveButtons[0].dispatch('pointerup', { pointerId: 11 });
+  assert.equal(game.intervalCallbacks.size, 1, 'releasing Player 1 must not stop Player 2');
+  const rightAfterRelease = game.elements.pad2.style.top;
+  for (const repeat of game.intervalCallbacks.values()) repeat();
+  assert.notEqual(game.elements.pad2.style.top, rightAfterRelease, 'Player 2 should continue moving');
+  game.moveButtons[3].dispatch('pointerup', { pointerId: 22 });
+  assert.equal(game.intervalCallbacks.size, 0, 'all repeat timers should stop when released');
 });
