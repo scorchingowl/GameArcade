@@ -94,11 +94,13 @@ test('Start starts the Pong animation and Reset stops it', () => {
 test('mobile paddle buttons move the corresponding paddle', () => {
   const game = loadGame();
   const before = game.elements.pad1.style.top;
-  game.moveButtons[0].dispatch('click');
+  game.moveButtons[0].dispatch('pointerdown', { pointerId: 31 });
   assert.notEqual(game.elements.pad1.style.top, before);
+  game.moveButtons[0].dispatch('pointerup', { pointerId: 31 });
   const rightBefore = game.elements.pad2.style.top;
-  game.moveButtons[3].dispatch('click');
+  game.moveButtons[3].dispatch('pointerdown', { pointerId: 32 });
   assert.notEqual(game.elements.pad2.style.top, rightBefore);
+  game.moveButtons[3].dispatch('pointerup', { pointerId: 32 });
 });
 
 test('local Tic-Tac-Toe accepts moves and alternates turns', () => {
