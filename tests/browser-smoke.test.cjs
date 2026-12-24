@@ -6,10 +6,10 @@ const path = require('node:path');
 const { chromium } = require('/tmp/gamearcade-browser/node_modules/playwright');
 
 test('real mobile browser runs local Pong without the online service', async () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'));
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')) };
   const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    res.end(html);
+    res.end(pages[new URL(req.url, 'http://localhost').pathname] || pages['/']);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 
@@ -28,7 +28,7 @@ test('real mobile browser runs local Pong without the online service', async () 
 
     // Deliberately block Supabase: local play must not depend on the online service.
     await page.route('**/supabase-js@2', route => route.abort());
-    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
 
     const ball = page.locator('#ball');
     const beforeBall = await ball.evaluate(el => el.style.left);
@@ -92,7 +92,7 @@ test('real mobile browser runs local Pong without the online service', async () 
 });
 
 
-test('published GitHub Pages site runs both games on a mobile browser', { skip: !process.env.GAMEARCADE_URL }, async () => {
+test('published home page links to the separate Pong game page on mobile', { skip: !process.env.GAMEARCADE_URL }, async () => {
   let browser;
   try {
     browser = await chromium.launch({ headless: true });
@@ -108,10 +108,9 @@ test('published GitHub Pages site runs both games on a mobile browser', { skip: 
     await page.route('**/supabase-js@2', route => route.abort());
     await page.goto(process.env.GAMEARCADE_URL + '?live-check=' + Date.now(), { waitUntil: 'networkidle' });
 
-    const square = page.locator('[data-cell="0"]');
-    await square.tap();
-    assert.equal(await square.textContent(), 'X', 'published Tic-Tac-Toe should respond to a tap');
-
+    assert.equal(await page.title(), 'Scorched Owl Arcade', 'home page should load');
+    await page.getByRole('link', { name: 'Play Pong' }).tap();
+    await page.waitForURL('**/pong.html');
     const ball = page.locator('#ball');
     const beforeBall = await ball.evaluate(el => el.style.left);
     await page.locator('#start').tap();
