@@ -40,7 +40,9 @@ jobs:
                   raise SystemExit(f"No inline game JavaScript was found in {page}")
               Path('/tmp/' + page + '.js').write_text('\n'.join(inline))
           PY
-          node --check /tmp/index.html.js\n          node --check /tmp/pong.html.js\n          node --check /tmp/siam.html.js
+          node --check /tmp/index.html.js
+          node --check /tmp/pong.html.js
+          node --check /tmp/siam.html.js
           node --test tests/game-smoke.test.cjs
       - name: Install real-browser test dependencies
         run: |
