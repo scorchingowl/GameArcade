@@ -36,6 +36,12 @@ jobs:
           PY
           node --check /tmp/gamearcade.js
           node --test tests/*.test.cjs
+      - name: Install real-browser test dependencies
+        run: |
+          npm install --prefix /tmp/gamearcade-browser playwright
+          /tmp/gamearcade-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Test on a real mobile browser
+        run: node --test tests/browser-smoke.test.cjs
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
