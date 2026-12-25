@@ -6,7 +6,7 @@ const path = require('node:path');
 const { chromium } = require('/tmp/gamearcade-browser/node_modules/playwright');
 
 test('real mobile browser runs local Pong without the online service', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/hive.html': fs.readFileSync(path.join(__dirname, '..', 'hive.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')) };
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/hive.html': fs.readFileSync(path.join(__dirname, '..', 'hive.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')) };
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
@@ -30,6 +30,15 @@ test('real mobile browser runs local Pong without the online service', async () 
     // Deliberately block Supabase: local play must not depend on the online service.
     await page.route('**/supabase-js@2', route => route.abort());
     await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
+
+    const menuButton = page.getByRole('button', { name: /menu/i });
+    assert.equal(await menuButton.isVisible(), true, 'mobile navigation should show its menu toggle');
+    assert.equal(await page.locator('#arcade-main-nav').isVisible(), false, 'mobile navigation should start collapsed');
+    await menuButton.tap();
+    assert.equal(await page.locator('#arcade-main-nav').isVisible(), true, 'menu toggle should expand navigation');
+    assert.equal(await page.locator('#arcade-main-nav a[aria-current="page"]').textContent(), 'Pong', 'current game should be highlighted');
+    await menuButton.tap();
+    assert.equal(await page.locator('#arcade-main-nav').isVisible(), false, 'menu toggle should collapse navigation');
 
     const ball = page.locator('#ball');
     const beforeBall = await ball.evaluate(el => el.style.left);
@@ -362,7 +371,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
 
 
 test('Siam online room synchronises alternating turns between two players', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')) };
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')) };
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
