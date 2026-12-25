@@ -269,7 +269,7 @@ test('Siam online room synchronises alternating turns between two players', asyn
     await guest.locator('#roomInput').fill(code);
     await guest.locator('#roomJoin').tap();
 
-    await host.waitForFunction(() => document.querySelector('#roomStatus').textContent.toLowerCase().includes('friend connected'));
+    await host.waitForFunction(() => document.querySelector('#roomStatus').textContent.toLowerCase().includes('friend is connected'));
     await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
     await host.locator('#selectElephant').tap();
     await host.locator('#board .cell').nth(0).tap();
