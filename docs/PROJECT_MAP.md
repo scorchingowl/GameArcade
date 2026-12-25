@@ -78,4 +78,4 @@ GoldShunt interaction: legal movement, push, and deployment destinations are hig
 
 
 ### GoldShunt icon orientation
-- Character artwork faces opposite the board movement direction: up uses a 180° rotation (upside down), right uses 90°, down uses 0°, and left uses 270°. Board arrows and movement directions remain unchanged.
+- Character artwork faces opposite the board movement direction: up uses a 180° rotation (upside down), right uses 270°, down uses 0°, and left uses 90°. Board arrows and movement directions remain unchanged.

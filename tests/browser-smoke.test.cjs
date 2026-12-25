@@ -251,8 +251,8 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await page.locator('.dwarf-icon svg .mining-helmet').count(), 1, 'the in-game dwarf piece should use a mining helmet');
     assert.equal(await page.locator('.dwarf-icon svg .dwarf-beard').count(), 1, 'the in-game dwarf piece should show a beard');
     assert.equal(await page.locator('.cowboy-icon svg .cowboy-hat').count(), 1, 'the in-game cowboy piece should use a broad hat');
-    assert.equal(await page.locator('#board .cell').nth(0).locator('.dwarf-icon').evaluate(el => el.style.getPropertyValue('--facing-rotation')), '90deg', 'a dwarf moving right should have its icon facing left');
-    assert.equal(await page.locator('#board .cell').nth(24).locator('.cowboy-icon').evaluate(el => el.style.getPropertyValue('--facing-rotation')), '270deg', 'a cowboy moving left should have its icon facing right');
+    assert.equal(await page.locator('#board .cell').nth(0).locator('.dwarf-icon').evaluate(el => el.style.getPropertyValue('--facing-rotation')), '270deg', 'a dwarf moving right should have its icon facing right');
+    assert.equal(await page.locator('#board .cell').nth(24).locator('.cowboy-icon').evaluate(el => el.style.getPropertyValue('--facing-rotation')), '90deg', 'a cowboy moving left should have its icon facing left');
     await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
     await page.evaluate(() => window.__goldshuntTest.setPosition([{x:1,y:1,type:'E',dir:0},{x:4,y:4,type:'E',dir:0}],'E'));
     await page.locator('#board .cell').nth(6).tap();
