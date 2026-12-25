@@ -106,13 +106,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 <section class="hero" id="games"><div class="eyebrow">SCORCHED OWL PRESENTS</div><h1>Pong. Paddle up.</h1><p>The classic arcade duel. Play together on this device or challenge a friend online.</p></section>
 <div class="grid">
 <section class="panel" id="pong">
-<details class="online">
-<summary class="online-heading"><div><div class="eyebrow">PLAY TOGETHER</div><h2>Play online</h2><p class="muted">Create a room or join a friend.</p></div><span class="online-orb" aria-hidden="true">＋</span></summary>
-<div class="field"><label for="playerName">YOUR PLAYER NAME</label><input id="playerName" maxlength="18" placeholder="Your name" value="Player" autocomplete="nickname"></div>
-<div class="online-actions"><div class="online-option"><span class="option-kicker">HOST A GAME</span><strong>Make a room</strong><p>Get a code and invite a friend.</p><button class="primary" id="create">Create room <span aria-hidden="true">↗</span></button></div><div class="online-option"><span class="option-kicker">JOIN A FRIEND</span><strong>Have a code?</strong><p>Enter their six-character invite code.</p><input id="roomInput" maxlength="6" placeholder="e.g. A4K9Q2" autocapitalize="characters" autocomplete="off" aria-label="Six-character room code"><button id="join">Join room <span aria-hidden="true">→</span></button></div></div>
-<div id="roomInfo" class="room-info hide"><div><span class="option-kicker">YOUR INVITE CODE</span><div class="code" id="roomCode">------</div><div class="muted" id="roleText"></div></div><button id="copyCode" type="button" aria-label="Copy room code">Copy code</button></div>
-<div class="online-footer"><div class="notice" id="notice" role="status" aria-live="polite">Ready when you are. Create a room or join with a friend's code.</div><button class="leave-button" id="leave" disabled>Leave room</button></div>
-</details>
+<div id="room-ui-root"></div>
 <div class="gamehead pong-title"><div><div class="eyebrow">THE CLASSIC ARCADE DUEL</div><h2>🏓 Pong</h2></div><span class="mode-pill" id="modeLabel">LOCAL · 2 PLAYERS</span></div>
 <div class="scores"><div class="score-card p1"><small>PLAYER 1</small><strong id="s1">0</strong><span class="player-caption">W / S</span></div><div class="score-divider">VS</div><div class="score-card p2"><small>PLAYER 2</small><strong id="s2">0</strong><span class="player-caption">↑ / ↓</span></div></div>
 <div class="arena" id="arena" aria-label="Pong game area"><div class="paddle left" id="pad1"></div><div class="paddle right" id="pad2"></div><div class="ball" id="ball"></div></div>
@@ -127,6 +121,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 </div>
 <div class="footer">A LITTLE FRIENDLY COMPETITION · SCORCHED OWL</div>
 </main>
+<script src="room-ui.js"></script>
 <script>
 window.addEventListener('error',e=>{const n=document.getElementById('notice');if(n)n.textContent='Game script error: '+(e.message||'Unknown error')+' (refresh the page).';});
 window.addEventListener('unhandledrejection',e=>{const n=document.getElementById('notice');if(n)n.textContent='Game error: '+(e.reason?.message||String(e.reason))+' (refresh the page).';});
@@ -163,7 +158,7 @@ let state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,s1:0,s2:0,running:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function render(){ $('pad1').style.top=(state.y1*81+2)+'%';$('pad2').style.top=(state.y2*81+2)+'%';$('ball').style.left=(state.bx*100)+'%';$('ball').style.top=(state.by*100)+'%';$('s1').textContent=state.s1;$('s2').textContent=state.s2;}
 function say(t){$('notice').textContent=t}
-function roomUI(on){$('roomInfo').classList.toggle('hide',!on);$('create').disabled=on;$('join').disabled=on;$('leave').disabled=!on;$('connection').textContent=on?'● '+(peer?'FRIEND CONNECTED':'ROOM OPEN'):'● READY';document.querySelectorAll('[data-move]').forEach(btn=>{const p=btn.dataset.move.startsWith('p1')?'p1':'p2';btn.disabled=on&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1'));});$('copyCode').textContent='Copy code';}
+function roomUI(on){if(on)RoomUI.setRoom(room,'You are '+(role==='host'?'Player 1 (host)':'Player 2'));else RoomUI.setDisconnected('You are playing locally.');$('connection').textContent=on?'● '+(peer?'FRIEND CONNECTED':'ROOM OPEN'):'● READY';document.querySelectorAll('[data-move]').forEach(btn=>{const p=btn.dataset.move.startsWith('p1')?'p1':'p2';btn.disabled=on&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1'));});}
 function send(type,payload){if(channel)channel.send({type:'broadcast',event:type,payload});}
 function snapshot(){send('state',{...state});}
 function stopGame(){state.running=false;$('start').textContent='Start game';cancelAnimationFrame(raf);render();if(online)snapshot();}
@@ -217,22 +212,17 @@ function dragMove(e){const p=arenaPointers.get(e.pointerId);if(!p)return;e.preve
 function dragEnd(e){arenaPointers.delete(e.pointerId);}
 $('arena').addEventListener('pointerdown',dragStart);$('arena').addEventListener('pointermove',dragMove);$('arena').addEventListener('pointerup',dragEnd);$('arena').addEventListener('pointercancel',dragEnd);
 $('start').addEventListener('click',startGame);$('reset').addEventListener('click',reset);
-function code(){return Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X')}
-async function connect(roomCode,asHost){
+async function connect(roomCode,asHost,playerName){
  try{await ensureSupabase();}catch(error){say('Online play could not load: '+error.message);return;}
  room=roomCode;role=asHost?'host':'guest';online=true;guestPaddleTouched=false;reset();$('modeLabel').textContent='ONLINE · '+role.toUpperCase();$('gameHint').textContent=role==='host'?'You are Player 1. Your friend is Player 2.':'You are Player 2. The host controls Player 1.';
- $('roomCode').textContent=room; $('roleText').textContent='You are '+(asHost?'Player 1 (host)':'Player 2');roomUI(true);
+ RoomUI.setConnecting(room,asHost?'You are Player 1 (host)':'You are Player 2');roomUI(true);
  channel=supabase.channel('pong-'+room,{config:{broadcast:{self:false},presence:{key:Math.random().toString(36).slice(2)}}});
- channel.on('presence',{event:'sync'},()=>{const users=channel.presenceState();peer=Object.keys(users).length>1;$('connection').textContent=peer?'● FRIEND CONNECTED':'● WAITING FOR FRIEND';say(peer?'Your friend is here. Let the match begin!':'Room is open. Share your code to invite Player 2.');});
+ channel.on('presence',{event:'sync'},()=>{const users=channel.presenceState();peer=Object.keys(users).length>1;$('connection').textContent=peer?'● FRIEND CONNECTED':'● WAITING FOR FRIEND';RoomUI.setPeer(peer,peer?'Your friend is connected.':'Room is open. Share your code to invite Player 2.');say(peer?'Your friend is here. Let the match begin!':'Room is open. Share your code to invite Player 2.');});
  channel.on('broadcast',{event:'paddle'},({payload})=>{if(role!=='host'||!payload||payload.which!=='p2'||!Number.isFinite(payload.y))return;state.y2=clamp(payload.y,0,.95);render();snapshot();});
  channel.on('broadcast',{event:'state'},({payload})=>{if(role==='guest'&&payload){const running=state.running,localPaddle=state.y2;state={...payload};if(guestPaddleTouched)state.y2=localPaddle;if(state.running&&!running){last=performance.now();raf=requestAnimationFrame(loop);}if(!state.running&&running)cancelAnimationFrame(raf);render();$('start').textContent=state.running?'Pause':'Start game';}});
- channel.subscribe(async(status,error)=>{if(status==='SUBSCRIBED'){await channel.track({name:$('playerName').value.trim()||'Player',joined_at:Date.now()});if(asHost)snapshot();say(asHost?'Room created. Share the code with your friend.':'Joined room. Waiting for the host to start.');}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){const detail=error?.message||error?.code||status;say('Online connection failed ('+status+'): '+detail);online=false;role=null;roomUI(false);}});
+ channel.subscribe(async(status,error)=>{if(status==='SUBSCRIBED'){await channel.track({name:playerName||RoomUI.getName(),joined_at:Date.now()});if(asHost)snapshot();RoomUI.setStatus(asHost?'Room created. Share the code with your friend.':'Joined room. Waiting for the host to start.');say(asHost?'Room created. Share the code with your friend.':'Joined room. Waiting for the host to start.');}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){const detail=error?.message||error?.code||status;say('Online connection failed ('+status+'): '+detail);online=false;role=null;roomUI(false);RoomUI.setDisconnected('Online connection failed ('+status+'): '+detail);}});
 }
-async function copyRoomCode(){const value=$('roomCode').textContent;if(!value||value==='------')return;try{await navigator.clipboard.writeText(value);$('copyCode').textContent='Copied!';say('Invite code copied. Send it to your friend.');}catch(_){const field=document.createElement('textarea');field.value=value;document.body.appendChild(field);field.select();try{document.execCommand('copy');$('copyCode').textContent='Copied!';say('Invite code copied. Send it to your friend.');}catch(__){say('Your room code is '+value+'. Copy it to invite your friend.');}field.remove();}}
-$('copyCode')?.addEventListener('click',copyRoomCode);
-$('roomInput').addEventListener('input',()=>{$('roomInput').value=$('roomInput').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
-$('create').onclick=async()=>{const c=code();await connect(c,true);};
-$('join').onclick=async()=>{const c=$('roomInput').value.trim().toUpperCase();if(c.length!==6){say('Enter the six-character room code.');return;}await connect(c,false);};
-$('leave').onclick=async()=>{if(channel){await supabase.removeChannel(channel);channel=null;}online=false;role=null;room=null;peer=false;roomUI(false);$('modeLabel').textContent='LOCAL · 2 PLAYERS';$('gameHint').textContent='Player 1: W / S · Player 2: ↑ / ↓. On phones, use the paddle buttons or drag on your side.';roomUI(false);reset();say('You left the room.');};
+async function leaveRoom(){if(channel){await supabase.removeChannel(channel);channel=null;}online=false;role=null;room=null;peer=false;roomUI(false);$('modeLabel').textContent='LOCAL · 2 PLAYERS';$('gameHint').textContent='Player 1: W / S · Player 2: ↑ / ↓. On phones, use the paddle buttons or drag on your side.';reset();say('You left the room.');}
+RoomUI.mount({onCreate:(c,n)=>connect(c,true,n),onJoin:(c,n)=>connect(c,false,n),onLeave:leaveRoom});
 render();
 </script></body></html>
