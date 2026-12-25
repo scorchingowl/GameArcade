@@ -445,6 +445,9 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.deepEqual(wheelMotion.logos, ['owl-pong-bat', 'none', 'owl-insect-bob'], 'Pong and Hexwild animate at logo level while GoldShunt animates its pushing parts');
     assert.equal(wheelMotion.dwarf, 'owl-dwarf-work', 'GoldShunt should animate the dwarf working');
     assert.equal(wheelMotion.rock, 'owl-gold-glint', 'GoldShunt should animate the rock being nudged');
+    assert.equal(await page.locator('#game-wheel .wheel-cowboy').count(), 1, 'GoldShunt should show a distinct cowboy opponent');
+    assert.equal(await page.locator('#game-wheel .wheel-dwarf').count(), 1, 'GoldShunt should show a distinct dwarf opponent');
+    assert.equal(await page.locator('#game-wheel text').filter({ hasText: 'DWARVES  VS  COWBOYS' }).count(), 1, 'GoldShunt should label both opposing teams directly in the wheel icon');
     assert.equal(wheelMotion.insectLegs.length, 6, 'Hexwild should animate six separate legs');
     assert.ok(wheelMotion.insectLegs.every(leg => leg.name === 'owl-insect-step' || leg.name === 'owl-insect-step-reverse'), 'all Hexwild legs should move in alternating directions');
     assert.ok(wheelMotion.insectLegs.every(leg => leg.path?.startsWith('M 0 0 ')), 'published insect leg paths should start at their body pivots');
