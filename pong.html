@@ -101,14 +101,14 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 
 
 /* Clearer spin feedback, larger paddles and a more forgiving contact zone */
-.paddle{width:14px;height:25%;border-radius:9px}
+.paddle{width:13px;height:22%;border-radius:9px}
 .paddle.left{left:7%}
 .paddle.right{right:7%}
 .ball{width:15px;height:15px;z-index:2}
 .ball::before{content:"";position:absolute;left:50%;top:50%;width:31px;height:31px;border:3px solid transparent;border-top-color:#ffd27a;border-right-color:#ffd27a;border-radius:50%;transform:translate(-50%,-50%) rotate(0deg);opacity:var(--spin-amount,0);animation:spin-orbit .48s linear infinite;animation-direction:var(--spin-direction,normal);filter:drop-shadow(0 0 4px #ffd27a)}
 .ball::after{content:"";position:absolute;width:5px;height:5px;right:-8px;top:-5px;border-radius:50%;background:#ffd27a;opacity:var(--spin-amount,0);box-shadow:0 0 7px #ffd27a}
 @keyframes spin-orbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
-@media(max-width:480px){.paddle{width:15px;height:27%}.ball::before{width:33px;height:33px}}
+@media(max-width:480px){.paddle{width:14px;height:24%}.ball::before{width:33px;height:33px}}
 </style>
 </head>
 <body><main class="wrap">
