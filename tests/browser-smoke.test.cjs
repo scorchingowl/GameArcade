@@ -425,7 +425,17 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.equal(await page.locator('#game-wheel .wheel-icon-pong').count(), 1, 'Pong should have its own animated bat mark');
     assert.equal(await page.locator('#game-wheel .wheel-icon-stoneward').count(), 1, 'Stoneward should have its own animated stone mark');
     assert.equal(await page.locator('#game-wheel .wheel-icon-hexwild').count(), 1, 'Hexwild should have its own animated insect mark');
-    assert.deepEqual(await page.locator('#game-wheel .wheel-game-icon').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).animationName)), ['owl-pong-bat', 'owl-stone-bob', 'owl-insect-bob'], 'each game logo should use its restrained themed animation');
+    const wheelMotion = await page.locator('#game-wheel').evaluate(el => ({
+      logos: [...el.querySelectorAll('.wheel-game-icon')].map(node => getComputedStyle(node).animationName),
+      rhino: getComputedStyle(el.querySelector('.wheel-rhino')).animationName,
+      rock: getComputedStyle(el.querySelector('.wheel-push-rock')).animationName,
+      insectLegs: [...el.querySelectorAll('.wheel-insect-leg')].map(node => getComputedStyle(node).animationName)
+    }));
+    assert.deepEqual(wheelMotion.logos, ['owl-pong-bat', 'none', 'owl-insect-bob'], 'Pong and Hexwild animate at logo level while Stoneward animates its pushing parts');
+    assert.equal(wheelMotion.rhino, 'owl-rhino-push', 'Stoneward should animate the rhino pushing');
+    assert.equal(wheelMotion.rock, 'owl-rock-shift', 'Stoneward should animate the rock being nudged');
+    assert.equal(wheelMotion.insectLegs.length, 6, 'Hexwild should animate six separate legs');
+    assert.ok(wheelMotion.insectLegs.every(name => name === 'owl-insect-step'), 'all Hexwild legs should move');
     await page.locator('#game-wheel a[aria-label="Play Pong"]').evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
     await page.waitForURL('**/pong.html');
     const ball = page.locator('#ball');
