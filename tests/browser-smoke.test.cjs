@@ -265,8 +265,6 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.locator('#board .cell').nth(6).tap();
     assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[6].dir, 1, 'the second tap on the selected piece should rotate it clockwise');
     assert.equal(await page.locator('.direction-pad button').nth(0).isDisabled(), false, 'direction controls must be enabled for the selected piece');
-    await page.locator('#board .cell').nth(6).tap();
-    assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[6].dir, 1, 'the second tap should start clockwise rotation');
     await page.locator('.manual-controls summary').tap();
     await page.locator('.direction-pad button[data-dir="0"]').tap();
     assert.match(await page.locator('#board .cell').nth(6).getAttribute('aria-label'), /Dwarf facing up/, 'direction controls should update the selected piece after its action');
@@ -296,6 +294,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[0], null, 'undo should return an uncommitted deployment to reserve');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
+    await page.locator('#manual-controls summary').tap();
     await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
@@ -331,7 +330,6 @@ test('real mobile browser runs local Pong without the online service', async () 
       {x:0,y:2,type:'E',dir:1},{x:1,y:2,type:'R',dir:3},{x:2,y:2,type:'rock'}
     ],'E'));
     await page.evaluate(() => window.__goldshuntTest.select(10));
-    await page.locator('#board .cell').nth(10).tap();
     await page.locator('#manual-controls summary').tap();
     await page.locator('.direction-pad [data-dir="0"]').tap();
     await page.locator('#board .cell').nth(11).tap();
