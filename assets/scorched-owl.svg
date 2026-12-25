@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">Scorched Owl</title>
+<defs>
+ <linearGradient id="coal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#514034"/><stop offset=".38" stop-color="#17110e"/><stop offset=".72" stop-color="#332018"/><stop offset="1" stop-color="#090807"/></linearGradient>
+ <radialGradient id="ember"><stop stop-color="#ffda8b"/><stop offset=".28" stop-color="#ff8a25"/><stop offset="1" stop-color="#b52d0c" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="8"/><feColorMatrix values="1 0 0 0 .2 0 1 0 0 .08 0 0 1 0 0 0 0 0 .28 0"/><feBlend in="SourceGraphic" mode="screen"/></filter>
+ <clipPath id="owl"><path d="M22 42 17 15 43 29Q64 18 85 29L111 15 106 43Q119 58 113 85 107 111 64 119 21 111 15 85 9 58 22 42Z"/></clipPath>
+</defs>
+<circle cx="64" cy="64" r="57" fill="#e65c16" opacity=".12" filter="url(#glow)"/>
+<path d="M22 42 17 15 43 29Q64 18 85 29L111 15 106 43Q119 58 113 85 107 111 64 119 21 111 15 85 9 58 22 42Z" fill="url(#coal)" stroke="#a94b20" stroke-width="2.2" filter="url(#glow)"/>
+<g clip-path="url(#owl)" opacity=".95">
+ <path d="M15 80 42 51 34 75 59 53 47 86 77 60 67 91 108 58 91 96 119 83 94 121 14 121Z" fill="#080706" opacity=".68"/>
+ <path d="m25 58 18-12-8 20 18-10-13 26 25-18-9 24 32-21-13 28 30-16" fill="none" stroke="#e65b19" stroke-width="3" opacity=".72" filter="url(#glow)"/>
+ <path d="m21 91 25-13-7 18 23-12-8 19 30-15-10 20 29-12" fill="none" stroke="#ff9a35" stroke-width="1.5" opacity=".8"/>
+ <rect x="12" y="12" width="104" height="108" filter="url(#grain)" opacity=".55"/>
+</g>
+<path d="M29 54Q43 39 56 55L64 69 72 55Q85 39 99 54L88 73Q77 83 64 83 51 83 40 73Z" fill="#090807" stroke="#8f3d1a" stroke-width="1.5"/>
+<path d="M37 57Q48 47 57 60L53 69Q43 70 37 57ZM91 57Q80 47 71 60L75 69Q85 70 91 57Z" fill="url(#ember)" filter="url(#glow)"/>
+<path d="m59 73 5 10 5-10-5 3Z" fill="#ffb34d" filter="url(#glow)"/>
+<path d="M38 99Q64 112 90 99" fill="none" stroke="#8c3d1b" stroke-width="2" opacity=".8"/>
+</svg>
