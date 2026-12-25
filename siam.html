@@ -142,7 +142,7 @@ async function connect(code,host,playerName){
  });
 }
 async function leaveRoom(){if(channel){await supabase.removeChannel(channel);channel=null;}online=false;role=null;localSide=null;room=null;peer=false;roomUI(false);initial();}
-if(new URLSearchParams(location.search).has('test'))window.__siamTest={setPosition(pieces,side='E'){board=Array(N*N).fill(null);for(const p of pieces)board[idx(p.x,p.y)]={type:p.type,dir:p.dir??0};turn=side;selected=null;selectedDir=0;winner=null;history=[];turnChanged=false;turnStart=snapshot();render();},getState(){return{board:JSON.parse(JSON.stringify(board)),turn,winner,turnChanged};}};
+if(new URLSearchParams(location.search).has('test'))window.__siamTest={setPosition(pieces,side='E'){board=Array(N*N).fill(null);for(const p of pieces)board[idx(p.x,p.y)]={type:p.type,dir:p.dir??0};turn=side;selected=null;selectedDir=0;winner=null;history=[];turnChanged=false;turnStart=snapshot();render();},getState(){return{board:JSON.parse(JSON.stringify(board)),turn,winner,turnChanged};},connect(code,host,name){return connect(code,host,name);}};
 RoomUI.mount({onCreate:(c,n)=>connect(c,true,n),onJoin:(c,n)=>connect(c,false,n),onLeave:leaveRoom});
 initial();
 })();
