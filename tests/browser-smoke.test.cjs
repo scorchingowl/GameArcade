@@ -230,7 +230,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     goldshuntState = await page.evaluate(() => window.__goldshuntTest.getState());
     assert.equal(goldshuntState.winner, 'R', 'the nearest Cowboy facing the push direction should receive the win');
 
-    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
     await page.evaluate(() => {
       document.documentElement.style.scrollBehavior = 'auto';
       window.scrollTo(0, 0);
