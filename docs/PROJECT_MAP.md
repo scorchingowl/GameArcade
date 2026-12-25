@@ -9,7 +9,7 @@ The site is deliberately simple: separate HTML pages with page-local CSS and Jav
 ```text
 index.html
   ├── pong.html       Pong rules, rendering, local controls, online game sync
-  ├── siam.html       Stoneward board, turn state, facing, movement and pushes
+  ├── siam.html       GoldShunt board, turn state, facing, movement and pushes
   └── hive.html       Hexwild board, placement, movement and expansion powers
 
 room-ui.js            Shared room creation/join interface
@@ -26,7 +26,7 @@ tests/
 |---|---|---|
 | Home page, navigation, game cards | `index.html` | mobile browser tests |
 | Pong movement, collision, score, spin | `pong.html` | Pong browser tests; online sync |
-| Stoneward selection, facing, move/push, turn | `siam.html` | Stoneward tests; rule help text |
+| GoldShunt selection, facing, move/push, turn | `siam.html` | GoldShunt tests; rule help text |
 | Hexwild placement, movement, special powers | `hive.html` | Hive tests; rules/help text |
 | Room creation/joining shared by games | `room-ui.js` | all game pages and online tests |
 | Deployment or validation | `.github/workflows/deploy.yml` | `tests/browser-smoke.test.cjs` |
@@ -39,8 +39,8 @@ tests/
 - Online play must continue to synchronise paddle movement and game state.
 - Treat collision and spin physics as game logic, not cosmetic UI. Add regression tests for changes.
 
-### Stoneward (Siam-inspired)
-- The board is 5×5 and contains three rocks.
+### GoldShunt (Siam-inspired)
+- The board is 5×5 and contains three gold nuggets.
 - Animals have a facing direction; pushing depends on the direction and strength of the pushing line.
 - Current interaction intent: tap an animal to rotate clockwise; press and hold, drag, then release to move; direction arrows can set facing.
 - Newly deployed reserve animals face inward by default unless the player chooses a direction.

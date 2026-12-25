@@ -6,7 +6,7 @@ const path = require('node:path');
 const { chromium } = require('/tmp/gamearcade-browser/node_modules/playwright');
 
 test('real mobile browser runs local Pong without the online service', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/hive.html': fs.readFileSync(path.join(__dirname, '..', 'hive.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')), '/analytics-consent.js': fs.readFileSync(path.join(__dirname, '..', 'analytics-consent.js')) };
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/goldshunt.html': fs.readFileSync(path.join(__dirname, '..', 'goldshunt.html')), '/hive.html': fs.readFileSync(path.join(__dirname, '..', 'hive.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')), '/analytics-consent.js': fs.readFileSync(path.join(__dirname, '..', 'analytics-consent.js')) };
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
@@ -43,13 +43,13 @@ test('real mobile browser runs local Pong without the online service', async () 
     });
     const motionParts = await page.evaluate(() => ({
       pongBall: getComputedStyle(document.querySelector('.wheel-pong-ball')).animationName,
-      rhino: getComputedStyle(document.querySelector('.wheel-rhino')).animationName,
-      rock: getComputedStyle(document.querySelector('.wheel-push-rock')).animationName,
+      cowboy: getComputedStyle(document.querySelector('.wheel-dwarf')).animationName,
+      rock: getComputedStyle(document.querySelector('.wheel-gold-nuggets')).animationName,
       insectLegs: [...document.querySelectorAll('.wheel-insect-leg')].map(el => getComputedStyle(el).animationName)
     }));
     assert.equal(motionParts.pongBall, 'owl-pong-ball', 'the Pong ball should travel back and forth over the paddle');
-    assert.equal(motionParts.rhino, 'owl-rhino-push', 'the Stoneward rhino should animate its pushing motion');
-    assert.equal(motionParts.rock, 'owl-rock-shift', 'the Stoneward rock should visibly nudge when pushed');
+    assert.equal(motionParts.cowboy, 'owl-dwarf-work', 'the GoldShunt cowboy should animate its pushing motion');
+    assert.equal(motionParts.rock, 'owl-gold-glint', 'the GoldShunt rock should visibly nudge when pushed');
     assert.equal(motionParts.insectLegs.length, 6, 'the Hexwild insect should have six separately animated legs');
     assert.ok(motionParts.insectLegs.every(name => name === 'owl-insect-step'), 'all six insect legs should animate');
     assert.equal(iconRadii.length, 3, 'the wheel should contain all three game icons');
@@ -194,53 +194,53 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.notEqual(await page.locator('#pad1').evaluate(el => el.style.top), buttonP1, 'first finger should hold Player 1 control');
     assert.notEqual(await page.locator('#pad2').evaluate(el => el.style.top), buttonP2, 'second finger should hold Player 2 control');
 
-    await page.goto(`http://127.0.0.1:${server.address().port}/siam.html?test=1`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
     // Entering from an occupied edge must push the line inward.
-    await page.evaluate(() => window.__siamTest.setPosition([{x:0,y:2,type:'R',dir:0}],'E'));
-    await page.locator('#selectElephant').tap();
+    await page.evaluate(() => window.__goldshuntTest.setPosition([{x:0,y:2,type:'R',dir:0}],'E'));
+    await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(10).tap();
-    let siamState = await page.evaluate(() => window.__siamTest.getState());
-    assert.equal(siamState.board[10].type, 'E', 'the entering Elephant should occupy the edge square');
-    assert.equal(siamState.board[11].type, 'R', 'the Rhino should be pushed one square inward');
+    let goldshuntState = await page.evaluate(() => window.__goldshuntTest.getState());
+    assert.equal(goldshuntState.board[10].type, 'E', 'the entering Dwarf should occupy the edge square');
+    assert.equal(goldshuntState.board[11].type, 'R', 'the Cowboy should be pushed one square inward');
 
     // An opposing-facing animal cancels the pusher's strength.
-    await page.evaluate(() => window.__siamTest.setPosition([
+    await page.evaluate(() => window.__goldshuntTest.setPosition([
       {x:0,y:2,type:'E',dir:1},{x:1,y:2,type:'R',dir:3},{x:2,y:2,type:'rock'}
     ],'E'));
-    await page.evaluate(() => window.__siamTest.select(10));
+    await page.evaluate(() => window.__goldshuntTest.select(10));
     await page.locator('#board .cell').nth(11).tap();
-    siamState = await page.evaluate(() => window.__siamTest.getState());
-    assert.equal(siamState.board[11].type, 'R', 'an opposing-facing animal should stop the push');
-    assert.equal(siamState.board[12].type, 'rock', 'a blocked push must not move the rock');
+    goldshuntState = await page.evaluate(() => window.__goldshuntTest.getState());
+    assert.equal(goldshuntState.board[11].type, 'R', 'an opposing-facing animal should stop the push');
+    assert.equal(goldshuntState.board[12].type, 'rock', 'a blocked push must not move the rock');
 
     // The closest animal facing the push direction, not necessarily the mover, wins.
-    await page.evaluate(() => window.__siamTest.setPosition([
+    await page.evaluate(() => window.__goldshuntTest.setPosition([
       {x:2,y:2,type:'E',dir:1},{x:3,y:2,type:'R',dir:1},{x:4,y:2,type:'rock'}
     ],'E'));
-    await page.evaluate(() => window.__siamTest.select(12));
+    await page.evaluate(() => window.__goldshuntTest.select(12));
     await page.locator('#board .cell').nth(13).tap();
-    siamState = await page.evaluate(() => window.__siamTest.getState());
-    assert.equal(siamState.winner, 'R', 'the nearest Rhino facing the push direction should receive the win');
+    goldshuntState = await page.evaluate(() => window.__goldshuntTest.getState());
+    assert.equal(goldshuntState.winner, 'R', 'the nearest Cowboy facing the push direction should receive the win');
 
-    await page.goto(`http://127.0.0.1:${server.address().port}/siam.html`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html`);
     await page.evaluate(() => {
       document.documentElement.style.scrollBehavior = 'auto';
       window.scrollTo(0, 0);
     });
     await page.waitForFunction(() => window.scrollY === 0);
-    assert.equal(await page.locator('#board .cell').count(), 25, 'Siam should render a 5x5 board');
-    const siamBoardBox = await page.locator('#board').boundingBox();
-    assert.ok(siamBoardBox.y < 420, `Stoneward board should appear in the upper half of a mobile screen (y=${siamBoardBox.y})`);
+    assert.equal(await page.locator('#board .cell').count(), 25, 'GoldShunt should render a 5x5 board');
+    const goldshuntBoardBox = await page.locator('#board').boundingBox();
+    assert.ok(goldshuntBoardBox.y < 420, `GoldShunt board should appear in the upper half of a mobile screen (y=${goldshuntBoardBox.y})`);
 
-    assert.equal(await page.locator('#board .rock').count(), 3, 'Siam should start with three rocks');
-    await page.locator('#selectElephant').tap();
+    assert.equal(await page.locator('#board .rock').count(), 3, 'GoldShunt should start with three gold nuggets');
+    await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
-    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Elephant facing right/);
-    assert.match(await page.locator('#turnLabel').textContent(), /Elephants' turn/, 'the turn should remain with Elephants until ended');
+    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Dwarf facing right/);
+    assert.match(await page.locator('#turnLabel').textContent(), /Dwarfs' turn/, 'the turn should remain with Dwarfs until ended');
     await page.locator('#endTurn').tap();
-    assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'ending the turn should pass play to Rhinos');
+    assert.match(await page.locator('#turnLabel').textContent(), /Cowboys' turn/, 'ending the turn should pass play to Cowboys');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/hive.html`);
     assert.equal(await page.locator('#board .hex').count(), 1, 'Hive should render its first legal hex');
@@ -423,17 +423,17 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.equal(await page.locator('.landing-title').count(), 0, 'the redundant large homepage title should stay removed');
     assert.equal(await page.locator('#game-wheel a').count(), 3, 'the rotating wheel should contain one slice for each available game');
     assert.equal(await page.locator('#game-wheel .wheel-icon-pong').count(), 1, 'Pong should have its own animated bat mark');
-    assert.equal(await page.locator('#game-wheel .wheel-icon-stoneward').count(), 1, 'Stoneward should have its own animated stone mark');
+    assert.equal(await page.locator('#game-wheel .wheel-icon-goldshunt').count(), 1, 'GoldShunt should have its own animated stone mark');
     assert.equal(await page.locator('#game-wheel .wheel-icon-hexwild').count(), 1, 'Hexwild should have its own animated insect mark');
     const wheelMotion = await page.locator('#game-wheel').evaluate(el => ({
       logos: [...el.querySelectorAll('.wheel-game-icon')].map(node => getComputedStyle(node).animationName),
-      rhino: getComputedStyle(el.querySelector('.wheel-rhino')).animationName,
-      rock: getComputedStyle(el.querySelector('.wheel-push-rock')).animationName,
+      cowboy: getComputedStyle(el.querySelector('.wheel-dwarf')).animationName,
+      rock: getComputedStyle(el.querySelector('.wheel-gold-nuggets')).animationName,
       insectLegs: [...el.querySelectorAll('.wheel-insect-leg')].map(node => getComputedStyle(node).animationName)
     }));
-    assert.deepEqual(wheelMotion.logos, ['owl-pong-bat', 'none', 'owl-insect-bob'], 'Pong and Hexwild animate at logo level while Stoneward animates its pushing parts');
-    assert.equal(wheelMotion.rhino, 'owl-rhino-push', 'Stoneward should animate the rhino pushing');
-    assert.equal(wheelMotion.rock, 'owl-rock-shift', 'Stoneward should animate the rock being nudged');
+    assert.deepEqual(wheelMotion.logos, ['owl-pong-bat', 'none', 'owl-insect-bob'], 'Pong and Hexwild animate at logo level while GoldShunt animates its pushing parts');
+    assert.equal(wheelMotion.cowboy, 'owl-dwarf-work', 'GoldShunt should animate the cowboy pushing');
+    assert.equal(wheelMotion.rock, 'owl-gold-glint', 'GoldShunt should animate the rock being nudged');
     assert.equal(wheelMotion.insectLegs.length, 6, 'Hexwild should animate six separate legs');
     assert.ok(wheelMotion.insectLegs.every(name => name === 'owl-insect-step'), 'all Hexwild legs should move');
     await page.locator('#game-wheel a[aria-label="Play Pong"]').evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
@@ -449,20 +449,20 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.getByRole('button', { name: 'Player 1 move up' }).tap();
     assert.notEqual(await paddle.evaluate(el => el.style.top), beforePaddle, 'published paddle control should respond');
 
-    await page.goto(process.env.GAMEARCADE_URL + '?siam-check=' + Date.now(), { waitUntil: 'networkidle' });
-    const playStonewardLink = page.locator('#game-wheel a[aria-label="Play Stoneward"]');
-    assert.equal(await playStonewardLink.getAttribute('href'), 'siam.html', 'the Stoneward wheel slice should link to its game page');
-    await playStonewardLink.evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
-    await page.waitForURL('**/siam.html');
-    assert.equal(await page.locator('#board .cell').count(), 25, 'published Siam should show a 5x5 board');
-    assert.equal(await page.locator('#board .rock').count(), 3, 'published Siam should show three starting rocks');
-    await page.locator('#selectElephant').tap();
+    await page.goto(process.env.GAMEARCADE_URL + '?goldshunt-check=' + Date.now(), { waitUntil: 'networkidle' });
+    const playGoldShuntLink = page.locator('#game-wheel a[aria-label="Play GoldShunt"]');
+    assert.equal(await playGoldShuntLink.getAttribute('href'), 'goldshunt.html', 'the GoldShunt wheel slice should link to its game page');
+    await playGoldShuntLink.evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
+    await page.waitForURL('**/goldshunt.html');
+    assert.equal(await page.locator('#board .cell').count(), 25, 'published GoldShunt should show a 5x5 board');
+    assert.equal(await page.locator('#board .rock').count(), 3, 'published GoldShunt should show three starting gold nuggets');
+    await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
-    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Elephant facing right/);
-    assert.match(await page.locator('#turnLabel').textContent(), /Elephants' turn/);
+    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Dwarf facing right/);
+    assert.match(await page.locator('#turnLabel').textContent(), /Dwarfs' turn/);
     await page.locator('#endTurn').tap();
-    assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'published Siam should pass play after End Turn');
+    assert.match(await page.locator('#turnLabel').textContent(), /Cowboys' turn/, 'published GoldShunt should pass play after End Turn');
     await page.goto(process.env.GAMEARCADE_URL + '?hive-check=' + Date.now(), { waitUntil: 'networkidle' });
     const playHexwildLink = page.locator('#game-wheel a[aria-label="Play Hexwild"]');
     assert.equal(await playHexwildLink.getAttribute('href'), 'hive.html', 'the Hexwild wheel slice should link to its game page');
@@ -479,8 +479,8 @@ test('published home page links to the separate Pong game page on mobile', { ski
 });
 
 
-test('Siam online room synchronises alternating turns between two players', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')), '/analytics-consent.js': fs.readFileSync(path.join(__dirname, '..', 'analytics-consent.js')) };
+test('GoldShunt online room synchronises alternating turns between two players', async () => {
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/goldshunt.html': fs.readFileSync(path.join(__dirname, '..', 'goldshunt.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')), '/analytics-consent.js': fs.readFileSync(path.join(__dirname, '..', 'analytics-consent.js')) };
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
@@ -518,29 +518,29 @@ test('Siam online room synchronises alternating turns between two players', asyn
     host.on('pageerror', e => errors.push(e.message));
     guest.on('pageerror', e => errors.push(e.message));
     const base = 'http://127.0.0.1:' + server.address().port;
-    await host.goto(base + '/siam.html?test=1');
+    await host.goto(base + '/goldshunt.html?test=1');
     await host.evaluate(installMock);
     await host.locator('details.room-ui summary').tap();
     await host.locator('#roomCreate').tap();
     await host.waitForFunction(() => document.querySelector('#roomCode').textContent !== '------', undefined, { timeout: 3000 });
     const code = await host.locator('#roomCode').textContent();
-    await guest.goto(base + '/siam.html?test=1');
+    await guest.goto(base + '/goldshunt.html?test=1');
     await guest.evaluate(installMock);
     await guest.locator('details.room-ui summary').tap();
     await guest.locator('#roomInput').fill(code);
     await guest.locator('#roomJoin').tap();
 
     await host.waitForFunction(() => document.querySelector('#roomStatus').textContent.toLowerCase().includes('friend is connected'));
-    await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
-    await host.locator('#selectElephant').tap();
+    await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarfs'));
+    await host.locator('#selectDwarf').tap();
     await host.locator('#board .cell').nth(0).tap();
-    await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
+    await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarfs'));
     await host.locator('#endTurn').tap();
-    await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Rhinos'));
-    await guest.locator('#selectRhino').tap();
+    await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Cowboys'));
+    await guest.locator('#selectCowboy').tap();
     await guest.locator('#board .cell').nth(4).tap();
     await guest.locator('#endTurn').tap();
-    await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
+    await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarfs'));
     assert.deepEqual(errors, [], 'both online game pages should remain error-free');
     await context.close();
   } finally {
