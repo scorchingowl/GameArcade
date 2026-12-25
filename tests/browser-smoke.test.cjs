@@ -309,7 +309,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.notEqual(await paddle.evaluate(el => el.style.top), beforePaddle, 'published paddle control should respond');
 
     await page.goto(process.env.GAMEARCADE_URL + '?siam-check=' + Date.now(), { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: 'Play Siam' }).tap();
+    await page.getByRole('link', { name: 'Play Stoneward' }).tap();
     await page.waitForURL('**/siam.html');
     assert.equal(await page.locator('#board .cell').count(), 25, 'published Siam should show a 5x5 board');
     assert.equal(await page.locator('#board .rock').count(), 3, 'published Siam should show three starting rocks');
@@ -321,7 +321,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.locator('#endTurn').tap();
     assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'published Siam should pass play after End Turn');
     await page.goto(process.env.GAMEARCADE_URL + '?hive-check=' + Date.now(), { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: 'Play Hive' }).tap();
+    await page.getByRole('link', { name: 'Play Hexwild' }).tap();
     await page.waitForURL('**/hive.html');
     await page.locator('#whiteReserve button[title="Soldier Ant"]').first().tap();
     await page.locator('#board .hex.legal').first().tap();
