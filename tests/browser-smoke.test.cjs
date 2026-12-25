@@ -252,10 +252,22 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await page.locator('.dwarf-icon svg .dwarf-beard').count(), 1, 'the in-game dwarf piece should show a beard');
     assert.equal(await page.locator('.cowboy-icon svg .cowboy-hat').count(), 1, 'the in-game cowboy piece should use a broad hat');
     await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
+    await page.evaluate(() => window.__goldshuntTest.setPosition([{x:1,y:1,type:'E',dir:0},{x:4,y:4,type:'E',dir:0}],'E'));
+    await page.locator('#board .cell').nth(6).tap();
+    await page.locator('#board .cell').nth(6).tap();
+    await page.locator('#board .cell').nth(24).tap();
+    const repeatedRotation = await page.evaluate(() => window.__goldshuntTest.getState());
+    assert.equal(repeatedRotation.board[6].dir, 2, 'tapping the same piece repeatedly should rotate it clockwise each time');
+    assert.equal(repeatedRotation.board[24].dir, 0, 'rotation should not switch to a second piece during the same turn');
+
+    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
     await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
     assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Dwarf facing right/);
+    await page.locator('#board .cell').nth(0).tap();
+    await page.locator('#board .cell').nth(0).tap();
+    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Dwarf facing left/, 'a deployed piece should remain directly clickable for repeated clockwise rotation');
     assert.match(await page.locator('#turnLabel').textContent(), /Dwarves' turn/, 'the turn should remain with Dwarves until ended');
     await page.locator('#endTurn').tap();
     assert.match(await page.locator('#turnLabel').textContent(), /Cowboys' turn/, 'ending the turn should pass play to Cowboys');
@@ -269,6 +281,9 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(oneActionState.board[7].type, 'E', 'a team member should move one orthogonal square');
     assert.equal(oneActionState.board[7].dir, 2, 'the same move may also change the team member facing');
     assert.equal(oneActionState.turnChanged, true, 'the combined move and turn should count as one action');
+    await page.locator('#board .cell').nth(7).tap();
+    oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
+    assert.equal(oneActionState.board[7].dir, 3, 'the moved piece should remain clickable for clockwise rotation before End Turn');
     await page.locator('#board .cell').nth(8).tap();
     oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
     assert.equal(oneActionState.board[8], null, 'a second move must not be allowed in the same turn');
