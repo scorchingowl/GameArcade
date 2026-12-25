@@ -143,3 +143,73 @@ test('published home page links to the separate Pong game page on mobile', { ski
     if (browser) await browser.close();
   }
 });
+
+
+test('Siam online room synchronises alternating turns between two players', async () => {
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')) };
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(pages[new URL(req.url, 'http://localhost').pathname] || pages['/']);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await context.addInitScript(() => {
+      class FakeChannel {
+        constructor(name) {
+          this.name = name;
+          this.handlers = [];
+          this.presence = {};
+          this.key = Math.random().toString(36).slice(2);
+          this.bc = new BroadcastChannel('mock-' + name);
+          this.bc.onmessage = event => this.receive(event.data);
+        }
+        on(type, filter, callback) { this.handlers.push({ type, event: filter.event, callback }); return this; }
+        emitPresence() { this.handlers.filter(h => h.type === 'presence').forEach(h => h.callback()); }
+        receive(message) {
+          if (message.kind === 'presence') {
+            this.presence[message.key] = [message.data];
+            this.emitPresence();
+          } else if (message.kind === 'broadcast') {
+            this.handlers.filter(h => h.type === 'broadcast' && h.event === message.event).forEach(h => h.callback({ payload: message.payload }));
+          }
+        }
+        subscribe(callback) { setTimeout(() => callback('SUBSCRIBED'), 10); return this; }
+        async track(data) { this.presence[this.key] = [data]; this.bc.postMessage({ kind: 'presence', key: this.key, data }); this.emitPresence(); return 'ok'; }
+        presenceState() { return this.presence; }
+        send(message) { this.bc.postMessage({ kind: 'broadcast', event: message.event, payload: message.payload }); return Promise.resolve('ok'); }
+      }
+      window.supabase = { createClient: () => ({ channel: name => new FakeChannel(name), removeChannel: async channel => channel.bc.close() }) };
+    });
+    const host = await context.newPage();
+    const guest = await context.newPage();
+    const errors = [];
+    host.on('pageerror', e => errors.push(e.message));
+    guest.on('pageerror', e => errors.push(e.message));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    await host.goto(base + '/siam.html');
+    await host.locator('details.online summary').tap();
+    await host.locator('#siamCreate').tap();
+    await host.waitForFunction(() => document.querySelector('#siamRoomCode').textContent !== '------');
+    const code = await host.locator('#siamRoomCode').textContent();
+    await guest.goto(base + '/siam.html');
+    await guest.locator('details.online summary').tap();
+    await guest.locator('#siamRoomInput').fill(code);
+    await guest.locator('#siamJoin').tap();
+    await host.waitForFunction(() => document.querySelector('#siamConnection').textContent.includes('Friend connected'));
+    await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
+    await host.locator('#selectElephant').tap();
+    await host.locator('#board .cell').nth(0).tap();
+    await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Rhinos'));
+    await guest.locator('#selectRhino').tap();
+    await guest.locator('#board .cell').nth(4).tap();
+    await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
+    assert.deepEqual(errors, [], 'both online game pages should remain error-free');
+    await context.close();
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
