@@ -384,7 +384,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.equal(await page.title(), 'ScorchedOwl Games | Free Online Multiplayer Games', 'home page should use the SEO title');
     const consentBanner = page.locator('.owl-cookie-banner');
     await consentBanner.waitFor({ state: 'visible' });
-    assert.match(await consentBanner.innerText(), /^Allow optional analytics\?/,'consent prompt should be short and omit promotional wording');
+    assert.match(await consentBanner.innerText(), /^Optional analytics\\s+Accept\\s+Reject$/,'consent prompt should show a compact label and two choices');
     assert.equal(await consentBanner.locator('p').count(), 0, 'consent prompt should not include explanatory or promotional copy');
     assert.ok(await consentBanner.evaluate(el => el.getBoundingClientRect().width <= 260), 'mobile consent prompt should be a compact notification, not a wide panel');
     assert.ok(await consentBanner.locator('.owl-cookie-actions').evaluate(el => getComputedStyle(el).display === 'inline-flex'), 'consent choices should sit beside the label rather than in a full-width button row');
