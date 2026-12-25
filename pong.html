@@ -144,10 +144,24 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 .owl-lightbox-close{position:absolute;z-index:1;top:9px;right:9px;width:42px;height:42px;min-height:42px;padding:0;border:1px solid #80512f;border-radius:50%;background:#21150e;color:#fff0dc;font-size:28px;line-height:1}
 @media(max-width:520px){.owl-zoom-trigger{width:38px;height:38px}.owl-lightbox-panel{padding:14px;border-radius:17px}.owl-lightbox-panel img{max-height:75vh}}
 @media(prefers-reduced-motion:reduce){.owl-zoom-trigger:hover .owl-logo{transform:none}}
+
+/* Usability pass: larger touch targets and clearer navigation */
+.top nav a{min-height:42px;padding:9px 11px}
+button{min-height:48px}
+.paddle-controls button{min-height:54px;font-size:18px}
+.game-actions button{min-height:52px}
+@media(max-width:520px){
+ .top{align-items:center;flex-wrap:wrap}
+ .top nav{flex:1 1 100%;justify-content:center;flex-wrap:wrap}
+ .top nav a{flex:1 1 auto;min-width:64px}
+ .paddle-controls{gap:12px}
+ .player-control{padding:12px}
+ .control-pair button{min-height:58px}
+}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.svg" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="Scorched Owl Arcade home"><img class="owl-logo" src="assets/scorched-owl.svg" alt="" aria-hidden="true"> SCORCHED<span> OWL</span></a></div><nav aria-label="Game navigation" class="muted"><a href="./">Games</a> · <a href="pong.html" aria-current="page">Pong</a> · <a href="siam.html">Siam</a></nav><div class="status" id="connection" role="status">● READY</div></header>
+<header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.svg" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="Scorched Owl Arcade home"><img class="owl-logo" src="assets/scorched-owl.svg" alt="" aria-hidden="true"> SCORCHED<span> OWL</span></a></div><nav aria-label="Game navigation" class="muted"><a href="./">Games</a> · <a href="pong.html" aria-current="page">Pong</a> · <a href="siam.html">Stoneward</a> · <a href="hive.html">Hexwild</a></nav><div class="status" id="connection" role="status">● READY</div></header>
 <section class="hero" id="games"><div class="eyebrow">SCORCHED OWL PRESENTS</div><h1>Pong. Paddle up.</h1><p>The classic arcade duel. Play together on this device or challenge a friend online.</p></section>
 <div class="grid">
 <section class="panel" id="pong">
