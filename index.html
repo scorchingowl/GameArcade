@@ -128,7 +128,9 @@
   const title=make('title',{},group);title.textContent='Play '+card.querySelector('h2').textContent.trim();
   // Put the game's identity prominently inside each wedge, not around the rim.
   const labelRadius=145,labelPoint={x:cx+labelRadius*Math.cos(mid*Math.PI/180),y:cy+labelRadius*Math.sin(mid*Math.PI/180)},gameName=card.querySelector('h2').textContent.trim();
-  const icon=make('g',{class:'wheel-game-icon',transform:'translate('+labelPoint.x.toFixed(1)+' '+(labelPoint.y-28).toFixed(1)+')'},group);
+  // Keep positioning and animation on separate SVG groups: CSS transforms on the animated group must not override its SVG translate().
+  const iconPosition=make('g',{transform:'translate('+labelPoint.x.toFixed(1)+' '+(labelPoint.y-28).toFixed(1)+')'},group);
+  const icon=make('g',{class:'wheel-game-icon'},iconPosition);
   const ink='#ffe0bd';
   const iconPath=(d,fill='none')=>make('path',{d,fill,stroke:ink,'stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round'},icon);
   const iconLine=(x1,y1,x2,y2)=>make('line',{x1,y1,x2,y2,stroke:ink,'stroke-width':3.5,'stroke-linecap':'round'},icon);

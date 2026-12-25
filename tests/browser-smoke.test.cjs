@@ -29,6 +29,23 @@ test('real mobile browser runs local Pong without the online service', async () 
 
     // Deliberately block Supabase: local play must not depend on the online service.
     await page.route('**/supabase-js@2', route => route.abort());
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    const wheel = page.locator('#game-wheel');
+    await page.waitForFunction(() => document.querySelectorAll('#game-wheel .wheel-game-icon').length === 3);
+    const iconRadii = await page.locator('#game-wheel .wheel-game-icon').evaluateAll((icons) => {
+      const wheelRect = document.querySelector('#game-wheel').getBoundingClientRect();
+      const cx = wheelRect.left + wheelRect.width / 2;
+      const cy = wheelRect.top + wheelRect.height / 2;
+      return icons.map(icon => {
+        const r = icon.getBoundingClientRect();
+        return Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
+      });
+    });
+    assert.equal(iconRadii.length, 3, 'the wheel should contain all three game icons');
+    for (const radius of iconRadii) {
+      assert.ok(radius > 65 && radius < 135, `each animated icon must stay inside its wheel wedge, away from the hub and rim (radius was ${radius.toFixed(1)}px)`);
+    }
+    assert.equal(await wheel.locator('a[aria-label="Play Pong"]').getAttribute('href'), 'pong.html');
     await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
 
     const mainNav = page.locator('#arcade-main-nav');
