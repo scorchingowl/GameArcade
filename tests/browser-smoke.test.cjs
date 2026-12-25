@@ -370,7 +370,9 @@ test('published home page links to the separate Pong game page on mobile', { ski
 
     assert.equal(await page.title(), 'ScorchedOwl Games', 'home page should use the updated brand title');
     await page.getByRole('heading', { name: 'ScorchedOwl Games' }).waitFor();
-    await page.getByRole('link', { name: 'Play Pong' }).tap();
+    const playPongLink = page.getByRole('link', { name: 'Play Pong' });
+    const playPongBox = await playPongLink.boundingBox();
+    await page.touchscreen.tap(playPongBox.x + playPongBox.width / 2, playPongBox.y + playPongBox.height / 2);
     await page.waitForURL('**/pong.html');
     const ball = page.locator('#ball');
     const beforeBall = await ball.evaluate(el => el.style.left);
@@ -384,7 +386,9 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.notEqual(await paddle.evaluate(el => el.style.top), beforePaddle, 'published paddle control should respond');
 
     await page.goto(process.env.GAMEARCADE_URL + '?siam-check=' + Date.now(), { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: 'Play Stoneward' }).tap();
+    const playStonewardLink = page.getByRole('link', { name: 'Play Stoneward' });
+    const playStonewardBox = await playStonewardLink.boundingBox();
+    await page.touchscreen.tap(playStonewardBox.x + playStonewardBox.width / 2, playStonewardBox.y + playStonewardBox.height / 2);
     await page.waitForURL('**/siam.html');
     assert.equal(await page.locator('#board .cell').count(), 25, 'published Siam should show a 5x5 board');
     assert.equal(await page.locator('#board .rock').count(), 3, 'published Siam should show three starting rocks');
@@ -396,7 +400,9 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.locator('#endTurn').tap();
     assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'published Siam should pass play after End Turn');
     await page.goto(process.env.GAMEARCADE_URL + '?hive-check=' + Date.now(), { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: 'Play Hexwild' }).tap();
+    const playHexwildLink = page.getByRole('link', { name: 'Play Hexwild' });
+    const playHexwildBox = await playHexwildLink.boundingBox();
+    await page.touchscreen.tap(playHexwildBox.x + playHexwildBox.width / 2, playHexwildBox.y + playHexwildBox.height / 2);
     await page.waitForURL('**/hive.html');
     await page.locator('#whiteReserve button[title="Soldier Ant"]').first().tap();
     await page.locator('#board .hex.legal').first().tap();
