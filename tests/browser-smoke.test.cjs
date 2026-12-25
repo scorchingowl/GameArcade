@@ -169,10 +169,10 @@ test('real mobile browser runs local Pong without the online service', async () 
 
     await page.goto(`http://127.0.0.1:${server.address().port}/hive.html`);
     assert.equal(await page.locator('#board .hex').count(), 1, 'Hive should render its first legal hex');
-    await page.locator('#whiteReserve button[title="Soldier Ant"]').tap();
+    await page.locator('#whiteReserve button[title="Soldier Ant"]').first().tap();
     await page.locator('#board .hex.legal').first().tap();
     assert.match(await page.locator('#turn').textContent(), /Black's turn/, 'White should be able to open with a non-Queen piece');
-    await page.locator('#blackReserve button[title="Soldier Ant"]').tap();
+    await page.locator('#blackReserve button[title="Soldier Ant"]').first().tap();
     assert.equal(await page.locator('#board .hex.legal').count(), 6, 'Black should be able to place adjacent to White');
     await page.locator('#board .hex.legal').first().tap();
     assert.match(await page.locator('#turn').textContent(), /White's turn/, 'turns should alternate');
@@ -301,7 +301,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.goto(process.env.GAMEARCADE_URL + '?hive-check=' + Date.now(), { waitUntil: 'networkidle' });
     await page.getByRole('link', { name: 'Play Hive' }).tap();
     await page.waitForURL('**/hive.html');
-    await page.locator('#whiteReserve button[title="Soldier Ant"]').tap();
+    await page.locator('#whiteReserve button[title="Soldier Ant"]').first().tap();
     await page.locator('#board .hex.legal').first().tap();
     assert.match(await page.locator('#turn').textContent(), /Black's turn/, 'published Hive should accept a non-Queen opening move');
     assert.deepEqual(pageErrors, [], 'published page should not throw JavaScript errors');
