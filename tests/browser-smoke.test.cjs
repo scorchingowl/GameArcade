@@ -31,7 +31,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.route('**/supabase-js@2', route => route.abort());
     await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
 
-    const menuButton = page.getByRole('button', { name: /menu/i });
+    const menuButton = page.locator('.arcade-nav-toggle');
     assert.equal(await menuButton.isVisible(), true, 'mobile navigation should show its menu toggle');
     assert.equal(await page.locator('#arcade-main-nav').isVisible(), false, 'mobile navigation should start collapsed');
     await menuButton.tap();
