@@ -118,10 +118,34 @@
   const title=make('title',{},group);title.textContent='Play '+card.querySelector('h2').textContent.trim();
   // Put the game's identity prominently inside each wedge, not around the rim.
   const labelRadius=145,labelPoint={x:cx+labelRadius*Math.cos(mid*Math.PI/180),y:cy+labelRadius*Math.sin(mid*Math.PI/180)},gameName=card.querySelector('h2').textContent.trim();
-  const label=make('text',{class:'wheel-game-name',x:labelPoint.x.toFixed(1),y:(labelPoint.y+9).toFixed(1)},group);
+  const icon=make('g',{class:'wheel-game-icon',transform:'translate('+labelPoint.x.toFixed(1)+' '+(labelPoint.y-28).toFixed(1)+')'},group);
+  const ink='#ffe0bd';
+  const iconPath=(d,fill='none')=>make('path',{d,fill,stroke:ink,'stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round'},icon);
+  const iconLine=(x1,y1,x2,y2)=>make('line',{x1,y1,x2,y2,stroke:ink,'stroke-width':3.5,'stroke-linecap':'round'},icon);
+  if(/pong/i.test(gameName)){
+   // Table-tennis bat: rounded blade and a short handle.
+   make('ellipse',{cx:0,cy:-5,rx:15,ry:19,fill:'#e9a05d',stroke:ink,'stroke-width':3},icon);
+   iconPath('M -6 10 L -9 28 Q 0 34 9 28 L 6 10','#b96c39');
+   make('circle',{cx:0,cy:-5,r:5,fill:'#fff1df'},icon);
+  }else if(/stoneward|siam/i.test(gameName)){
+   // A chunky, chipped stone with a few angular facets.
+   iconPath('M -27 7 L -20 -13 L -7 -25 L 8 -19 L 25 -10 L 29 8 L 15 24 L -8 27 L -25 17 Z','#c18a59');
+   iconPath('M -20 -13 L -7 -25 L 8 -19 L 1 -4 Z','#e0b17b');
+   iconPath('M 1 -4 L 25 -10 L 29 8 L 15 24 L 7 5 Z','#966342');
+   iconLine(-9,8,1,17);
+  }else{
+   // Stylised insect head, segmented body, legs and open pincers.
+   iconPath('M -7 -5 Q -17 -20 -28 -19 M 7 -5 Q 17 -20 28 -19');
+   iconPath('M -7 -17 Q -18 -29 -27 -25 M 7 -17 Q 18 -29 27 -25');
+   make('circle',{cx:0,cy:-13,r:10,fill:'#d99a57',stroke:ink,'stroke-width':3},icon);
+   make('ellipse',{cx:0,cy:5,rx:9,ry:13,fill:'#bd7544',stroke:ink,'stroke-width':3},icon);
+   make('ellipse',{cx:0,cy:24,rx:13,ry:9,fill:'#8e5639',stroke:ink,'stroke-width':3},icon);
+   iconPath('M -9 -17 Q -23 -31 -29 -20 L -21 -10 M 9 -17 Q 23 -31 29 -20 L 21 -10');
+   iconPath('M -7 0 L -24 8 L -30 19 M 7 0 L 24 8 L 30 19 M -8 12 L -21 23 L -24 30 M 8 12 L 21 23 L 24 30');
+   make('circle',{cx:-4,cy:-15,r:2,fill:'#24170f'},icon);make('circle',{cx:4,cy:-15,r:2,fill:'#24170f'},icon);
+  }
+  const label=make('text',{class:'wheel-game-name',x:labelPoint.x.toFixed(1),y:(labelPoint.y+43).toFixed(1)},group);
   label.textContent=gameName;
-  const mark=make('text',{class:'wheel-game-mark',x:labelPoint.x.toFixed(1),y:(labelPoint.y+29).toFixed(1)},group);
-  mark.textContent='PLAY GAME';
  });
  make('circle',{class:'wheel-hub',cx,cy,r:43},svg);
  const hub=make('text',{class:'wheel-hub-text',x:cx,y:cy+4},svg);hub.textContent='PLAY';
