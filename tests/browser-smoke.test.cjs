@@ -209,7 +209,6 @@ test('real mobile browser runs local Pong without the online service', async () 
     // Entering from an occupied edge must push the line inward.
     await page.evaluate(() => window.__goldshuntTest.setPosition([{x:0,y:2,type:'R',dir:0}],'E'));
     await page.locator('#manual-controls summary').tap();
-    await page.locator('#manual-controls summary').tap();
     await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(10).tap();

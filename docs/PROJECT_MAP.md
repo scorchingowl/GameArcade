@@ -81,3 +81,6 @@ GoldShunt interaction: legal movement, push, and deployment destinations are hig
 - Character artwork faces opposite the board movement direction: up uses a 180° rotation (upside down), right uses 270°, down uses 0°, and left uses 90°. Board arrows and movement directions remain unchanged.
 
 GoldShunt controls: team reserves and direction controls live in the collapsed-by-default “Manual controls” panel (id `manual-controls`). Undo, Return to reserve, and End turn appear below the board in that order. Tapping a friendly piece once selects it; tapping it again rotates it clockwise. A press-and-hold continues to support movement.
+
+
+GoldShunt homepage art: the game wheel and card preview use larger, bolder character portraits, identifying the dwarf with a lit mining helmet and full beard and the cowboy with a sweeping hat and red neckerchief.
