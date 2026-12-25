@@ -117,7 +117,7 @@
   make('path',{class:'wheel-slice',d:'M '+cx+' '+cy+' L '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+' A '+r+' '+r+' 0 '+large+' 1 '+p2.x.toFixed(2)+' '+p2.y.toFixed(2)+' Z',fill:colors[i]},group);
   const title=make('title',{},group);title.textContent='Play '+card.querySelector('h2').textContent.trim();
   // Put the game's identity prominently inside each wedge, not around the rim.
-  const labelPoint=point(158),gameName=card.querySelector('h2').textContent.trim();
+  const labelRadius=145,labelPoint={x:cx+labelRadius*Math.cos(mid*Math.PI/180),y:cy+labelRadius*Math.sin(mid*Math.PI/180)},gameName=card.querySelector('h2').textContent.trim();
   const label=make('text',{class:'wheel-game-name',x:labelPoint.x.toFixed(1),y:(labelPoint.y+9).toFixed(1)},group);
   label.textContent=gameName;
   const mark=make('text',{class:'wheel-game-mark',x:labelPoint.x.toFixed(1),y:(labelPoint.y+29).toFixed(1)},group);
