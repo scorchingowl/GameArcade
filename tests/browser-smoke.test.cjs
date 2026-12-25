@@ -49,7 +49,9 @@ test('real mobile browser runs local Pong without the online service', async () 
       cancelAnimationFrame(raf);
       state.running = false;
       state.bx = .84;
-      state.by = .12 + .81 * state.y2;
+      const arena = document.querySelector('#arena').getBoundingClientRect();
+      const paddle = document.querySelector('#pad2').getBoundingClientRect();
+      state.by = (paddle.top + paddle.height / 2 - arena.top) / arena.height;
       state.vx = .6;
       state.vy = 0;
       paddleVelocity2 = -1;
