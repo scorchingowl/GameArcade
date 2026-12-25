@@ -191,14 +191,20 @@ test('real mobile browser runs local Pong without the online service', async () 
     // Focused Hive edge-case checks against controlled board positions.
     await page.goto(`http://127.0.0.1:${server.address().port}/hive.html?test=1`);
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:0,cells:{}}));
-    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen may be placed on the first turn');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),false, 'the Queen cannot be placed on the first turn');
     assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('A')),true, 'a non-Queen piece may be placed first');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:0,cells:{
       '0,0':[{type:'A',side:'W'}],'-1,0':[{type:'Q',side:'B'}]
     }}));
-    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen may be placed as the first piece after another piece has already been placed');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),false, 'the Queen cannot be placed on the first turn even when another piece is already on the board');
     await page.evaluate(() => window.__hiveTest.setState({turn:'B',ply:1,cells:{'0,0':[{type:'A',side:'W'}]}}));
-    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the second player may also place the Queen on their first turn');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),false, 'the second player cannot place the Queen on their first turn');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:2,cells:{'0,0':[{type:'A',side:'W'}],'1,0':[{type:'A',side:'B'}]}}));
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen becomes available on the second turn');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('A')),true, 'other pieces remain available on the second turn');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:4,cells:{'0,0':[{type:'A',side:'W'}],'1,0':[{type:'A',side:'B'}]}}));
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen remains available on the third turn');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('A')),true, 'other pieces remain available on the third turn');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
       '0,0':[{type:'Q',side:'W'},{type:'B',side:'W'}],
       '1,0':[{type:'Q',side:'B'}],
@@ -282,7 +288,8 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',lastMoved:'1,0',cells:{
       '0,0':[{type:'M',side:'W'}],
       '1,0':[{type:'P',side:'B'}],
-      '-1,0':[{type:'A',side:'W'}]
+      '-1,0':[{type:'A',side:'W'}],
+      '2,0':[{type:'Q',side:'W'}]
     }}));
     assert.ok((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length>0, 'a Mosquito may copy a resting adjacent Pillbug power');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
@@ -303,7 +310,10 @@ test('real mobile browser runs local Pong without the online service', async () 
       '0,1':[{type:'G',side:'W'}]
     }}));
     assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('A')),false, 'the Queen must be placed by the fourth turn, not merely the fourth placement');
-    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen must remain placeable on the fourth placement');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen must remain placeable on the fourth turn');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('B')),false, 'the Queen must be the only placement choice on the fourth turn');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:0,cells:{'0,0':[{type:'A',side:'W'}],'1,0':[{type:'A',side:'B'}]}}));
+    assert.equal((await page.evaluate(() => window.__hiveTest.movesFor('0,0'))).length,0, 'a player cannot move any existing piece before placing their Queen');
 
     assert.deepEqual(pageErrors, [], 'the pages should not throw JavaScript errors');
     await context.close();
