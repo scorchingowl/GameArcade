@@ -22,6 +22,23 @@
 @media(max-width:360px){.top{align-items:flex-start}.top nav,.top .nav{flex-wrap:wrap}.top nav a,.top .nav a{padding-inline:7px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.top nav a,.top .nav a{transition:none}}
 
+
+/* Arcade landing-page visual lift */
+.games{gap:16px}
+.game-card{position:relative;isolation:isolate;overflow:hidden;min-height:248px;border-color:#76502e;background:linear-gradient(145deg,#352216 0%,#21150f 56%,#17100c 100%);box-shadow:0 18px 42px #0007,inset 0 1px #ffffff12;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.game-card:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-76px;top:-94px;border-radius:50%;background:radial-gradient(circle,#ffad5530,transparent 70%);pointer-events:none}
+.game-card:after{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,#ffbd78aa,transparent);opacity:.8}
+.game-card:hover{transform:translateY(-5px);border-color:#c1844d;box-shadow:0 22px 48px #0009,0 0 24px #e8794220,inset 0 1px #ffffff18}
+.game-icon{display:grid;place-items:center;width:62px;height:62px;margin:2px 0 16px;border:1px solid #80542f;border-radius:19px;background:linear-gradient(145deg,#57331b,#28180f);box-shadow:0 8px 22px #0005,0 0 20px #e8794220;font-size:34px}
+.game-card h2{font-size:24px;letter-spacing:-.025em}
+.game-card p{max-width:34ch;line-height:1.55}
+.play{padding-top:12px;border-top:1px solid #76502e55;color:#ffd09a}
+.section-label{display:flex;align-items:center;gap:10px}
+.section-label:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#76502e,transparent)}
+.coming{background:linear-gradient(110deg,#24180f,#17100c);border-color:#76502e;color:#b99c83}
+@media(max-width:420px){.game-card{min-height:220px;padding:18px}.game-icon{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){.game-card{transition:none}}
+
 </style>
 </head>
 <body><main class="wrap">
