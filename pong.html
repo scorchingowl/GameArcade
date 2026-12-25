@@ -99,6 +99,16 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 @media(max-width:350px){.top nav{display:none}.paddle-controls{grid-template-columns:1fr}.arena{min-height:145px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 
+
+/* Clearer spin feedback, larger paddles and a more forgiving contact zone */
+.paddle{width:14px;height:25%;border-radius:9px}
+.paddle.left{left:7%}
+.paddle.right{right:7%}
+.ball{width:15px;height:15px;z-index:2}
+.ball::before{content:"";position:absolute;left:50%;top:50%;width:31px;height:31px;border:3px solid transparent;border-top-color:#ffd27a;border-right-color:#ffd27a;border-radius:50%;transform:translate(-50%,-50%) rotate(0deg);opacity:var(--spin-amount,0);animation:spin-orbit .48s linear infinite;animation-direction:var(--spin-direction,normal);filter:drop-shadow(0 0 4px #ffd27a)}
+.ball::after{content:"";position:absolute;width:5px;height:5px;right:-8px;top:-5px;border-radius:50%;background:#ffd27a;opacity:var(--spin-amount,0);box-shadow:0 0 7px #ffd27a}
+@keyframes spin-orbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media(max-width:480px){.paddle{width:15px;height:27%}.ball::before{width:33px;height:33px}}
 </style>
 </head>
 <body><main class="wrap">
@@ -156,7 +166,7 @@ async function ensureSupabase(){
 let online=false,channel=null,role=null,room=null,peer=false,raf=0,last=0,guestPaddleTouched=false,paddleVelocity1=0,paddleVelocity2=0;
 let state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,spin:0,lastHit:null,s1:0,s2:0,running:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function render(){ $('pad1').style.top=(state.y1*81+2)+'%';$('pad2').style.top=(state.y2*81+2)+'%';$('ball').style.left=(state.bx*100)+'%';$('ball').style.top=(state.by*100)+'%';const ball=$('ball');const hue=state.lastHit==='p1'?'#70e39b':state.lastHit==='p2'?'#b58aff':null;ball.style.background=hue?'linear-gradient(90deg,#fff 0 48%, '+hue+' 52% 100%)':'#fff';ball.style.boxShadow=hue?'0 0 18px '+hue+'99':'0 0 18px white';$('s1').textContent=state.s1;$('s2').textContent=state.s2;}
+function render(){ $('pad1').style.top=(state.y1*81+2)+'%';$('pad2').style.top=(state.y2*81+2)+'%';$('ball').style.left=(state.bx*100)+'%';$('ball').style.top=(state.by*100)+'%';const ball=$('ball');const hue=state.lastHit==='p1'?'#70e39b':state.lastHit==='p2'?'#b58aff':null;ball.style.background=hue?'linear-gradient(90deg,#fff 0 48%, '+hue+' 52% 100%)':'#fff';ball.style.boxShadow=hue?'0 0 18px '+hue+'99':'0 0 18px white';ball.style.setProperty('--spin-amount',String(clamp(Math.abs(state.spin)*2.2,0,1)));ball.style.setProperty('--spin-direction',state.spin<0?'reverse':'normal');$('s1').textContent=state.s1;$('s2').textContent=state.s2;}
 function say(t){$('notice').textContent=t}
 function roomUI(on){if(on)RoomUI.setRoom(room,'You are '+(role==='host'?'Player 1 (host)':'Player 2'));else RoomUI.setDisconnected('You are playing locally.');$('connection').textContent=on?'● '+(peer?'FRIEND CONNECTED':'ROOM OPEN'):'● READY';document.querySelectorAll('[data-move]').forEach(btn=>{const p=btn.dataset.move.startsWith('p1')?'p1':'p2';btn.disabled=on&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1'));});}
 function send(type,payload){if(channel)channel.send({type:'broadcast',event:type,payload});}
@@ -174,9 +184,10 @@ if(!online||role==='host'){
  if(state.by<.025||state.by>.975){state.vy*=-1;state.by=clamp(state.by,.025,.975);}
  const paddleHit=(which,side)=>{
   const y=which==='p1'?state.y1:state.y2,center=.12+.81*y,velocity=which==='p1'?paddleVelocity1:paddleVelocity2;
-  const crossed=side==='left'?(state.vx<0&&previousX>.05&&state.bx<=.05):(state.vx>0&&previousX<.95&&state.bx>=.95);
-  if(!crossed||Math.abs(state.by-center)>.11)return false;
-  const impact=clamp((state.by-center)/.11,-1,1);
+  const hitX=side==='left'?.075:.925;
+  const crossed=side==='left'?(state.vx<0&&previousX>hitX&&state.bx<=hitX):(state.vx>0&&previousX<hitX&&state.bx>=hitX);
+  if(!crossed||Math.abs(state.by-center)>.145)return false;
+  const impact=clamp((state.by-center)/.145,-1,1);
   const speed=Math.min(Math.hypot(state.vx,state.vy)*1.045,1.2);
   const angle=clamp(impact*1.02-clamp(velocity,-2,2)*.18,-1.12,1.12);
   state.vx=(side==='left'?1:-1)*Math.cos(angle)*speed;
