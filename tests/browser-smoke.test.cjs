@@ -187,6 +187,8 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(siamState.winner, 'R', 'the nearest Rhino facing the push direction should receive the win');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/siam.html`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(80);
     assert.equal(await page.locator('#board .cell').count(), 25, 'Siam should render a 5x5 board');
     const siamBoardBox = await page.locator('#board').boundingBox();
     assert.ok(siamBoardBox.y < 300, 'Stoneward board should appear near the top of a mobile screen');
