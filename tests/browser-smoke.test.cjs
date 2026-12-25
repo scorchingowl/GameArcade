@@ -218,6 +218,11 @@ test('real mobile browser runs local Pong without the online service', async () 
       '3,-1':[{type:'G',side:'B'},{type:'B',side:'W'}]
     }}));
     assert.ok((await page.evaluate(() => window.__hiveTest.movesFor('0,0'))).includes('3,0'), 'a Ladybug on a two-high stack must be able to descend through a gate at height two');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'A',side:'W'},{type:'B',side:'B'}],
+      '1,0':[{type:'Q',side:'B'}]
+    }}));
+    assert.equal((await page.evaluate(() => window.__hiveTest.placeTargets())).length,0, 'a player whose only pieces are covered cannot use the first-placement exception again');
     // Sliding clearance is measured at the moving insect's actual level.
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
       '0,0':[{type:'A',side:'W'}],'0,1':[{type:'Q',side:'B'}],'1,-1':[{type:'S',side:'W'}]
