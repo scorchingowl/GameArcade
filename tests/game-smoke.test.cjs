@@ -57,8 +57,9 @@ function loadGame() {
   const intervalCallbacks = new Map();
   let intervalId = 0;
   const window = { supabase: undefined, addEventListener() {} };
+  const RoomUI = { mount() {}, setRoom() {}, setConnecting() {}, setStatus() {}, setPeer() {}, setDisconnected() {}, setLeaveEnabled() {}, getName: () => 'Player' };
   const context = {
-    window, document, console, Math, Date,
+    window, document, console, Math, Date, RoomUI,
     performance: { now: () => clock },
     requestAnimationFrame(fn) { const id = ++rafId; rafCallbacks.set(id, fn); return id; },
     cancelAnimationFrame(id) { rafCallbacks.delete(id); },
