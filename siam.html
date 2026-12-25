@@ -80,7 +80,7 @@ button{min-height:48px}
 const N=5,dirs=[{x:0,y:-1,a:'↑',name:'up'},{x:1,y:0,a:'→',name:'right'},{x:0,y:1,a:'↓',name:'down'},{x:-1,y:0,a:'←',name:'left'}];
 const SUPABASE_URL="https://vbosylcndlbhgpzlczvs.supabase.co",SUPABASE_KEY="sb_publishable_5eTaL2XCmxvZDQ0gcUmh6Q_t4EvTA0q";
 const $=id=>document.getElementById(id),idx=(x,y)=>y*N+x,inside=(x,y)=>x>=0&&x<N&&y>=0&&y<N;
-let board=[],turn='E',selected=null,selectedDir=0,winner=null,history=[],turnStart=null,turnChanged=false,holdTimer=null,holdFired=false;
+let board=[],turn='E',selected=null,selectedDir=null,winner=null,history=[],turnStart=null,turnChanged=false,holdTimer=null,holdFired=false,holdStartIndex=null,suppressNextClick=false;
 let supabase=null,channel=null,online=false,role=null,localSide=null,room=null,peer=false;
 async function ensureSupabase(){
  if(supabase)return supabase;
@@ -97,7 +97,7 @@ function say(t){$('message').textContent=t;}
 function playerName(o){return o==='E'?'Elephant':'Rhino';}
 function other(o){return o==='E'?'R':'E';}
 function canAct(){return !winner&&(!online||turn===localSide);}
-function isEdge(i){return typeof i==='number'&&(i%N===0||i%N===N-1||Math.floor(i/N)===0||Math.floor(i/N)===N-1);}
+function isEdge(i){return typeof i==='number'&&(i%N===0||i%N===N-1||Math.floor(i/N)===0||Math.floor(i/N)===N-1);}\nfunction inwardDirection(i){const x=i%N,y=Math.floor(i/N);return x===0?1:x===N-1?3:y===0?2:0;}
 function cellLabel(p,i){return 'Row '+(Math.floor(i/N)+1)+', column '+(i%N+1)+': '+(!p?'empty':p.type==='rock'?'rock':playerName(p.type)+' facing '+dirs[p.dir].name);}
 function render(){
  const active=canAct();
@@ -107,18 +107,18 @@ function render(){
  $('elephantSupply').classList.toggle('active',selected==='E');$('rhinoSupply').classList.toggle('active',selected==='R');
  $('selectElephant').disabled=!active||turn!=='E'||ownerCount('E')>=5;$('selectRhino').disabled=!active||turn!=='R'||ownerCount('R')>=5;
  $('board').innerHTML='';
- board.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='cell'+(p?.type==='rock'?' rock':'')+(selected===i?' selected':'');b.setAttribute('aria-label',cellLabel(p,i));b.dataset.index=i;if(p){if(p.type==='rock'){b.textContent='🪨';}else{const icon=document.createElement('span');icon.className='animal-icon '+(p.type==='E'?'elephant-icon':'rhino-icon');icon.textContent=p.type==='E'?'🐘':'🦏';const baseDirection=p.type==='E'?1:3;icon.style.setProperty('--facing-rotation',(((p.dir-baseDirection+4)%4)*90)+'deg');icon.setAttribute('aria-hidden','true');b.appendChild(icon);const a=document.createElement('span');a.className='arrow';a.textContent=dirs[p.dir].a;a.setAttribute('aria-hidden','true');b.appendChild(a);}}b.disabled=!active;b.addEventListener('pointerdown',()=>{if(!active||!p||p.type!==turn)return;holdFired=false;clearTimeout(holdTimer);holdTimer=setTimeout(()=>{holdFired=true;selected=i;selectedDir=p.dir;render();say('Animal picked up. Tap an adjacent empty square to move it, or choose a direction first.');},480);});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(holdTimer)));b.addEventListener('click',()=>{if(holdFired){holdFired=false;return;}cellClick(i);});$('board').appendChild(b);});
+ board.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='cell'+(p?.type==='rock'?' rock':'')+(selected===i?' selected':'');b.setAttribute('aria-label',cellLabel(p,i));b.dataset.index=i;if(p){if(p.type==='rock'){b.textContent='🪨';}else{const icon=document.createElement('span');icon.className='animal-icon '+(p.type==='E'?'elephant-icon':'rhino-icon');icon.textContent=p.type==='E'?'🐘':'🦏';const baseDirection=p.type==='E'?1:3;icon.style.setProperty('--facing-rotation',(((p.dir-baseDirection+4)%4)*90)+'deg');icon.setAttribute('aria-hidden','true');b.appendChild(icon);const a=document.createElement('span');a.className='arrow';a.textContent=dirs[p.dir].a;a.setAttribute('aria-hidden','true');b.appendChild(a);}}b.disabled=!active;b.addEventListener('pointerdown',e=>{if(!active||!p||p.type!==turn)return;holdFired=false;holdStartIndex=i;clearTimeout(holdTimer);holdTimer=setTimeout(()=>{holdFired=true;selected=i;selectedDir=p.dir;render();say('Keep holding, drag to an adjacent square, then release to move or push.');},420);});b.addEventListener('click',()=>{if(suppressNextClick){suppressNextClick=false;return;}cellClick(i);});$('board').appendChild(b);});
  $('selectionTitle').textContent=selected===null?'No animal selected':selected==='E'?'Elephant reserve':selected==='R'?'Rhino reserve':playerName(board[selected]?.type||turn)+' selected';
- $('selectionHelp').textContent=selected===null?'Tap an animal to turn it clockwise; press and hold to pick it up and move it, or choose your reserve to deploy.':selected==='E'||selected==='R'?'Tap an empty edge square to deploy, or face inward and tap an occupied edge square to push into the board. Use the four direction arrows to choose its facing.':'Facing '+dirs[board[selected]?.dir??0].name+'. Picked up: tap an adjacent empty square to move, or the square directly ahead to push. Use the arrows to set its facing.';
+ $('selectionHelp').textContent=selected===null?'Tap an animal to turn it clockwise. Press and hold, drag to a neighbouring square, then release to move or push. Reserve animals automatically face inward when deployed.':selected==='E'||selected==='R'?'Tap an empty edge square to deploy, or face inward and tap an occupied edge square to push into the board. Choose a direction to override the automatic inward-facing direction.':'Facing '+dirs[board[selected]?.dir??0].name+'. Picked up: tap an adjacent empty square to move, or the square directly ahead to push. Use the arrows to set its facing.';
  const chosen=typeof selected==='number'&&board[selected]?.type===turn&&active;
  const activeSelection=chosen||(selected==='E'&&turn==='E'&&active)||(selected==='R'&&turn==='R'&&active);
  document.querySelectorAll('.direction-pad button').forEach(b=>{b.disabled=!activeSelection;b.classList.toggle('primary',activeSelection&&Number(b.dataset.dir)===(selected==='E'||selected==='R'?selectedDir:(board[selected]?.dir??-1)));});$('returnSupply').disabled=!chosen||!isEdge(selected);
  $('undo').disabled=(!history.length&&!turnChanged)||online;$('endTurn').disabled=!active||!turnChanged||!!winner;$('newGame').disabled=online&&role!=='host';
 }
 function sendState(initial=false){if(channel)channel.send({type:'broadcast',event:'state',payload:{state:snapshot(),initial}});}
-function applyState(s){if(!s||!Array.isArray(s.board)||s.board.length!==25||!['E','R'].includes(s.turn))return;board=s.board;turn=s.turn;winner=s.winner||null;selected=null;selectedDir=0;history=[];turnChanged=false;turnStart=snapshot();render();say(winner?playerName(winner)+'s win!':'Opponent moved.');}
-function endTurn(){if(!turnChanged||winner)return;history.push(turnStart||snapshot());turn=other(turn);selected=null;selectedDir=0;turnChanged=false;turnStart=snapshot();render();if(online)sendState();say(playerName(turn)+"s' turn. Make your moves, then end your turn.");}
-function initial(){board=Array(N*N).fill(null);[1,2,3].forEach(x=>board[idx(x,2)]={type:'rock'});turn='E';selected=null;selectedDir=0;winner=null;history=[];turnChanged=false;turnStart=snapshot();render();say('Elephants move first. Make one or more actions, then end your turn.');}
+function applyState(s){if(!s||!Array.isArray(s.board)||s.board.length!==25||!['E','R'].includes(s.turn))return;board=s.board;turn=s.turn;winner=s.winner||null;selected=null;selectedDir=null;history=[];turnChanged=false;turnStart=snapshot();render();say(winner?playerName(winner)+'s win!':'Opponent moved.');}
+function endTurn(){if(!turnChanged||winner)return;history.push(turnStart||snapshot());turn=other(turn);selected=null;selectedDir=null;turnChanged=false;turnStart=snapshot();render();if(online)sendState();say(playerName(turn)+"s' turn. Make your moves, then end your turn.");}
+function initial(){board=Array(N*N).fill(null);[1,2,3].forEach(x=>board[idx(x,2)]={type:'rock'});turn='E';selected=null;selectedDir=null;winner=null;history=[];turnChanged=false;turnStart=snapshot();render();say('Elephants move first. Make one or more actions, then end your turn.');}
 function moveOrPush(from,dx,dy,entering=false){
  const dir=dirs.findIndex(d=>d.x===dx&&d.y===dy);
  const startX=entering?from%N:from%N+dx,startY=entering?Math.floor(from/N):Math.floor(from/N)+dy;
@@ -147,7 +147,7 @@ function moveOrPush(from,dx,dy,entering=false){
   const item=moving[k],nx=item.x+dx,ny=item.y+dy;
   if(inside(nx,ny))board[idx(nx,ny)]=item.p;
  }
- selected=null;selectedDir=0;markChanged();
+ selected=null;selectedDir=null;markChanged();
  if(rockWinner){
   winner=rockWinner;render();say(playerName(winner)+'s win! The nearest animal facing the push direction gets credit for the rock.');if(online)sendState();return true;
  }
@@ -160,7 +160,7 @@ function cellClick(i){
  if(selected===null){if(p&&p.type===turn){save();p.dir=(p.dir+1)%4;markChanged();render();say('Turned clockwise to face '+dirs[p.dir].name+'. Press and hold the animal to pick it up and move it.');}else say('Select your reserve, or tap one of your animals to turn it clockwise.');return;}
  if(selected==='E'||selected==='R'){if(turn!==selected)return;if(!isEdge(i)){say('Animals must enter through an edge square.');return;}
  if(p){const x=i%N,y=Math.floor(i/N),entryDir=(x===0?1:x===N-1?3:y===0?2:0);const inward=(x===0||x===N-1)?(y===0||y===N-1?[1,2,3,0].filter(d=>{const v=dirs[d];return inside(x+v.x,y+v.y);}):[entryDir]):[entryDir];if(!inward.includes(selectedDir)){say('To enter by pushing, face inward from that edge.');return;}const d=dirs[selectedDir];save();if(!moveOrPush(i,d.x,d.y,true))say('That entry push is not strong enough.');return;}
- save();board[i]={type:turn,dir:selectedDir};markChanged();selected=null;selectedDir=0;render();say('Animal deployed. You may turn it or make another action before ending your turn.');return;}
+ save();board[i]={type:turn,dir:selectedDir};markChanged();selected=null;selectedDir=null;render();say('Animal deployed. You may turn it or make another action before ending your turn.');return;}
  if(i===selected){selected=null;render();return;}
  if(p&&p.type===turn){selected=i;selectedDir=p.dir;render();return;}
  const sx=selected%N,sy=Math.floor(selected/N),x=i%N,y=Math.floor(i/N),dx=x-sx,dy=y-sy;
@@ -175,8 +175,8 @@ function rotate(delta){
  if(!board[selected]||board[selected].type!==turn)return;
  save();board[selected].dir=(board[selected].dir+delta+4)%4;markChanged();selected=null;selectedDir=0;render();say('Animal turned. You may make another action or end your turn.');
 }
-$('selectElephant').onclick=()=>{if(turn==='E'&&canAct()){selected='E';selectedDir=0;render();}};
-$('selectRhino').onclick=()=>{if(turn==='R'&&canAct()){selected='R';selectedDir=0;render();}};
+document.addEventListener('pointerup',e=>{clearTimeout(holdTimer);if(!holdFired)return;const origin=holdStartIndex;holdFired=false;holdStartIndex=null;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');const destination=target?Number(target.dataset.index):null;if(destination!==null&&destination!==origin){cellClick(destination);suppressNextClick=true;setTimeout(()=>{suppressNextClick=false;},500);}else{say('Animal selected. Drag to an adjacent square and release to move, or use the direction arrows.');}});\ndocument.addEventListener('pointercancel',()=>{clearTimeout(holdTimer);holdFired=false;holdStartIndex=null;});\n$('selectElephant').onclick=()=>{if(turn==='E'&&canAct()){selected='E';selectedDir=null;render();}};
+$('selectRhino').onclick=()=>{if(turn==='R'&&canAct()){selected='R';selectedDir=null;render();}};
 document.querySelectorAll('.direction-pad button').forEach(b=>b.onclick=()=>setDirection(Number(b.dataset.dir)));
 $('returnSupply').onclick=()=>{if(typeof selected!=='number'||!isEdge(selected)||!canAct())return;save();board[selected]=null;markChanged();selected=null;selectedDir=0;render();say('Animal returned to reserve. You may make another action or end your turn.');};
 $('endTurn').onclick=()=>endTurn();
