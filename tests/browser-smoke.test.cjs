@@ -6,7 +6,7 @@ const path = require('node:path');
 const { chromium } = require('/tmp/gamearcade-browser/node_modules/playwright');
 
 test('real mobile browser runs local Pong without the online service', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')) };
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')) };
   const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end(pages[new URL(req.url, 'http://localhost').pathname] || pages['/']);
@@ -146,7 +146,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
 
 
 test('Siam online room synchronises alternating turns between two players', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')) };
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')) };
   const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end(pages[new URL(req.url, 'http://localhost').pathname] || pages['/']);
@@ -190,14 +190,14 @@ test('Siam online room synchronises alternating turns between two players', asyn
     guest.on('pageerror', e => errors.push(e.message));
     const base = 'http://127.0.0.1:' + server.address().port;
     await host.goto(base + '/siam.html');
-    await host.locator('details.online summary').tap();
-    await host.locator('#siamCreate').tap();
+    await host.locator('details.room-ui summary').tap();
+    await host.locator('#roomCreate').tap();
     await host.waitForFunction(() => document.querySelector('#siamRoomCode').textContent !== '------');
     const code = await host.locator('#siamRoomCode').textContent();
     await guest.goto(base + '/siam.html');
-    await guest.locator('details.online summary').tap();
-    await guest.locator('#siamRoomInput').fill(code);
-    await guest.locator('#siamJoin').tap();
+    await guest.locator('details.room-ui summary').tap();
+    await guest.locator('#roomInput').fill(code);
+    await guest.locator('#roomJoin').tap();
     await host.waitForFunction(() => document.querySelector('#siamConnection').textContent.includes('Friend connected'));
     await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
     await host.locator('#selectElephant').tap();
