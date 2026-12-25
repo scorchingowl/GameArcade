@@ -72,3 +72,6 @@ A successful local/static syntax check is not enough. Report a change as live on
 4. Add browser smoke tests for initial render and a meaningful legal action.
 5. Verify local and online play if multiplayer is supported.
 6. Add/update an ADR if the new game requires a new architectural pattern or shared system.
+
+
+GoldShunt interaction: legal movement, push, and deployment destinations are highlighted on the board. Tapping a valid empty edge square deploys directly from reserve without requiring the reserve button. Undo Move restores the complete pre-action position until End Turn; after a turn is ended, Undo Last Turn restores the previous turn.

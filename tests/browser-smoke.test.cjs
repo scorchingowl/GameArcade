@@ -258,10 +258,28 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.locator('.direction-pad button[data-dir="0"]').tap();
     assert.match(await page.locator('#board .cell').nth(6).getAttribute('aria-label'), /Dwarf facing up/, 'direction controls should update the selected piece after its action');
     await page.locator('#board .cell').nth(6).tap();
+    await page.locator('#board .cell').nth(6).tap();
     await page.locator('#board .cell').nth(24).tap();
     const repeatedRotation = await page.evaluate(() => window.__goldshuntTest.getState());
     assert.equal(repeatedRotation.board[6].dir, 2, 'tapping the same piece repeatedly should rotate it clockwise each time');
     assert.equal(repeatedRotation.board[24].dir, 0, 'rotation should not switch to a second piece during the same turn');
+
+    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
+    await page.evaluate(() => window.__goldshuntTest.setPosition([{x:2,y:2,type:'E',dir:0}],'E'));
+    await page.locator('#board .cell').nth(12).tap();
+    assert.ok((await page.locator('#board .cell').nth(7).getAttribute('class')).includes('target-move'), 'legal adjacent empty squares should be highlighted');
+    assert.ok((await page.locator('#board .cell').nth(13).getAttribute('class')).includes('target-move'), 'all legal adjacent empty squares should be highlighted');
+    await page.locator('#board .cell').nth(13).tap();
+    assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[13].type, 'E', 'tapping a highlighted destination should move the selected piece');
+    await page.locator('#undo').tap();
+    assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[12].type, 'E', 'undo should restore the pre-action position');
+    assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[13], null, 'undo should remove the uncommitted destination placement');
+    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
+    await page.locator('#board .cell').nth(0).tap();
+    assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[0].type, 'E', 'an empty edge square should deploy directly from reserve');
+    assert.equal(await page.locator('#undo').isDisabled(), false, 'undo should be available after deployment');
+    await page.locator('#undo').tap();
+    assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[0], null, 'undo should return an uncommitted deployment to reserve');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
     await page.locator('#selectDwarf').tap();
