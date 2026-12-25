@@ -45,13 +45,19 @@ test('real mobile browser runs local Pong without the online service', async () 
       pongBall: getComputedStyle(document.querySelector('.wheel-pong-ball')).animationName,
       dwarf: getComputedStyle(document.querySelector('.wheel-dwarf')).animationName,
       rock: getComputedStyle(document.querySelector('.wheel-gold-nuggets')).animationName,
-      insectLegs: [...document.querySelectorAll('.wheel-insect-leg')].map(el => getComputedStyle(el).animationName)
+      insectLegs: [...document.querySelectorAll('.wheel-insect-leg')].map(el => ({name:getComputedStyle(el).animationName, origin:getComputedStyle(el).transformOrigin, path:el.querySelector('path')?.getAttribute('d')})),
+      pongBalls: document.querySelectorAll('.wheel-icon-pong circle').length,
+      pongMovingBalls: document.querySelectorAll('.wheel-icon-pong .wheel-pong-ball').length
     }));
+    assert.equal(motionParts.pongBalls, 1, 'the Pong bat illustration should contain only one ball');
+    assert.equal(motionParts.pongMovingBalls, 1, 'the single Pong ball should be the animated ball');
     assert.equal(motionParts.pongBall, 'owl-pong-ball', 'the Pong ball should travel back and forth over the paddle');
     assert.equal(motionParts.dwarf, 'owl-dwarf-work', 'the GoldShunt dwarf should animate its pushing motion');
     assert.equal(motionParts.rock, 'owl-gold-glint', 'the GoldShunt gold nuggets should visibly shift when pushed');
     assert.equal(motionParts.insectLegs.length, 6, 'the Hexwild insect should have six separately animated legs');
-    assert.ok(motionParts.insectLegs.every(name => name === 'owl-insect-step'), 'all six insect legs should animate');
+    assert.ok(motionParts.insectLegs.every(leg => leg.name === 'owl-insect-step' || leg.name === 'owl-insect-step-reverse'), 'all six insect legs should animate in alternating directions');
+    assert.ok(motionParts.insectLegs.every(leg => leg.path?.startsWith('M 0 0 ')), 'each insect leg path should begin at its body attachment point');
+    assert.ok(motionParts.insectLegs.filter(leg => leg.name === 'owl-insect-step-reverse').every(leg => leg.origin === '0px 0px' || leg.origin === '100% 0%'), 'left legs should rotate from their thorax attachment points');
     assert.equal(iconRadii.length, 3, 'the wheel should contain all three game icons');
     for (const radius of iconRadii) {
       assert.ok(radius > 65 && radius < 135, `each animated icon must stay inside its wheel wedge, away from the hub and rim (radius was ${radius.toFixed(1)}px)`);
@@ -431,13 +437,18 @@ test('published home page links to the separate Pong game page on mobile', { ski
       logos: [...el.querySelectorAll('.wheel-game-icon')].map(node => getComputedStyle(node).animationName),
       dwarf: getComputedStyle(el.querySelector('.wheel-dwarf')).animationName,
       rock: getComputedStyle(el.querySelector('.wheel-gold-nuggets')).animationName,
-      insectLegs: [...el.querySelectorAll('.wheel-insect-leg')].map(node => getComputedStyle(node).animationName)
+      insectLegs: [...el.querySelectorAll('.wheel-insect-leg')].map(node => ({name:getComputedStyle(node).animationName,path:node.querySelector('path')?.getAttribute('d')})),
+      pongBalls: el.querySelectorAll('.wheel-icon-pong circle').length,
+      pongMovingBalls: el.querySelectorAll('.wheel-icon-pong .wheel-pong-ball').length
     }));
     assert.deepEqual(wheelMotion.logos, ['owl-pong-bat', 'none', 'owl-insect-bob'], 'Pong and Hexwild animate at logo level while GoldShunt animates its pushing parts');
     assert.equal(wheelMotion.dwarf, 'owl-dwarf-work', 'GoldShunt should animate the dwarf working');
     assert.equal(wheelMotion.rock, 'owl-gold-glint', 'GoldShunt should animate the rock being nudged');
     assert.equal(wheelMotion.insectLegs.length, 6, 'Hexwild should animate six separate legs');
-    assert.ok(wheelMotion.insectLegs.every(name => name === 'owl-insect-step'), 'all Hexwild legs should move');
+    assert.ok(wheelMotion.insectLegs.every(leg => leg.name === 'owl-insect-step' || leg.name === 'owl-insect-step-reverse'), 'all Hexwild legs should move in alternating directions');
+    assert.ok(wheelMotion.insectLegs.every(leg => leg.path?.startsWith('M 0 0 ')), 'published insect leg paths should start at their body pivots');
+    assert.equal(wheelMotion.pongBalls, 1, 'published Pong logo should not contain a second static ball');
+    assert.equal(wheelMotion.pongMovingBalls, 1, 'published Pong logo should show exactly one animated ball');
     await page.locator('#game-wheel a[aria-label="Play Pong"]').evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
     await page.waitForURL('**/pong.html');
     const ball = page.locator('#ball');
