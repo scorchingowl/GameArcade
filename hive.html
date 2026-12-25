@@ -90,6 +90,23 @@ button{min-height:48px}
  #room-ui-root:empty{display:none}
 }
 
+
+/* Layout hierarchy: prioritise the hive and reserves over the optional rules panel */
+.rules{margin-top:9px;padding:9px 11px}
+.rules summary{font-size:13px}
+.rules li{font-size:11px;line-height:1.45}
+.message{min-height:34px;padding:8px 10px;font-size:12px}
+.pieces{margin:9px 0;gap:7px}
+.reserve{padding:8px}
+.reserve h3{font-size:11px}
+@media(max-width:620px){
+ .rules{margin-top:7px;padding:7px 9px}
+ .rules li{font-size:10px;margin:4px 0}
+ .message{min-height:30px;padding:6px 8px;font-size:11px}
+ .pieces{margin:6px 0;gap:5px}
+ .reserve{padding:6px}
+}
+
 </style><link rel="icon" type="image/webp" href="assets/scorched-owl.webp"></head><body><main class="wrap">
 <header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.webp" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="Scorched Owl Arcade home">SCORCHED <em>OWL</em></a></div><nav aria-label="Main navigation"><a href="./">Games</a><a href="pong.html">Pong</a><a href="siam.html">Stoneward</a><a href="hive.html" aria-current="page">Hexwild</a></nav></header><script src="site-nav.js" defer></script>
 <section class="hero"><h1>Hexwild</h1><p>Build a living formation, exploit each creature's movement and trap the opposing royal insect before your own is surrounded.</p></section>

@@ -191,6 +191,25 @@ button{min-height:48px}
  #room-ui-root:empty{display:none}
 }
 
+
+/* Layout hierarchy: give the court the space; keep secondary panels compact */
+@media(min-width:621px){
+ #pong.panel{padding:18px}
+ .arena{min-height:260px;max-height:390px}
+}
+.scores{margin:7px 0 10px}
+.score-card{padding:7px 11px}
+.hint{margin:7px 2px 0;font-size:12px}
+.online{padding:9px 12px;margin-bottom:12px}
+.online>summary{min-height:40px}
+.online-heading .muted{font-size:11px}
+@media(max-width:620px){
+ .scores{margin:4px 0 7px}
+ .score-card{padding:5px 8px}
+ .online{padding:7px 10px;margin-bottom:8px}
+ .online>summary{min-height:36px}
+}
+
 </style>
 <link rel="icon" type="image/webp" href="assets/scorched-owl.webp"></head>
 <body><main class="wrap">
