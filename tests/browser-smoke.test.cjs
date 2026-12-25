@@ -63,7 +63,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.ok(rebound.vy > 0, 'an upward-moving paddle should impart downward spin at a centred hit');
     assert.ok(rebound.speed > .6, 'the ball should speed up after a paddle hit');
     assert.equal(rebound.lastHit, 'p2', 'the ball should remember the last hitter');
-    assert.match(rebound.ballBackground, /b58aff/, 'the ball should take on the last hitter\'s purple colour');
+    assert.match(rebound.ballBackground, /181, 138, 255/, 'the ball should take on the last hitter\'s purple colour');
     assert.match(await page.locator('#pad1').evaluate(el => getComputedStyle(el).backgroundColor), /112, 227, 155/, 'Player 1 paddle should be green');
     assert.match(await page.locator('#pad2').evaluate(el => getComputedStyle(el).backgroundColor), /181, 138, 255/, 'Player 2 paddle should be purple');
     await page.locator('#reset').tap();
