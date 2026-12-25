@@ -178,24 +178,35 @@ function loop(now){if(!state.running)return;const dt=Math.min((now-last)/1000,.0
 if(!online||role==='host'){
  const previousX=state.bx,previousY=state.by;
  paddleVelocity1*=Math.exp(-dt*7);paddleVelocity2*=Math.exp(-dt*7);
- state.vy+=state.spin*dt;
- state.spin*=Math.exp(-dt*1.8);
+ // Spin now applies a sustained sideways acceleration, creating a visible curved flight.
+ state.vy+=state.spin*dt*1.5;
+ state.spin*=Math.exp(-dt*.8);
+ const maxVertical=Math.sqrt(Math.max(0,1.2*1.2-state.vx*state.vx));
+ state.vy=clamp(state.vy,-maxVertical,maxVertical);
  state.bx+=state.vx*dt;state.by+=state.vy*dt;
- if(state.by<.025||state.by>.975){state.vy*=-1;state.by=clamp(state.by,.025,.975);}
+ if(state.by<.025||state.by>.975){state.vy*=-1;state.by=clamp(state.by,.025,.975);state.spin*=-.75;}
  const paddleHit=(which,side)=>{
-  const y=which==='p1'?state.y1:state.y2,center=.12+.81*y,velocity=which==='p1'?paddleVelocity1:paddleVelocity2;
-  const hitX=side==='left'?.075:.925;
+  const arenaRect=$('arena').getBoundingClientRect(),paddleRect=$(which==='p1'?'pad1':'pad2').getBoundingClientRect();
+  const ballRadius=$('ball').getBoundingClientRect().width/2;
+  const y=which==='p1'?state.y1:state.y2,center=.145+.81*y,velocity=which==='p1'?paddleVelocity1:paddleVelocity2;
+  // Calculate the true contact plane from rendered paddle dimensions, including the ball radius.
+  const hitX=side==='left'?(paddleRect.right-arenaRect.left+ballRadius)/arenaRect.width:(paddleRect.left-arenaRect.left-ballRadius)/arenaRect.width;
   const crossed=side==='left'?(state.vx<0&&previousX>hitX&&state.bx<=hitX):(state.vx>0&&previousX<hitX&&state.bx>=hitX);
-  if(!crossed||Math.abs(state.by-center)>.145)return false;
-  const impact=clamp((state.by-center)/.145,-1,1);
+  if(!crossed)return false;
+  // Test the ball's interpolated position at the exact moment it crosses the paddle face.
+  const fraction=clamp((hitX-previousX)/(state.bx-previousX),0,1);
+  const impactY=previousY+(state.by-previousY)*fraction;
+  const reach=(paddleRect.height/2+ballRadius)/arenaRect.height;
+  if(Math.abs(impactY-center)>reach)return false;
+  const impact=clamp((impactY-center)/reach,-1,1);
   const speed=Math.min(Math.hypot(state.vx,state.vy)*1.045,1.2);
   const edgeCurve=Math.sign(impact)*Math.pow(Math.abs(impact),.62);
   const angle=clamp(edgeCurve*1.42-clamp(velocity,-2,2)*.18,-1.42,1.42);
   state.vx=(side==='left'?1:-1)*Math.cos(angle)*speed;
   state.vy=Math.sin(angle)*speed;
-  state.spin=clamp(-velocity*.24,-.48,.48);
+  state.spin=clamp(edgeCurve*.85-velocity*.32,-1,1);
   state.lastHit=which;
-  state.bx=side==='left'?.05:.95;
+  state.bx=hitX+(side==='left'?.002:-.002);
   return true;
  };
  paddleHit('p1','left');paddleHit('p2','right');
