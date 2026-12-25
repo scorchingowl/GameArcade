@@ -251,7 +251,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.locator('#endTurn').tap();
     assert.match(await page.locator('#turnLabel').textContent(), /Cowboys' turn/, 'ending the turn should pass play to Cowboys');
 
-    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
     await page.evaluate(() => window.__goldshuntTest.setPosition([{x:1,y:1,type:'E',dir:1}],'E'));
     await page.evaluate(() => window.__goldshuntTest.select(6));
     await page.locator('.direction-pad [data-dir="2"]').tap();
