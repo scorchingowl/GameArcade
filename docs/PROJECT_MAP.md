@@ -1,0 +1,74 @@
+# Project map
+
+This document is the fast orientation guide for Scorched Owl Arcade. Read it before making a change that spans more than one file.
+
+## Runtime architecture
+
+The site is deliberately simple: separate HTML pages with page-local CSS and JavaScript, plus a shared JavaScript file for online-room UI. GitHub Pages serves the files directly; there is no application server or front-end framework.
+
+```text
+index.html
+  ├── pong.html       Pong rules, rendering, local controls, online game sync
+  ├── siam.html       Stoneward board, turn state, facing, movement and pushes
+  └── hive.html       Hexwild board, placement, movement and expansion powers
+
+room-ui.js            Shared room creation/join interface
+Supabase              Realtime room transport and shared game state
+.github/workflows/
+  └── deploy.yml      Validation → mobile browser tests → Pages deploy → live verification
+tests/
+  └── browser-smoke.test.cjs
+```
+
+## Where to make common changes
+
+| Change requested | Start here | Also inspect |
+|---|---|---|
+| Home page, navigation, game cards | `index.html` | mobile browser tests |
+| Pong movement, collision, score, spin | `pong.html` | Pong browser tests; online sync |
+| Stoneward selection, facing, move/push, turn | `siam.html` | Stoneward tests; rule help text |
+| Hexwild placement, movement, special powers | `hive.html` | Hive tests; rules/help text |
+| Room creation/joining shared by games | `room-ui.js` | all game pages and online tests |
+| Deployment or validation | `.github/workflows/deploy.yml` | `tests/browser-smoke.test.cjs` |
+
+## Important product behaviour
+
+### Pong
+- Local two-player play is supported.
+- Touch controls must allow both players to move simultaneously; preserve independent pointer tracking.
+- Online play must continue to synchronise paddle movement and game state.
+- Treat collision and spin physics as game logic, not cosmetic UI. Add regression tests for changes.
+
+### Stoneward (Siam-inspired)
+- The board is 5×5 and contains three rocks.
+- Animals have a facing direction; pushing depends on the direction and strength of the pushing line.
+- Current interaction intent: tap an animal to rotate clockwise; press and hold, drag, then release to move; direction arrows can set facing.
+- Newly deployed reserve animals face inward by default unless the player chooses a direction.
+- The project intentionally permits multiple actions before pressing End Turn. Preserve this house rule unless the user explicitly requests a rules change.
+- Undo Turn reverses the uncommitted turn, not merely the most recent action.
+
+### Hexwild (Hive-inspired)
+- Preserve legal movement, hive connectivity, stacking and expansion-piece powers.
+- Queen Bee placement is allowed on the first turn but must occur by the fourth turn.
+- Pillbug lift and Mosquito-copying-Pillbug restrictions are deliberate and require careful regression testing.
+- Selection, legal destination, special-action mode and cancellation should remain visually distinct.
+
+## Shared online play
+- `room-ui.js` is a shared dependency; do not duplicate room UI separately inside each game.
+- Supabase is used for online room/realtime functionality. Browser code must use only the publishable key.
+- A change to shared room handling should be tested on at least two game pages and with two browser clients where the test suite supports it.
+
+## Test and release sequence
+
+The GitHub Actions workflow is the release gate. It validates the game JavaScript, runs real-browser mobile tests, deploys GitHub Pages and verifies the published site in a mobile browser.
+
+A successful local/static syntax check is not enough. Report a change as live only when the latest workflow for the latest commit has completed successfully, including the published-site verification step.
+
+## Adding a new game
+
+1. Add a separate page with mobile-first controls and clear rules/help.
+2. Reuse the shared navigation and room UI conventions.
+3. Add the page to `index.html`.
+4. Add browser smoke tests for initial render and a meaningful legal action.
+5. Verify local and online play if multiplayer is supported.
+6. Add/update an ADR if the new game requires a new architectural pattern or shared system.
