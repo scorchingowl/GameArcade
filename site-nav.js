@@ -108,12 +108,13 @@ header.top{position:sticky;top:8px;z-index:30;backdrop-filter:blur(18px) saturat
  .game-card,.game-card .play span,.arena,.paddle,.ball,.cell,.hex,.rock,.animal-icon,.stack,.supply,.reserve,.rules,.room-ui,.room-ui-option,.message{transition:none}
 }
 `;
-document.head.appendChild(refinement);const brandMotion=document.createElement('style');brandMotion.textContent="\n/* Larger animated Scorched Owl brand mark */\nheader.top .owl-zoom-trigger{width:62px;height:44px;overflow:hidden;border-radius:9px}\nheader.top .owl-logo{width:58px;height:39px;object-fit:cover;object-position:top center;animation:scorched-owl-ember 4.8s ease-in-out infinite;transform-origin:center}\nheader.top .owl-zoom-trigger:hover .owl-logo{animation-play-state:paused;transform:scale(1.07)}\n@keyframes scorched-owl-ember{0%,100%{filter:drop-shadow(0 0 7px #ed6b2560) drop-shadow(0 0 2px #ff9a3b30);transform:scale(1)}50%{filter:drop-shadow(0 0 13px #ff7625c9) drop-shadow(0 0 25px #e94a1680);transform:scale(1.035)}}\n@media(max-width:620px){header.top .owl-zoom-trigger{width:52px;height:37px}header.top .owl-logo{width:48px;height:32px}}\n@media(prefers-reduced-motion:reduce){header.top .owl-logo{animation:none}}\n";document.head.appendChild(brandMotion);/* Keep navigation links visible and interactive on every page. */
+document.head.appendChild(refinement);const brandMotion=document.createElement('style');brandMotion.textContent="\n/* Larger animated Scorched Owl brand mark */\nheader.top .owl-zoom-trigger{width:62px;height:44px;overflow:hidden;border-radius:9px}\nheader.top .owl-logo{width:58px;height:39px;object-fit:cover;object-position:top center;animation:scorched-owl-ember 4.8s ease-in-out infinite;transform-origin:center}\nheader.top .owl-zoom-trigger:hover .owl-logo{animation-play-state:paused;transform:scale(1.07)}\n@keyframes scorched-owl-ember{0%,100%{filter:drop-shadow(0 0 7px #ed6b2560) drop-shadow(0 0 2px #ff9a3b30);transform:scale(1)}50%{filter:drop-shadow(0 0 13px #ff7625c9) drop-shadow(0 0 25px #e94a1680);transform:scale(1.035)}}\n@media(max-width:620px){header.top .owl-zoom-trigger{width:52px;height:37px}header.top .owl-logo{width:48px;height:32px}}\n@media(prefers-reduced-motion:reduce){header.top .owl-logo{animation:none}}\n";document.head.appendChild(brandMotion);/* Direction-aware navigation: tuck away while scrolling down, return on upward
+   movement only while it can sit above (rather than over) the playable area. */
 header.classList.remove('nav-hidden');
 header.classList.add('nav-scroll-visible');
 const navMotion=document.createElement('style');
-navMotion.textContent=`header.top{position:sticky!important;top:8px!important;z-index:50;transform:none!important;opacity:1!important;pointer-events:auto!important}
-header.top.nav-hidden{transform:none!important;opacity:1!important;pointer-events:auto!important}
+navMotion.textContent=`header.top{position:sticky!important;top:8px!important;z-index:50;transform:translateY(0);opacity:1;transition:transform .2s ease,opacity .18s ease;will-change:transform}
+header.top.nav-hidden{transform:translateY(calc(-100% - 16px));opacity:0;pointer-events:none!important}
 header.top .arcade-nav-toggle{display:none!important}
 @media(max-width:620px){
  header.top{top:5px!important;flex-wrap:wrap}
@@ -123,6 +124,27 @@ header.top .arcade-nav-toggle{display:none!important}
 @media(prefers-reduced-motion:reduce){header.top{transition:none!important}}
 `;
 document.head.appendChild(navMotion);
+let lastScrollY=window.scrollY||0;
+let scrollTicking=false;
+const gameplayTarget=()=>document.querySelector('#arena,.arena,#pong,.board-wrap,.board-shell,.board');
+const updateNavOnScroll=()=>{
+ const y=Math.max(0,window.scrollY||0);
+ const delta=y-lastScrollY;
+ if(Math.abs(delta)>=4){
+   if(delta>0){header.classList.add('nav-hidden');}
+   else{
+     const game=gameplayTarget();
+     const gameTop=game?game.getBoundingClientRect().top:Infinity;
+     const navHeight=header.getBoundingClientRect().height;
+     if(!game||gameTop>=navHeight+12)header.classList.remove('nav-hidden');
+     else header.classList.add('nav-hidden');
+   }
+   lastScrollY=y;
+ }
+ scrollTicking=false;
+};
+window.addEventListener('scroll',()=>{if(!scrollTicking){scrollTicking=true;window.requestAnimationFrame(updateNavOnScroll);}},{passive:true});
+window.addEventListener('resize',()=>{if(!gameplayTarget()||gameplayTarget().getBoundingClientRect().top>=header.getBoundingClientRect().height+12)header.classList.remove('nav-hidden');},{passive:true});
 
 /* Subtle animated charcoal flecks in the site's ember-orange accents. */
 const coalEmbers=document.createElement('style');
