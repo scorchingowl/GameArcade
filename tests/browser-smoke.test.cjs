@@ -49,7 +49,7 @@ test('real mobile browser runs local Pong without the online service', async () 
       cancelAnimationFrame(raf);
       state.running = false;
       state.bx = .94;
-      state.by = .12 + .81 * state.y2 - .075;
+      state.by = .12 + .81 * state.y2;
       state.vx = .6;
       state.vy = 0;
       paddleVelocity2 = -1;
@@ -66,6 +66,25 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.match(rebound.ballBackground, /b58aff/, 'the ball should take on the last hitter\'s purple colour');
     assert.match(await page.locator('#pad1').evaluate(el => getComputedStyle(el).backgroundColor), /112, 227, 155/, 'Player 1 paddle should be green');
     assert.match(await page.locator('#pad2').evaluate(el => getComputedStyle(el).backgroundColor), /181, 138, 255/, 'Player 2 paddle should be purple');
+    await page.locator('#reset').tap();
+
+    // A stationary paddle's upper edge should also change the rebound direction.
+    await page.evaluate(() => {
+      state.bx = .94;
+      state.by = .12 + .81 * state.y2 - .075;
+      state.vx = .6;
+      state.vy = 0;
+      state.spin = 0;
+      state.lastHit = null;
+      paddleVelocity2 = 0;
+      last = performance.now();
+      state.running = true;
+      raf = requestAnimationFrame(loop);
+    });
+    await page.waitForFunction(() => state.vx < 0, undefined, { timeout: 2000 });
+    const edgeRebound = await page.evaluate(() => ({ vy: state.vy, speed: Math.hypot(state.vx, state.vy) }));
+    assert.ok(edgeRebound.vy < 0, 'hitting the upper part of a stationary paddle should send the ball upwards');
+    assert.ok(edgeRebound.speed > .6, 'the upper-edge hit should retain rally acceleration');
     await page.locator('#reset').tap();
 
     // Two independent pointers must be able to drag opposite paddles at once.
