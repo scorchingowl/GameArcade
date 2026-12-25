@@ -194,13 +194,13 @@ test('Siam online room synchronises alternating turns between two players', asyn
     await host.goto(base + '/siam.html');
     await host.locator('details.room-ui summary').tap();
     await host.locator('#roomCreate').tap();
-    await host.waitForFunction(() => document.querySelector('#siamRoomCode').textContent !== '------');
-    const code = await host.locator('#siamRoomCode').textContent();
+    await host.waitForFunction(() => document.querySelector('#roomCode').textContent !== '------');
+    const code = await host.locator('#roomCode').textContent();
     await guest.goto(base + '/siam.html');
     await guest.locator('details.room-ui summary').tap();
     await guest.locator('#roomInput').fill(code);
     await guest.locator('#roomJoin').tap();
-    await host.waitForFunction(() => document.querySelector('#siamConnection').textContent.includes('Friend connected'));
+    await host.waitForFunction(() => document.querySelector('#roomStatus').textContent.includes('friend is connected'));
     await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
     await host.locator('#selectElephant').tap();
     await host.locator('#board .cell').nth(0).tap();
