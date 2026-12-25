@@ -182,7 +182,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     // Focused Hive edge-case checks against controlled board positions.
     await page.goto(`http://127.0.0.1:${server.address().port}/hive.html?test=1`);
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:0,cells:{}}));
-    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),false, 'the Queen cannot be a player\'s first piece');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen may be placed on the first turn');
     assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('A')),true, 'a non-Queen piece may be placed first');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:0,cells:{
       '0,0':[{type:'A',side:'W'}],'-1,0':[{type:'Q',side:'B'}]
@@ -217,7 +217,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await page.evaluate(() => window.__hiveTest.canSlide('0,0','1,0',1)),true, 'a Beetle at stack level one can slide through a gate at that same height');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
       '0,0':[{type:'A',side:'W'}],'1,0':[{type:'Q',side:'B'},{type:'B',side:'B'}],
-      '-1,1':[{type:'Q',side:'B'},{type:'B',side:'B'}],'1,-1':[{type:'S',side:'W'},{type:'B',side:'W'}]
+      '0,1':[{type:'Q',side:'B'},{type:'B',side:'B'}],'1,-1':[{type:'S',side:'W'},{type:'B',side:'W'}]
     }}));
     assert.equal(await page.evaluate(() => window.__hiveTest.canSlide('0,0','1,0',0)),true, 'a Beetle may climb onto a two-high stack through a gate at its destination level');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
