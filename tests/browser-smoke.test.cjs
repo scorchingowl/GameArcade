@@ -226,9 +226,9 @@ test('real mobile browser runs local Pong without the online service', async () 
     }}));
     assert.equal((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length,0, 'a Pillbug must not lift an articulation piece that would split the Hive');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:6,cells:{
-      '0,0':[{type:'Q',side:'W'}],
-      '1,0':[{type:'B',side:'W'}],
-      '0,1':[{type:'A',side:'W'}]
+      '0,0':[{type:'B',side:'W'}],
+      '1,0':[{type:'A',side:'W'}],
+      '0,1':[{type:'G',side:'W'}]
     }}));
     assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('A')),false, 'the Queen must be placed by the fourth turn, not merely the fourth placement');
     assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen must remain placeable on the fourth placement');
