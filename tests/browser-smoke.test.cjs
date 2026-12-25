@@ -46,17 +46,17 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.evaluate(y => window.scrollTo(0, y), maxScroll);
     await page.waitForFunction(y => Math.abs(window.scrollY - y) < 2, maxScroll);
     await page.waitForFunction(() => document.querySelector('header.top').classList.contains('nav-hidden'));
-    assert.equal(await mainNav.isVisible(), false, 'navigation should hide while scrolling down');
+    assert.ok(await page.locator('header.top').evaluate(el => Number(getComputedStyle(el).opacity) < 0.05), 'navigation should fade out while scrolling down');
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForFunction(() => window.scrollY === 0);
     await page.waitForFunction(() => !document.querySelector('header.top').classList.contains('nav-hidden'));
-    assert.equal(await mainNav.isVisible(), true, 'navigation should reappear when scrolling up above the game');
+    assert.ok(await page.locator('header.top').evaluate(el => Number(getComputedStyle(el).opacity) > 0.95), 'navigation should reappear when scrolling up above the game');
     const navBox = await page.locator('header.top').boundingBox();
     const gameBox = await page.locator('#arena').boundingBox();
     assert.ok(navBox.y + navBox.height <= gameBox.y, 'navigation must remain entirely above the game window');
     await page.evaluate(y => window.scrollTo(0, y), maxScroll);
     await page.waitForFunction(() => document.querySelector('header.top').classList.contains('nav-hidden'));
-    assert.equal(await mainNav.isVisible(), false, 'navigation should hide again on the next downward scroll');
+    assert.ok(await page.locator('header.top').evaluate(el => Number(getComputedStyle(el).opacity) < 0.05), 'navigation should fade out again on the next downward scroll');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
     // A same-page navigation can preserve the prior scroll offset in mobile Chromium.
