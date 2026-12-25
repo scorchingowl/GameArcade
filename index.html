@@ -24,7 +24,7 @@
 
 
 /* Arcade landing-page visual lift */
-.games{gap:16px}
+.games{display:none!important;gap:16px}
 .game-card{position:relative;isolation:isolate;overflow:hidden;min-height:248px;border-color:#76502e;background:linear-gradient(145deg,#352216 0%,#21150f 56%,#17100c 100%);box-shadow:0 18px 42px #0007,inset 0 1px #ffffff12;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 .game-card:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-76px;top:-94px;border-radius:50%;background:radial-gradient(circle,#ffad5530,transparent 70%);pointer-events:none}
 .game-card:after{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,#ffbd78aa,transparent);opacity:.8}
@@ -66,12 +66,27 @@
 .game-card .play{width:100%;margin-top:auto;padding-top:12px}
 @media(max-width:620px){.landing-title{margin:8px 0 22px}.game-card{padding:14px}.game-card h2{font-size:21px;margin-bottom:9px}.game-preview{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.game-card{transition:none}}
+
+.wheel-section{display:grid;place-items:center;width:100%;margin:8px auto 0}
+.game-wheel{display:block;width:min(100%,570px);height:auto;overflow:visible;filter:drop-shadow(0 18px 28px #0008)}
+.game-wheel .wheel-slices{transform-origin:280px 280px;animation:owl-wheel-turn 78s linear infinite}
+.game-wheel:hover .wheel-slices,.game-wheel:focus-within .wheel-slices{animation-play-state:paused}
+.game-wheel a{cursor:pointer;outline:none}
+.game-wheel .wheel-slice{stroke:#f1b879;stroke-width:2.5;transition:filter .18s,stroke-width .18s}
+.game-wheel a:hover .wheel-slice,.game-wheel a:focus-visible .wheel-slice{filter:brightness(1.3);stroke:#fff0cf;stroke-width:5}
+.game-wheel .wheel-game-name{fill:#fff4e8;font:900 15px system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#1b110b;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.game-wheel .wheel-preview{pointer-events:none;filter:drop-shadow(0 5px 8px #0009)}
+.game-wheel .wheel-hub{fill:#21150e;stroke:#d18a4d;stroke-width:3}
+.game-wheel .wheel-hub-text{fill:#ffd09a;font:950 12px system-ui,sans-serif;letter-spacing:1.5px;text-anchor:middle}
+@keyframes owl-wheel-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.game-wheel .wheel-slices{animation:none}}
 </style>
 <link rel="icon" type="image/webp" href="assets/scorched-owl.webp"></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.webp" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="ScorchedOwl Games home">SCORCHED <em>OWL</em></a></div><nav aria-label="Main navigation"><a href="./" aria-current="page">Games</a><a href="pong.html">Pong</a><a href="siam.html">Stoneward</a><a href="hive.html">Hexwild</a></nav></header><script src="site-nav.js" defer></script>
 <section class="landing-title"><h1>ScorchedOwl Games</h1></section>
 <h2 class="section-label">CHOOSE A GAME</h2>
+<section class="wheel-section" aria-label="Rotating game selector"><svg id="game-wheel" class="game-wheel" viewBox="0 0 560 560" role="group" aria-label="Slowly rotating clickable game wheel"></svg></section>
 <section class="games" aria-label="Available games">
 <a class="game-card" href="pong.html"><h2>Pong</h2><svg class="game-preview pong-preview" viewBox="0 0 520 210" role="img" aria-label="Pong match in progress"><rect x="8" y="8" width="504" height="194" rx="15" fill="#100d0b" stroke="#76502e" stroke-width="3"/><path d="M260 18V192" stroke="#76502e" stroke-width="4" stroke-dasharray="10 12"/><rect x="34" y="68" width="15" height="72" rx="7" fill="#70d69b"/><rect x="471" y="43" width="15" height="72" rx="7" fill="#d28bff"/><circle cx="302" cy="91" r="10" fill="#ffd08a"/><path d="M290 91h-22" stroke="#ffd08a" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M260 30h0" stroke="#fff"/></svg><span class="play">Play Pong <span aria-hidden="true">↗</span></span></a>
 <a class="game-card" href="siam.html"><h2>Stoneward</h2><svg class="game-preview stoneward-preview" viewBox="0 0 520 210" role="img" aria-label="Stoneward board with animals pushing a central stone"><rect x="8" y="8" width="504" height="194" rx="15" fill="#17110d" stroke="#76502e" stroke-width="3"/><g stroke="#76502e" stroke-width="2" opacity=".7"><path d="M109 18V192M210 18V192M311 18V192M412 18V192M18 58H502M18 108H502M18 158H502"/></g><rect x="226" y="80" width="68" height="54" rx="12" fill="#81776c" stroke="#c4b8a8" stroke-width="3"/><path d="M242 93l12-7 15 8-4 12-16 4z" fill="#aaa092"/><g><circle cx="160" cy="108" r="27" fill="#d7a65c" stroke="#f2cf8f" stroke-width="4"/><path d="M147 93l-9-14 16 5 6 9M171 93l10-14-2 19" fill="#d7a65c" stroke="#f2cf8f" stroke-width="3"/><circle cx="151" cy="105" r="3" fill="#24170f"/><circle cx="170" cy="105" r="3" fill="#24170f"/><path d="M157 116h10" stroke="#24170f" stroke-width="3" stroke-linecap="round"/></g><g><circle cx="360" cy="108" r="27" fill="#8eb8cf" stroke="#c7e3f0" stroke-width="4"/><path d="M346 91l-8-13 17 8 5 8M373 91l10-13-2 19" fill="#8eb8cf" stroke="#c7e3f0" stroke-width="3"/><circle cx="350" cy="105" r="3" fill="#17202a"/><circle cx="369" cy="105" r="3" fill="#17202a"/><path d="M356 116h10" stroke="#17202a" stroke-width="3" stroke-linecap="round"/></g><path d="M193 108h25M302 108h25" stroke="#ffbd78" stroke-width="4" stroke-linecap="round"/><path d="M211 99l9 9-9 9M309 99l-9 9 9 9" fill="none" stroke="#ffbd78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="play">Play Stoneward <span aria-hidden="true">↗</span></span></a>
@@ -85,6 +100,35 @@
   <p>SCORCHED OWL</p>
  </div>
 </div>
+<script>
+(()=>{
+ const source=[...document.querySelectorAll('.games .game-card')].slice(0,6);
+ const svg=document.getElementById('game-wheel');
+ if(!svg||!source.length)return;
+ const ns='http://www.w3.org/2000/svg',cx=280,cy=280,r=258,n=source.length;
+ const colors=['#57351f','#315044','#49345b','#65402d','#28505a','#64452b'];
+ const make=(tag,attrs,parent)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs||{}))el.setAttribute(k,v);if(parent)parent.appendChild(el);return el;};
+ const wheel=make('g',{class:'wheel-slices'},svg);
+ source.forEach((card,i)=>{
+  const start=-90+i*360/n,end=-90+(i+1)*360/n,mid=(start+end)/2;
+  const point=a=>({x:cx+r*Math.cos(a*Math.PI/180),y:cy+r*Math.sin(a*Math.PI/180)});
+  const p1=point(start),p2=point(end),large=end-start>180?1:0;
+  const group=make('a',{href:card.getAttribute('href'),'aria-label':'Play '+card.querySelector('h2').textContent.trim()},wheel);
+  make('path',{class:'wheel-slice',d:'M '+cx+' '+cy+' L '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+' A '+r+' '+r+' 0 '+large+' 1 '+p2.x.toFixed(2)+' '+p2.y.toFixed(2)+' Z',fill:colors[i]},group);
+  const title=make('title',{},group);title.textContent='Play '+card.querySelector('h2').textContent.trim();
+  const preview=card.querySelector('.game-preview');
+  if(preview){
+   const serialized=new XMLSerializer().serializeToString(preview);
+   const imgPoint=point(mid),iw=n>=5?94:116,ih=n>=5?48:62;
+   make('image',{class:'wheel-preview',href:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(serialized),x:(imgPoint.x-iw/2).toFixed(1),y:(imgPoint.y-ih/2).toFixed(1),width:iw,height:ih,preserveAspectRatio:'xMidYMid meet'},group);
+  }
+  const labelPoint=point(mid),label=make('text',{class:'wheel-game-name',x:labelPoint.x.toFixed(1),y:(labelPoint.y+6).toFixed(1)},group);
+  label.textContent=card.querySelector('h2').textContent.trim();
+ });
+ make('circle',{class:'wheel-hub',cx,cy,r:43},svg);
+ const hub=make('text',{class:'wheel-hub-text',x:cx,y:cy+4},svg);hub.textContent='PLAY';
+})();
+</script>
 <script>
 (()=>{
  const overlay=document.getElementById('owl-lightbox');
