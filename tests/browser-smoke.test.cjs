@@ -43,6 +43,10 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await mainNav.isVisible(), true, 'navigation should reappear when scrolling upwards');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
+    // A same-page navigation can preserve the prior scroll offset in mobile Chromium.
+    // Measure the initial game position from the top of the document, not the previous nav-test scroll.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(80);
     const pongArenaBox = await page.locator('#arena').boundingBox();
     assert.ok(pongArenaBox.y < 420, 'Pong court should appear near the top of a mobile screen');
     const ball = page.locator('#ball');
