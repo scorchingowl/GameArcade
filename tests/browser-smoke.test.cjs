@@ -208,6 +208,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
     // Entering from an occupied edge must push the line inward.
     await page.evaluate(() => window.__goldshuntTest.setPosition([{x:0,y:2,type:'R',dir:0}],'E'));
+    await page.locator('#manual-controls summary').tap();
     await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(10).tap();
@@ -241,6 +242,9 @@ test('real mobile browser runs local Pong without the online service', async () 
     });
     await page.waitForFunction(() => window.scrollY === 0);
     assert.equal(await page.locator('#board .cell').count(), 25, 'GoldShunt should render a 5x5 board');
+    assert.equal(await page.locator('#manual-controls').evaluate(el => el.open), false, 'manual controls should be collapsed by default');
+    assert.deepEqual(await page.locator('.bottom button').evaluateAll(els => els.map(el => el.id)), ['undo', 'returnSupply', 'endTurn', 'newGame'], 'below-board actions should be ordered Undo, Return to reserve, End turn, then New game');
+    assert.ok((await page.locator('.bottom').boundingBox()).y > (await page.locator('#board').boundingBox()).y, 'turn actions should appear below the game board');
     const goldshuntBoardBox = await page.locator('#board').boundingBox();
     assert.ok(goldshuntBoardBox.y < 420, `GoldShunt board should appear in the upper half of a mobile screen (y=${goldshuntBoardBox.y})`);
 
@@ -260,7 +264,10 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await page.locator('#board .cell').nth(6).getAttribute('class').then(v => v.includes('selected')), true, 'the first tap should visibly select the piece');
     await page.locator('#board .cell').nth(6).tap();
     assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[6].dir, 1, 'the second tap on the selected piece should rotate it clockwise');
-    assert.equal(await page.locator('.direction-pad button').nth(0).isDisabled(), false, 'direction controls must remain enabled after rotating a piece');
+    assert.equal(await page.locator('.direction-pad button').nth(0).isDisabled(), false, 'direction controls must be enabled for the selected piece');
+    await page.locator('#board .cell').nth(6).tap();
+    assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[6].dir, 1, 'the second tap should start clockwise rotation');
+    await page.locator('.manual-controls summary').tap();
     await page.locator('.direction-pad button[data-dir="0"]').tap();
     assert.match(await page.locator('#board .cell').nth(6).getAttribute('aria-label'), /Dwarf facing up/, 'direction controls should update the selected piece after its action');
     await page.locator('#board .cell').nth(6).tap();
@@ -303,6 +310,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
     await page.evaluate(() => window.__goldshuntTest.setPosition([{x:1,y:1,type:'E',dir:1}],'E'));
     await page.evaluate(() => window.__goldshuntTest.select(6));
+    await page.locator('#manual-controls summary').tap();
     await page.locator('.direction-pad [data-dir="2"]').tap();
     await page.locator('#board .cell').nth(7).tap();
     let oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
@@ -323,6 +331,8 @@ test('real mobile browser runs local Pong without the online service', async () 
       {x:0,y:2,type:'E',dir:1},{x:1,y:2,type:'R',dir:3},{x:2,y:2,type:'rock'}
     ],'E'));
     await page.evaluate(() => window.__goldshuntTest.select(10));
+    await page.locator('#board .cell').nth(10).tap();
+    await page.locator('#manual-controls summary').tap();
     await page.locator('.direction-pad [data-dir="0"]').tap();
     await page.locator('#board .cell').nth(11).tap();
     oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
@@ -332,8 +342,10 @@ test('real mobile browser runs local Pong without the online service', async () 
 
     await page.evaluate(() => window.__goldshuntTest.setPosition([{x:1,y:1,type:'E',dir:0}],'E'));
     await page.locator('#board .cell').nth(6).tap();
+    assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[6].dir, 0, 'first tap selects the piece before a turn-in-place action');
+    await page.locator('#board .cell').nth(6).tap();
     oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
-    assert.equal(oneActionState.board[6].dir, 1, 'turning a team member in place should be a complete action');
+    assert.equal(oneActionState.board[6].dir, 1, 'second tap turns a team member in place as a complete action');
     assert.equal(oneActionState.turnChanged, true, 'a turn-in-place should use the turn action');
     await page.locator('#endTurn').tap();
 

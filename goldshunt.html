@@ -150,7 +150,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#51401c 0,transparent 49%),l
 <div id="room-ui-root"></div>
 <div class="turnbar"><div class="turn" id="turnLabel">Dwarves' turn <small>Choose a team member to move, rotate or deploy.</small></div><span class="turn-pill" id="turnPill">DWARVES</span></div>
 <div class="board-wrap"><div class="board" id="board" role="group" aria-label="GoldShunt five by five game board"></div></div>
-<details class="manual-controls"><summary>Manual controls</summary>
+<details class="manual-controls" id="manual-controls"><summary>Manual controls</summary>
 <div class="supplies"><div class="supply" id="dwarfSupply"><strong>⛏️ DWARVES</strong><span id="dwarfCount">5 in reserve</span><button id="selectDwarf" class="secondary">Select reserve</button></div><div class="supply" id="cowboySupply"><strong>🤠 COWBOYS</strong><span id="cowboyCount">5 in reserve</span><button id="selectCowboy" class="secondary">Select reserve</button></div></div>
 <div class="selected-info" aria-live="polite"><strong id="selectionTitle">No team member selected</strong><p id="selectionHelp">Tap a team member once to select it, then tap it again to rotate. Press and hold to move. Direction buttons provide precise facing control.</p><div class="direction-pad" aria-label="Choose facing direction"><button class="up secondary" data-dir="0" disabled>↑ Up</button><button class="left secondary" data-dir="3" disabled>← Left</button><button class="down secondary" data-dir="2" disabled>↓ Down</button><button class="right secondary" id="rotateRight" data-dir="1" aria-label="Face right" disabled>→ Right</button></div></div>
 </details>
