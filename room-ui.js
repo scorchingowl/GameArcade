@@ -46,7 +46,9 @@ function mount({rootId='room-ui-root',onCreate=()=>{},onJoin=()=>{},onLeave=()=>
  function setDisconnected(message){$('roomInfo').hidden=true;$('roomCreate').disabled=false;$('roomJoin').disabled=false;$('roomLeave').disabled=true;setStatus(message||'Not connected.');}
  function setConnecting(code,role){setRoom(code,role);setStatus('Connecting to room…');}
  function setLeaveEnabled(enabled){$('roomLeave').disabled=!enabled;}
- return {getName,setRoom,setConnecting,setStatus,setPeer,setDisconnected,setLeaveEnabled};
+ const api={getName,setRoom,setConnecting,setStatus,setPeer,setDisconnected,setLeaveEnabled};
+ Object.assign(window.RoomUI,api);
+ return api;
 }
 window.RoomUI={mount};
 })();
