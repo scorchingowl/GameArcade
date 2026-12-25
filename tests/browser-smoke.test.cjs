@@ -211,7 +211,7 @@ test('real mobile browser runs local Pong without the online service', async () 
 
     // Sliding clearance is measured at the moving insect's actual level.
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
-      '0,0':[{type:'A',side:'W'}],'-1,1':[{type:'Q',side:'B'}],'1,-1':[{type:'S',side:'W'}]
+      '0,0':[{type:'A',side:'W'}],'0,1':[{type:'Q',side:'B'}],'1,-1':[{type:'S',side:'W'}]
     }}));
     assert.equal(await page.evaluate(() => window.__hiveTest.canSlide('0,0','1,0',0)),false, 'a ground-level insect cannot squeeze between two raised stacks');
     assert.equal(await page.evaluate(() => window.__hiveTest.canSlide('0,0','1,0',1)),true, 'a Beetle at stack level one can slide through a gate at that same height');
