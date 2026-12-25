@@ -39,10 +39,17 @@
 @media(max-width:420px){.game-card{min-height:220px;padding:18px}.game-icon{width:56px;height:56px}}
 @media(prefers-reduced-motion:reduce){.game-card{transition:none}}
 
+
+/* Scorched Owl signature mark */
+.owl-logo{display:inline-block;flex:0 0 auto;width:42px;height:42px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 7px #ed6b2580);transition:filter .2s ease,transform .2s ease}
+.brand:hover .owl-logo{filter:drop-shadow(0 0 11px #ff8b35c0);transform:translateY(-1px)}
+@media(max-width:520px){.owl-logo{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){.owl-logo{transition:none}}
+
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><a class="brand" href="./" aria-label="Scorched Owl Arcade home"><span class="owl">🦉</span> SCORCHED <em>OWL</em></a><nav class="nav" aria-label="Main navigation"><a href="./" aria-current="page">Games</a><a href="pong.html">Pong</a><a href="siam.html">Siam</a><a href="hive.html">Hive</a></nav></header>
+<header class="top"><a class="brand" href="./" aria-label="Scorched Owl Arcade home"><img class="owl-logo" src="assets/scorched-owl.svg" alt="" aria-hidden="true"> SCORCHED <em>OWL</em></a><nav class="nav" aria-label="Main navigation"><a href="./" aria-current="page">Games</a><a href="pong.html">Pong</a><a href="siam.html">Siam</a><a href="hive.html">Hive</a></nav></header>
 <section><div class="eyebrow">SCORCHED OWL ARCADE</div><h1>Game night starts here.</h1><p class="intro">Pick a game, grab a friend and get straight to the fun. More games can be added here as the arcade grows.</p></section>
 <h2 class="section-label">CHOOSE A GAME</h2>
 <section class="games" aria-label="Available games"><a class="game-card" href="pong.html"><span class="game-icon" aria-hidden="true">🏓</span><h2>Pong</h2><p>The classic arcade duel. Play locally with two players or challenge a friend online.</p><span class="play">Play Pong <span aria-hidden="true">↗</span></span></a><a class="game-card" href="siam.html"><span class="game-icon" aria-hidden="true">🐘</span><h2>Siam</h2><p>Elephants versus rhinos. Outmanoeuvre your rival and push a rock off the board.</p><span class="play">Play Siam <span aria-hidden="true">↗</span></span></a><a class="game-card" href="hive.html"><span class="game-icon" aria-hidden="true">🐝</span><h2>Hive</h2><p>A two-player insect strategy game. Includes Ladybug, Mosquito and Pillbug expansions.</p><span class="play">Play Hive <span aria-hidden="true">↗</span></span></a></section>
