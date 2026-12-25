@@ -88,9 +88,12 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await page.locator('#board .cell').count(), 25, 'Siam should render a 5x5 board');
     assert.equal(await page.locator('#board .rock').count(), 3, 'Siam should start with three rocks');
     await page.locator('#selectElephant').tap();
+    await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
-    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Elephant facing up/);
-    assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'Elephants should move first');
+    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Elephant facing right/);
+    assert.match(await page.locator('#turnLabel').textContent(), /Elephants' turn/, 'the turn should remain with Elephants until ended');
+    await page.locator('#endTurn').tap();
+    assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'ending the turn should pass play to Rhinos');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/hive.html`);
     assert.equal(await page.locator('#board .hex').count(), 1, 'Hive should render its first legal hex');
@@ -146,8 +149,12 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.equal(await page.locator('#board .cell').count(), 25, 'published Siam should show a 5x5 board');
     assert.equal(await page.locator('#board .rock').count(), 3, 'published Siam should show three starting rocks');
     await page.locator('#selectElephant').tap();
+    await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
-    assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'published Siam should accept the first move');
+    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Elephant facing right/);
+    assert.match(await page.locator('#turnLabel').textContent(), /Elephants' turn/);
+    await page.locator('#endTurn').tap();
+    assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'published Siam should pass play after End Turn');
     await page.goto(process.env.GAMEARCADE_URL + '?hive-check=' + Date.now(), { waitUntil: 'networkidle' });
     await page.getByRole('link', { name: 'Play Hive' }).tap();
     await page.waitForURL('**/hive.html');
@@ -220,9 +227,12 @@ test('Siam online room synchronises alternating turns between two players', asyn
     await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
     await host.locator('#selectElephant').tap();
     await host.locator('#board .cell').nth(0).tap();
+    await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
+    await host.locator('#endTurn').tap();
     await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Rhinos'));
     await guest.locator('#selectRhino').tap();
     await guest.locator('#board .cell').nth(4).tap();
+    await guest.locator('#endTurn').tap();
     await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
     assert.deepEqual(errors, [], 'both online game pages should remain error-free');
     await context.close();
