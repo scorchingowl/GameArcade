@@ -109,26 +109,17 @@ header.top{position:sticky;top:8px;z-index:30;backdrop-filter:blur(18px) saturat
 }
 `;
 document.head.appendChild(refinement);const brandMotion=document.createElement('style');brandMotion.textContent="\n/* Larger animated Scorched Owl brand mark */\nheader.top .owl-zoom-trigger{width:62px;height:44px;overflow:hidden;border-radius:9px}\nheader.top .owl-logo{width:58px;height:39px;object-fit:cover;object-position:top center;animation:scorched-owl-ember 4.8s ease-in-out infinite;transform-origin:center}\nheader.top .owl-zoom-trigger:hover .owl-logo{animation-play-state:paused;transform:scale(1.07)}\n@keyframes scorched-owl-ember{0%,100%{filter:drop-shadow(0 0 7px #ed6b2560) drop-shadow(0 0 2px #ff9a3b30);transform:scale(1)}50%{filter:drop-shadow(0 0 13px #ff7625c9) drop-shadow(0 0 25px #e94a1680);transform:scale(1.035)}}\n@media(max-width:620px){header.top .owl-zoom-trigger{width:52px;height:37px}header.top .owl-logo{width:48px;height:32px}}\n@media(prefers-reduced-motion:reduce){header.top .owl-logo{animation:none}}\n";document.head.appendChild(brandMotion);const mobile=()=>matchMedia('(max-width:620px)').matches;function setOpen(open){header.classList.toggle('nav-open',open);toggle.setAttribute('aria-expanded',String(open));toggle.querySelector('.arcade-nav-toggle-label').textContent=open?'CLOSE':'MENU';}setOpen(!mobile());toggle.addEventListener('click',()=>setOpen(toggle.getAttribute('aria-expanded')!=='true'));window.addEventListener('resize',()=>{if(!mobile())setOpen(true);else if(!toggle.matches(':focus'))setOpen(false);});nav.addEventListener('click',e=>{if(e.target.closest('a')&&mobile())setOpen(false);});
-/* Keep the complete navigation visible; hide it only while scrolling down. */
-toggle.remove();
+/* Keep navigation links visible and interactive on every page. */
+header.classList.remove('nav-hidden');
 header.classList.add('nav-scroll-visible');
-let previousScrollY=window.scrollY;
-window.addEventListener('scroll',()=>{
- const currentY=Math.max(0,window.scrollY);
- const delta=currentY-previousScrollY;
- if(currentY<70){header.classList.remove('nav-hidden');}
- else if(delta>8){header.classList.add('nav-hidden');}
- else if(delta< -1){header.classList.remove('nav-hidden');}
- previousScrollY=currentY;
-},{passive:true});
 const navMotion=document.createElement('style');
-navMotion.textContent=`header.top{position:sticky!important;top:8px!important;z-index:50;transform:translateY(0);opacity:1;transition:transform .24s ease,opacity .2s ease}
-header.top.nav-hidden{transform:translateY(calc(-100% - 18px));opacity:0;pointer-events:none}
+navMotion.textContent=`header.top{position:sticky!important;top:8px!important;z-index:50;transform:none!important;opacity:1!important;pointer-events:auto!important}
+header.top.nav-hidden{transform:none!important;opacity:1!important;pointer-events:auto!important}
 header.top .arcade-nav-toggle{display:none!important}
 @media(max-width:620px){
  header.top{top:5px!important;flex-wrap:wrap}
  header.top .arcade-nav{display:flex!important;flex:1 1 100%;width:100%;justify-content:space-between;flex-wrap:wrap;gap:4px}
- header.top .arcade-nav-link{display:inline-flex!important;flex:1 1 auto;min-height:38px;padding:7px 9px;font-size:11px}
+ header.top .arcade-nav-link{display:inline-flex!important;flex:1 1 auto;min-height:42px;padding:8px 10px;font-size:12px;pointer-events:auto!important}
 }
 @media(prefers-reduced-motion:reduce){header.top{transition:none!important}}
 `;
