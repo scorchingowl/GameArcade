@@ -63,32 +63,55 @@ function sendState(initial=false){if(channel)channel.send({type:'broadcast',even
 function applyState(s){if(!s||!Array.isArray(s.board)||s.board.length!==25||!['E','R'].includes(s.turn))return;board=s.board;turn=s.turn;winner=s.winner||null;selected=null;selectedDir=0;history=[];turnChanged=false;turnStart=snapshot();render();say(winner?playerName(winner)+'s win!':'Opponent moved.');}
 function endTurn(){if(!turnChanged||winner)return;history.push(turnStart||snapshot());turn=other(turn);selected=null;selectedDir=0;turnChanged=false;turnStart=snapshot();render();if(online)sendState();say(playerName(turn)+"s' turn. Make your moves, then end your turn.");}
 function initial(){board=Array(N*N).fill(null);[1,2,3].forEach(x=>board[idx(x,2)]={type:'rock'});turn='E';selected=null;selectedDir=0;winner=null;history=[];turnChanged=false;turnStart=snapshot();render();say('Elephants move first. Make one or more actions, then end your turn.');}
-function moveOrPush(from,dx,dy){
- const chain=[];let x=from%N+dx,y=Math.floor(from/N)+dy;
- while(inside(x,y)&&board[idx(x,y)]){chain.push({i:idx(x,y),p:board[idx(x,y)]});x+=dx;y+=dy;}
- const dir=dirs.findIndex(d=>d.x===dx&&d.y===dy);let strength=1;
+function moveOrPush(from,dx,dy,entering=false){
+ const dir=dirs.findIndex(d=>d.x===dx&&d.y===dy);
+ const startX=entering?from%N:from%N+dx,startY=entering?Math.floor(from/N):Math.floor(from/N)+dy;
+ const chain=[];let x=startX,y=startY;
+ while(inside(x,y)&&board[idx(x,y)]){chain.push({i:idx(x,y),x,y,p:board[idx(x,y)]});x+=dx;y+=dy;}
+ if(!chain.length)return false;
+ const pusher=entering?{type:turn,dir}:board[from];
+ if(!pusher||pusher.type==='rock'||pusher.dir!==dir)return false;
+ let strength=1;
  for(const item of chain){if(item.p.type==='rock')continue;if(item.p.dir===dir)strength++;else if(item.p.dir===(dir+2)%4)strength--;}
  const rocks=chain.filter(item=>item.p.type==='rock').length;
- if(!chain.length||strength<Math.max(1,rocks))return false;
- const moving=[{i:from,p:board[from]},...chain];moving.forEach(item=>board[item.i]=null);
- let ejectedRock=false;
- for(let k=moving.length-1;k>=0;k--){const item=moving[k],nx=item.i%N+dx,ny=Math.floor(item.i/N)+dy;if(!inside(nx,ny)){if(item.p.type==='rock')ejectedRock=true;}else board[idx(nx,ny)]=item.p;}
- if(ejectedRock){winner=turn;selected=null;selectedDir=0;markChanged();render();say(playerName(winner)+'s win! A rock has been pushed off the board.');if(online)sendState();}
- else {markChanged();selected=null;selectedDir=0;render();say('Push completed. You may make another action or end your turn.');}
+ if(strength<Math.max(1,rocks))return false;
+ const sourceX=entering?startX-dx:from%N,sourceY=entering?startY-dy:Math.floor(from/N);
+ const moving=[{x:sourceX,y:sourceY,p:pusher},...chain.map(item=>({x:item.x,y:item.y,p:item.p}))];
+ let rockWinner=null;
+ for(let k=0;k<chain.length;k++){
+  const item=chain[k],nx=item.x+dx,ny=item.y+dy;
+  if(item.p.type==='rock'&&!inside(nx,ny)){
+   for(let j=k;j>=0;j--){const candidate=moving[j];if(candidate.p.type!=='rock'&&candidate.p.dir===dir){rockWinner=candidate.p.type;break;}}
+   break;
+  }
+ }
+ if(!entering)board[from]=null;
+ chain.forEach(item=>board[item.i]=null);
+ for(let k=moving.length-1;k>=0;k--){
+  const item=moving[k],nx=item.x+dx,ny=item.y+dy;
+  if(inside(nx,ny))board[idx(nx,ny)]=item.p;
+ }
+ selected=null;selectedDir=0;markChanged();
+ if(rockWinner){
+  winner=rockWinner;render();say(playerName(winner)+'s win! The nearest animal facing the push direction gets credit for the rock.');if(online)sendState();return true;
+ }
+ render();say(entering?'Animal entered by pushing. You may make another action or end your turn.':'Push completed. You may make another action or end your turn.');
  return true;
 }
 function cellClick(i){
  if(winner)return;if(!canAct()){say('It is your opponent’s turn.');return;}
  const p=board[i];
  if(selected===null){if(p&&p.type===turn){selected=i;selectedDir=p.dir;render();}else say('Select one of your own animals first.');return;}
- if(selected==='E'||selected==='R'){if(turn!==selected)return;if(p||!isEdge(i)){say('Animals enter on an empty edge square.');return;}save();board[i]={type:turn,dir:selectedDir};markChanged();selected=null;selectedDir=0;render();say('Animal deployed. You may turn it or make another action before ending your turn.');return;}
+ if(selected==='E'||selected==='R'){if(turn!==selected)return;if(!isEdge(i)){say('Animals must enter through an edge square.');return;}
+ if(p){const x=i%N,y=Math.floor(i/N),entryDir=(x===0?1:x===N-1?3:y===0?2:0);const inward=(x===0||x===N-1)?(y===0||y===N-1?[1,2,3,0].filter(d=>{const v=dirs[d];return inside(x+v.x,y+v.y);}):[entryDir]):[entryDir];if(!inward.includes(selectedDir)){say('To enter by pushing, face inward from that edge.');return;}const d=dirs[selectedDir];save();if(!moveOrPush(i,d.x,d.y,true))say('That entry push is not strong enough.');return;}
+ save();board[i]={type:turn,dir:selectedDir};markChanged();selected=null;selectedDir=0;render();say('Animal deployed. You may turn it or make another action before ending your turn.');return;}
  if(i===selected){selected=null;render();return;}
  if(p&&p.type===turn){selected=i;selectedDir=p.dir;render();return;}
  const sx=selected%N,sy=Math.floor(selected/N),x=i%N,y=Math.floor(i/N),dx=x-sx,dy=y-sy;
  if(Math.abs(dx)+Math.abs(dy)!==1){say('Choose an adjacent square.');return;}
  if(!p){save();board[i]=board[selected];board[selected]=null;markChanged();selected=null;selectedDir=0;render();say('Animal moved. You may make another action or end your turn.');return;}
  const dir=dirs[board[selected].dir];if(dx!==dir.x||dy!==dir.y){say('To push, choose the square directly in front. Rotate first if needed.');return;}
- save();if(!moveOrPush(selected,dx,dy)){say('Not enough pushing strength. Reposition or turn your animals first.');}
+ save();if(!moveOrPush(selected,dx,dy,false)){say('Not enough pushing strength. Reposition or turn your animals first.');}
 }
 function rotate(delta){
  if(selected===null||!canAct())return;
