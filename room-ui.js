@@ -10,21 +10,21 @@ const css = `
 .room-ui-subtitle{font-size:12px;color:#c7ad98;margin:3px 0 0}
 .room-ui-body{padding-top:12px}
 .room-ui-name label,.room-ui-join label{display:block;margin:0 0 6px;font-size:10px;letter-spacing:.12em;font-weight:900;color:#c7ad98}
-.room-ui input{width:100%;min-width:0;min-height:46px;padding:10px 11px;border:1px solid #503725;border-radius:10px;background:#100d0a;color:#fff4e8;font:700 16px system-ui}
+.room-ui input{width:100%;min-width:0;min-height:50px;padding:10px 11px;border:1px solid #503725;border-radius:10px;background:#100d0a;color:#fff4e8;font:700 16px system-ui}
 .room-ui-name{margin-bottom:11px}
 .room-ui-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .room-ui-option{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px;border:1px solid #503725;border-radius:13px;background:#17100b}
 .room-ui-kicker{font-size:10px;letter-spacing:.13em;font-weight:900;color:#ffbd78}
 .room-ui-option strong{font-size:15px}
 .room-ui-option p{margin:0;color:#c7ad98;font-size:12px;line-height:1.4}
-.room-ui-option button{width:100%;min-height:46px}
+.room-ui-option button{width:100%;min-height:50px;font-size:14px}
 .room-ui-primary{background:linear-gradient(135deg,#ffb45f,#e46b35)!important;border:0!important;color:#241309!important}
 .room-ui-info{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 14px;background:#302014;border:1px solid #87552f;border-radius:14px}
 .room-ui-code{font-size:clamp(24px,6vw,32px);font-weight:950;letter-spacing:.18em;color:#ffd27a}
 .room-ui-role{font-size:12px;color:#c7ad98}
 .room-ui-status{margin-top:11px;padding:10px 12px;min-height:42px;background:#17110d;border:1px solid #49372b;border-radius:12px;color:#c7ad98;font-size:13px}
 .room-ui-footer{display:flex;gap:8px;margin-top:10px}
-.room-ui-footer button{min-width:112px}
+.room-ui-footer button{min-width:112px;min-height:48px}
 .room-ui[hidden],.room-ui-info[hidden]{display:none}
 @media(max-width:480px){.room-ui{padding:10px 11px}.room-ui-actions{grid-template-columns:1fr}.room-ui-footer{flex-direction:column}.room-ui-footer button{width:100%}}
 `;
