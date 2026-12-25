@@ -14,6 +14,13 @@ class FakeElement {
     this.listeners = {};
     this.classList = { toggle() {} };
   }
+  getBoundingClientRect() {
+    if (this.id === 'arena') return { left: 0, top: 0, width: 1000, height: 500, right: 1000, bottom: 500 };
+    if (this.id === 'pad1') return { left: 70, right: 83, top: 200, bottom: 310, width: 13, height: 110 };
+    if (this.id === 'pad2') return { left: 917, right: 930, top: 200, bottom: 310, width: 13, height: 110 };
+    if (this.id === 'ball') return { left: 0, right: 15, top: 0, bottom: 15, width: 15, height: 15 };
+    return { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
+  }
   addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
   dispatch(type, extra = {}) {
     for (const fn of this.listeners[type] || []) fn({
