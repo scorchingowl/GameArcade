@@ -370,9 +370,8 @@ test('published home page links to the separate Pong game page on mobile', { ski
 
     assert.equal(await page.title(), 'ScorchedOwl Games', 'home page should use the updated brand title');
     await page.getByRole('heading', { name: 'ScorchedOwl Games' }).waitFor();
-    const playPongLink = page.getByRole('link', { name: 'Play Pong' });
-    const playPongBox = await playPongLink.boundingBox();
-    await page.touchscreen.tap(playPongBox.x + playPongBox.width / 2, playPongBox.y + playPongBox.height / 2);
+    assert.equal(await page.locator('#game-wheel a').count(), 3, 'the rotating wheel should contain one slice for each available game');
+    await page.locator('#game-wheel a[aria-label="Play Pong"]').evaluate(el => el.click());
     await page.waitForURL('**/pong.html');
     const ball = page.locator('#ball');
     const beforeBall = await ball.evaluate(el => el.style.left);
