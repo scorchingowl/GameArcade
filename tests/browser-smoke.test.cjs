@@ -317,9 +317,10 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(oneActionState.board[7].type, 'E', 'a team member should move one orthogonal square');
     assert.equal(oneActionState.board[7].dir, 2, 'the same move may also change the team member facing');
     assert.equal(oneActionState.turnChanged, true, 'the combined move and turn should count as one action');
-    await page.locator('#board .cell').nth(7).tap();
+    await page.locator('#board .cell').nth(7).tap(); // First tap reselects the moved piece.
+    await page.locator('#board .cell').nth(7).tap(); // Second tap rotates it clockwise.
     oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
-    assert.equal(oneActionState.board[7].dir, 3, 'the moved piece should remain clickable for clockwise rotation before End Turn');
+    assert.equal(oneActionState.board[7].dir, 3, 'the moved piece should remain selectable and rotatable before End Turn');
     await page.locator('#board .cell').nth(8).tap();
     oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
     assert.equal(oneActionState.board[8], null, 'a second move must not be allowed in the same turn');
