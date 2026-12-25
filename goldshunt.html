@@ -154,7 +154,26 @@ body{background:radial-gradient(ellipse at 50% -20%,#51401c 0,transparent 49%),l
 <div class="message" id="message" role="status" aria-live="polite">Dwarves move first. Select a team member or deploy from reserve.</div>
 <div class="bottom"><button id="endTurn" class="primary">End turn</button><button id="newGame" class="secondary">New game</button><button id="undo" class="secondary" disabled>Undo turn</button></div>
 </section>
-<details class="rules"><summary>How to play</summary><ul><li>Dwarves move first. GoldShunt uses an extended-turn house rule: you may make multiple actions before End Turn. The standard source game instead allows one action with one team member per turn. Here you may deploy, move one square orthogonally, rotate in place, return a team member from an edge square to reserve, or push straight ahead.</li><li>You can rotate a team member without moving them. You can also combine rotation with other actions during your turn, but team members cannot turn while pushing.</li><li>To enter through an occupied edge square, select a team member from reserve, face it inward, then tap the occupied square to make a legal entry push.</li><li>For a push, team members facing the push direction add strength; team members facing the opposite direction subtract strength; sideways animals have no effect. You need positive strength at least equal to the number of gold nuggets in the pushed line.</li><li>Team members pushed off the board return to their owner's reserve. The player whose team member is closest to the gold nugget and facing the push direction wins when a gold nugget leaves the board.</li></ul></details>
+<details class="rules"><summary>How to play</summary>
+<h3>Object</h3><p>Be the first player to push a gold nugget off the board.</p>
+<h3>Setup</h3><p>GoldShunt is played on a 5 × 5 board. Place the three gold nuggets in a row in the centre. Each player takes the five team members of their colour. Keep them in reserve beside the board. The Dwarves take the first turn.</p>
+<h3>Taking a turn</h3><p>Players take turns. On your turn, choose <strong>one</strong> of your team members and perform <strong>one action</strong>:</p>
+<ul>
+<li><strong>Enter the board:</strong> Place one team member from your reserve onto an empty square along the edge of the board. Choose which direction it faces.</li>
+<li><strong>Move and/or turn:</strong> Move one team member one square orthogonally to an adjacent empty square. You may also change the direction it faces as part of the same move. Alternatively, turn one team member in place without moving it.</li>
+<li><strong>Withdraw:</strong> Move one of your team members from an edge square back to your reserve. It may re-enter the board on a later turn.</li>
+<li><strong>Push:</strong> Move one team member forward into an occupied square and push the line of pieces ahead of it, provided you have sufficient pushing strength. A team member may enter from your reserve by pushing an occupied edge square.</li>
+</ul>
+<p>After completing your action, select <strong>End turn</strong>. You may not take a second action in the same turn.</p>
+<h3>Pushing</h3>
+<ul>
+<li>You may push only in the direction your pushing team member faces. A team member cannot change direction as part of a push.</li>
+<li>Each team member facing the direction of the push adds one point of strength. Each team member facing the opposite direction subtracts one point. Team members facing sideways do not affect the strength.</li>
+<li>The push succeeds only when the remaining strength is at least equal to the number of gold nuggets in the line. Any team members in the line are pushed along with the nuggets.</li>
+<li>A team member pushed off the board returns to its owner's reserve and may be used again.</li>
+</ul>
+<h3>Winning</h3><p>When a gold nugget is pushed off the board, the player whose team member is closest to that nugget and facing in the direction of the push wins. It may be your team member or your opponent's.</p>
+</details>
 <footer class="footer">A LITTLE FRIENDLY COMPETITION · SCORCHED OWL</footer>
 </main>
 <script src="room-ui.js"></script>
@@ -181,6 +200,7 @@ function playerName(o){return o==='E'?'Dwarf':'Cowboy';}
 function teamPlural(o){return o==='E'?'Dwarves':'Cowboys';}
 function other(o){return o==='E'?'R':'E';}
 function canAct(){return !winner&&(!online||turn===localSide);}
+function canMakeAction(){return canAct()&&!turnChanged;}
 function isEdge(i){return typeof i==='number'&&(i%N===0||i%N===N-1||Math.floor(i/N)===0||Math.floor(i/N)===N-1);}
 function inwardDirection(i){const x=i%N,y=Math.floor(i/N);return x===0?1:x===N-1?3:y===0?2:0;}
 function cellLabel(p,i){return 'Row '+(Math.floor(i/N)+1)+', column '+(i%N+1)+': '+(!p?'empty':p.type==='rock'?'gold nugget':playerName(p.type)+' facing '+dirs[p.dir].name);}
@@ -190,20 +210,20 @@ function render(){
  $('turnPill').textContent=winner?'GAME OVER':(turn==='E'?'DWARVES':'COWBOYS');
  $('dwarfCount').textContent=(5-ownerCount('E'))+' in reserve';$('cowboyCount').textContent=(5-ownerCount('R'))+' in reserve';
  $('dwarfSupply').classList.toggle('active',selected==='E');$('cowboySupply').classList.toggle('active',selected==='R');
- $('selectDwarf').disabled=!active||turn!=='E'||ownerCount('E')>=5;$('selectCowboy').disabled=!active||turn!=='R'||ownerCount('R')>=5;
+ $('selectDwarf').disabled=!active||turnChanged||turn!=='E'||ownerCount('E')>=5;$('selectCowboy').disabled=!active||turnChanged||turn!=='R'||ownerCount('R')>=5;
  $('board').innerHTML='';
  board.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='cell'+(p?.type==='rock'?' rock':'')+(selected===i?' selected':'');b.setAttribute('aria-label',cellLabel(p,i));b.dataset.index=i;if(p){if(p.type==='rock'){const nugget=document.createElement('span');nugget.className='gold-nugget';nugget.setAttribute('aria-hidden','true');b.appendChild(nugget);}else{const icon=document.createElement('span');icon.className='animal-icon '+(p.type==='E'?'dwarf-icon':'cowboy-icon');icon.textContent=p.type==='E'?'⛏️':'🤠';const baseDirection=p.type==='E'?1:3;icon.style.setProperty('--facing-rotation',(((p.dir-baseDirection+4)%4)*90)+'deg');icon.setAttribute('aria-hidden','true');b.appendChild(icon);const a=document.createElement('span');a.className='arrow';a.textContent=dirs[p.dir].a;a.setAttribute('aria-hidden','true');b.appendChild(a);}}b.disabled=!active;b.addEventListener('pointerdown',e=>{if(!active||!p||p.type!==turn)return;holdFired=false;holdStartIndex=i;clearTimeout(holdTimer);holdTimer=setTimeout(()=>{holdFired=true;selected=i;selectedDir=p.dir;render();say('Keep holding, drag to an adjacent square, then release to move or push.');},420);});b.addEventListener('click',()=>{if(suppressNextClick){suppressNextClick=false;return;}cellClick(i);});$('board').appendChild(b);});
  $('selectionTitle').textContent=selected===null?'No team member selected':selected==='E'?'Dwarf reserve':selected==='R'?'Cowboy reserve':playerName(board[selected]?.type||turn)+' selected';
  $('selectionHelp').textContent=selected===null?'Tap a team member to turn it clockwise. Press and hold, drag to a neighbouring square, then release to move or push. Reserve animals automatically face inward when deployed.':selected==='E'||selected==='R'?'Tap an empty edge square to deploy, or face inward and tap an occupied edge square to push into the board. Choose a direction to override the automatic inward-facing direction.':'Facing '+dirs[board[selected]?.dir??0].name+'. Picked up: tap an adjacent empty square to move, or the square directly ahead to push. Use the arrows to set its facing.';
  const chosen=typeof selected==='number'&&board[selected]?.type===turn&&active;
- const activeSelection=chosen||(selected==='E'&&turn==='E'&&active)||(selected==='R'&&turn==='R'&&active);
- document.querySelectorAll('.direction-pad button').forEach(b=>{b.disabled=!activeSelection;b.classList.toggle('primary',activeSelection&&Number(b.dataset.dir)===(selected==='E'||selected==='R'?selectedDir:(board[selected]?.dir??-1)));});$('returnSupply').disabled=!chosen||!isEdge(selected);
+ const activeSelection=!turnChanged&&(chosen||(selected==='E'&&turn==='E'&&active)||(selected==='R'&&turn==='R'&&active));
+ document.querySelectorAll('.direction-pad button').forEach(b=>{b.disabled=!activeSelection;b.classList.toggle('primary',activeSelection&&Number(b.dataset.dir)===(selected==='E'||selected==='R'?selectedDir:(board[selected]?.dir??-1)));});$('returnSupply').disabled=!chosen||turnChanged||!isEdge(selected);
  $('undo').disabled=(!history.length&&!turnChanged)||online;$('endTurn').disabled=!active||!turnChanged||!!winner;$('newGame').disabled=online&&role!=='host';
 }
 function sendState(initial=false){if(channel)channel.send({type:'broadcast',event:'state',payload:{state:snapshot(),initial}});}
 function applyState(s){if(!s||!Array.isArray(s.board)||s.board.length!==25||!['E','R'].includes(s.turn))return;board=s.board;turn=s.turn;winner=s.winner||null;selected=null;selectedDir=null;history=[];turnChanged=false;turnStart=snapshot();render();say(winner?teamPlural(winner)+' win!':'Opponent moved.');}
-function endTurn(){if(!turnChanged||winner)return;history.push(turnStart||snapshot());turn=other(turn);selected=null;selectedDir=null;turnChanged=false;turnStart=snapshot();render();if(online)sendState();say(teamPlural(turn)+"' turn. Make your moves, then end your turn.");}
-function initial(){board=Array(N*N).fill(null);[1,2,3].forEach(x=>board[idx(x,2)]={type:'rock'});turn='E';selected=null;selectedDir=null;winner=null;history=[];turnChanged=false;turnStart=snapshot();render();say('Dwarves move first. Make one or more actions, then end your turn.');}
+function endTurn(){if(!turnChanged||winner)return;history.push(turnStart||snapshot());turn=other(turn);selected=null;selectedDir=null;turnChanged=false;turnStart=snapshot();render();if(online)sendState();say(teamPlural(turn)+"' turn. Choose one action, then end your turn.");}
+function initial(){board=Array(N*N).fill(null);[1,2,3].forEach(x=>board[idx(x,2)]={type:'rock'});turn='E';selected=null;selectedDir=null;winner=null;history=[];turnChanged=false;turnStart=snapshot();render();say('Dwarves move first. Choose one action, then end your turn.');}
 function moveOrPush(from,dx,dy,entering=false){
  const dir=dirs.findIndex(d=>d.x===dx&&d.y===dy);
  const startX=entering?from%N:from%N+dx,startY=entering?Math.floor(from/N):Math.floor(from/N)+dy;
@@ -236,36 +256,36 @@ function moveOrPush(from,dx,dy,entering=false){
  if(rockWinner){
   winner=rockWinner;render();say(teamPlural(winner)+' win! The nearest team member facing the push direction gets credit for the gold nugget.');if(online)sendState();return true;
  }
- render();say(entering?'Animal entered by pushing. You may make another action or end your turn.':'Push completed. You may make another action or end your turn.');
+ render();say(entering?'Entry push complete. End your turn.':'Push complete. End your turn.');
  return true;
 }
 function cellClick(i){
- if(winner)return;if(!canAct()){say('It is your opponent’s turn.');return;}
+ if(winner)return;if(!canMakeAction()){say(turnChanged?'You have used your action. End your turn.':'It is your opponent’s turn.');return;}
  const p=board[i];
  if(selected===null){if(p&&p.type===turn){save();p.dir=(p.dir+1)%4;markChanged();render();say('Turned clockwise to face '+dirs[p.dir].name+'. Press and hold the animal to pick it up and move it.');}else say('Select your reserve, or tap one of your team members to turn them clockwise.');return;}
  if(selected==='E'||selected==='R'){if(turn!==selected)return;if(!isEdge(i)){say('Animals must enter through an edge square.');return;}
  if(p){const x=i%N,y=Math.floor(i/N),entryDir=(x===0?1:x===N-1?3:y===0?2:0);const inward=(x===0||x===N-1)?(y===0||y===N-1?[1,2,3,0].filter(d=>{const v=dirs[d];return inside(x+v.x,y+v.y);}):[entryDir]):[entryDir];if(!inward.includes(selectedDir)){say('To enter by pushing, face inward from that edge.');return;}const d=dirs[selectedDir];save();if(!moveOrPush(i,d.x,d.y,true))say('That entry push is not strong enough.');return;}
- save();board[i]={type:turn,dir:selectedDir===null?inwardDirection(i):selectedDir};markChanged();selected=null;selectedDir=null;render();say('Team member deployed facing '+dirs[board[i].dir].name+'. You may change its direction or make another action before ending your turn.');return;}
- if(i===selected){selected=null;render();return;}
+ save();board[i]={type:turn,dir:selectedDir===null?inwardDirection(i):selectedDir};markChanged();selected=null;selectedDir=null;render();say('Team member deployed facing '+dirs[board[i].dir].name+'. End your turn.');return;}
+ if(i===selected){if(selectedDir!==null&&selectedDir!==board[selected].dir){save();board[selected].dir=selectedDir;markChanged();selected=null;selectedDir=null;render();say('Direction changed. End your turn.');}else{selected=null;selectedDir=null;render();}return;}
  if(p&&p.type===turn){selected=i;selectedDir=p.dir;render();return;}
  const sx=selected%N,sy=Math.floor(selected/N),x=i%N,y=Math.floor(i/N),dx=x-sx,dy=y-sy;
  if(Math.abs(dx)+Math.abs(dy)!==1){say('Choose an adjacent square.');return;}
- if(!p){save();board[i]=board[selected];board[selected]=null;markChanged();selected=null;selectedDir=0;render();say('Team member moved. You may make another action or end your turn.');return;}
- const dir=dirs[board[selected].dir];if(dx!==dir.x||dy!==dir.y){say('To push, choose the square directly in front. Rotate first if needed.');return;}
+ if(!p){save();board[i]=board[selected];board[i].dir=selectedDir??board[i].dir;board[selected]=null;markChanged();selected=null;selectedDir=null;render();say('Move complete. End your turn.');return;}
+ if(selectedDir!==board[selected].dir){say('A team member cannot change direction while pushing. Turn it on a separate turn first.');return;}const dir=dirs[board[selected].dir];if(dx!==dir.x||dy!==dir.y){say('To push, choose the square directly in front.');return;}
  save();if(!moveOrPush(selected,dx,dy,false)){say('Not enough pushing strength. Reposition or turn your animals first.');}
 }
 function setDirection(dir){
- if(selected===null||!canAct())return;
+ if(selected===null||!canMakeAction())return;
  if(selected==='E'||selected==='R'){selectedDir=dir;render();say('New '+playerName(turn).toLowerCase()+'s will face '+dirs[dir].name+'.');return;}
  if(!board[selected]||board[selected].type!==turn)return;
- save();board[selected].dir=dir;selectedDir=dir;markChanged();render();say('Facing set '+dirs[dir].name+'. Tap an adjacent empty square to move, or hold and drag it to move.');
+ selectedDir=dir;render();say('Facing set '+dirs[dir].name+'. Move to an adjacent empty square to complete this move, or tap the selected team member to turn it in place.');
 }
 document.addEventListener('pointerup',e=>{clearTimeout(holdTimer);if(!holdFired)return;const origin=holdStartIndex;holdFired=false;holdStartIndex=null;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');const destination=target?Number(target.dataset.index):null;if(destination!==null&&destination!==origin){cellClick(destination);suppressNextClick=true;setTimeout(()=>{suppressNextClick=false;},500);}else{say('Team member selected. Drag to an adjacent square and release to move, or use the direction arrows.');}});
 document.addEventListener('pointercancel',()=>{clearTimeout(holdTimer);holdFired=false;holdStartIndex=null;});
-$('selectDwarf').onclick=()=>{if(turn==='E'&&canAct()){selected='E';selectedDir=null;render();}};
-$('selectCowboy').onclick=()=>{if(turn==='R'&&canAct()){selected='R';selectedDir=null;render();}};
+$('selectDwarf').onclick=()=>{if(turn==='E'&&canMakeAction()){selected='E';selectedDir=null;render();}};
+$('selectCowboy').onclick=()=>{if(turn==='R'&&canMakeAction()){selected='R';selectedDir=null;render();}};
 document.querySelectorAll('.direction-pad button').forEach(b=>b.onclick=()=>setDirection(Number(b.dataset.dir)));
-$('returnSupply').onclick=()=>{if(typeof selected!=='number'||!isEdge(selected)||!canAct())return;save();board[selected]=null;markChanged();selected=null;selectedDir=0;render();say('Team member returned to reserve. You may make another action or end your turn.');};
+$('returnSupply').onclick=()=>{if(typeof selected!=='number'||!isEdge(selected)||!canMakeAction())return;save();board[selected]=null;markChanged();selected=null;selectedDir=0;render();say('Team member returned to reserve. End your turn.');};
 $('endTurn').onclick=()=>endTurn();
 $('newGame').onclick=()=>{if(online&&role!=='host')return;initial();if(online)sendState(true);};
 $('undo').onclick=()=>{if(online)return;const s=turnChanged?(turnStart||history[history.length-1]):history.pop();if(!s)return;if(turnChanged&&history.length&&history[history.length-1]===s)history.pop();board=JSON.parse(JSON.stringify(s.board));turn=s.turn;winner=s.winner;selected=null;selectedDir=0;turnChanged=false;turnStart=snapshot();render();say('Turn actions undone.');};

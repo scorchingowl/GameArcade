@@ -251,6 +251,29 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.locator('#endTurn').tap();
     assert.match(await page.locator('#turnLabel').textContent(), /Cowboys' turn/, 'ending the turn should pass play to Cowboys');
 
+    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html`);
+    await page.evaluate(() => window.__goldshuntTest.setPosition([{x:1,y:1,type:'E',dir:1}],'E'));
+    await page.evaluate(() => window.__goldshuntTest.select(6));
+    await page.locator('#board [data-dir="2"]').tap();
+    await page.locator('#board .cell').nth(7).tap();
+    let oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
+    assert.equal(oneActionState.board[7].type, 'E', 'a team member should move one orthogonal square');
+    assert.equal(oneActionState.board[7].dir, 2, 'the same move may also change the team member facing');
+    assert.equal(oneActionState.turnChanged, true, 'the combined move and turn should count as one action');
+    await page.locator('#board .cell').nth(8).tap();
+    oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
+    assert.equal(oneActionState.board[8], null, 'a second move must not be allowed in the same turn');
+    assert.equal(await page.locator('#selectDwarf').isDisabled(), true, 'reserve actions must be disabled after the turn action is used');
+    await page.locator('#endTurn').tap();
+    assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).turn, 'R', 'the turn should pass after the single action is ended');
+
+    await page.evaluate(() => window.__goldshuntTest.setPosition([{x:1,y:1,type:'E',dir:0}],'E'));
+    await page.locator('#board .cell').nth(6).tap();
+    oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
+    assert.equal(oneActionState.board[6].dir, 1, 'turning a team member in place should be a complete action');
+    assert.equal(oneActionState.turnChanged, true, 'a turn-in-place should use the turn action');
+    await page.locator('#endTurn').tap();
+
     await page.goto(`http://127.0.0.1:${server.address().port}/hive.html`);
     assert.equal(await page.locator('#board .hex').count(), 1, 'Hive should render its first legal hex');
     const firstHexBox = await page.locator('#board .hex').first().boundingBox();
@@ -447,7 +470,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.equal(wheelMotion.rock, 'owl-gold-glint', 'GoldShunt should animate the rock being nudged');
     assert.equal(await page.locator('#game-wheel .wheel-cowboy').count(), 1, 'GoldShunt should show a distinct cowboy opponent');
     assert.equal(await page.locator('#game-wheel .wheel-dwarf').count(), 1, 'GoldShunt should show a distinct dwarf opponent');
-    assert.equal(await page.locator('#game-wheel text').filter({ hasText: 'DWARVES  VS  COWBOYS' }).count(), 1, 'GoldShunt should label both opposing teams directly in the wheel icon');
+    assert.equal(await page.locator('#game-wheel text').filter({ hasText: 'DWARVES  VS  COWBOYS' }).count(), 0, 'GoldShunt wheel art should not add text to the cowboy illustration');
     assert.equal(wheelMotion.insectLegs.length, 6, 'Hexwild should animate six separate legs');
     assert.ok(wheelMotion.insectLegs.every(leg => leg.name === 'owl-insect-step' || leg.name === 'owl-insect-step-reverse'), 'all Hexwild legs should move in alternating directions');
     assert.ok(wheelMotion.insectLegs.every(leg => leg.path?.startsWith('M 0 0 ')), 'published insect leg paths should start at their body pivots');
