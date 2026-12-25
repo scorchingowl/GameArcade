@@ -189,7 +189,7 @@ if(!online||role==='host'){
   if(!crossed||Math.abs(state.by-center)>.145)return false;
   const impact=clamp((state.by-center)/.145,-1,1);
   const speed=Math.min(Math.hypot(state.vx,state.vy)*1.045,1.2);
-  const angle=clamp(impact*1.02-clamp(velocity,-2,2)*.18,-1.12,1.12);
+  const edgeCurve=Math.sign(impact)*Math.pow(Math.abs(impact),.62);\n  const angle=clamp(edgeCurve*1.42-clamp(velocity,-2,2)*.18,-1.42,1.42);
   state.vx=(side==='left'?1:-1)*Math.cos(angle)*speed;
   state.vy=Math.sin(angle)*speed;
   state.spin=clamp(-velocity*.24,-.48,.48);
