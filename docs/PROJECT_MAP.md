@@ -79,3 +79,5 @@ GoldShunt interaction: legal movement, push, and deployment destinations are hig
 
 ### GoldShunt icon orientation
 - Character artwork faces opposite the board movement direction: up uses a 180° rotation (upside down), right uses 270°, down uses 0°, and left uses 90°. Board arrows and movement directions remain unchanged.
+
+GoldShunt controls: team reserves and direction controls live in a collapsed-by-default “Manual controls” panel. Undo, Return to reserve, and End turn appear below the board in that order. Tapping a friendly piece once selects it; tapping it again rotates it clockwise. A press-and-hold continues to support movement.
