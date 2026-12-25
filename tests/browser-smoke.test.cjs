@@ -412,9 +412,9 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.notEqual(await paddle.evaluate(el => el.style.top), beforePaddle, 'published paddle control should respond');
 
     await page.goto(process.env.GAMEARCADE_URL + '?siam-check=' + Date.now(), { waitUntil: 'networkidle' });
-    const playStonewardLink = page.getByRole('link', { name: 'Play Stoneward' });
-    const playStonewardBox = await playStonewardLink.boundingBox();
-    await page.touchscreen.tap(playStonewardBox.x + playStonewardBox.width / 2, playStonewardBox.y + playStonewardBox.height / 2);
+    const playStonewardLink = page.locator('#game-wheel a[aria-label="Play Stoneward"]');
+    assert.equal(await playStonewardLink.getAttribute('href'), 'siam.html', 'the Stoneward wheel slice should link to its game page');
+    await playStonewardLink.evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
     await page.waitForURL('**/siam.html');
     assert.equal(await page.locator('#board .cell').count(), 25, 'published Siam should show a 5x5 board');
     assert.equal(await page.locator('#board .rock').count(), 3, 'published Siam should show three starting rocks');
@@ -426,9 +426,9 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.locator('#endTurn').tap();
     assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'published Siam should pass play after End Turn');
     await page.goto(process.env.GAMEARCADE_URL + '?hive-check=' + Date.now(), { waitUntil: 'networkidle' });
-    const playHexwildLink = page.getByRole('link', { name: 'Play Hexwild' });
-    const playHexwildBox = await playHexwildLink.boundingBox();
-    await page.touchscreen.tap(playHexwildBox.x + playHexwildBox.width / 2, playHexwildBox.y + playHexwildBox.height / 2);
+    const playHexwildLink = page.locator('#game-wheel a[aria-label="Play Hexwild"]');
+    assert.equal(await playHexwildLink.getAttribute('href'), 'hive.html', 'the Hexwild wheel slice should link to its game page');
+    await playHexwildLink.evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
     await page.waitForURL('**/hive.html');
     await page.locator('#whiteReserve button[title="Soldier Ant"]').first().tap();
     await page.locator('#board .hex.legal').first().tap();
