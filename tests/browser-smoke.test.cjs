@@ -6,7 +6,7 @@ const path = require('node:path');
 const { chromium } = require('/tmp/gamearcade-browser/node_modules/playwright');
 
 test('real mobile browser runs local Pong without the online service', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')) };
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/hive.html': fs.readFileSync(path.join(__dirname, '..', 'hive.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')) };
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
@@ -91,7 +91,17 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.locator('#board .cell').nth(0).tap();
     assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Elephant facing up/);
     assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'Elephants should move first');
-    assert.deepEqual(pageErrors, [], 'the page should not throw JavaScript errors');
+
+    await page.goto(`http://127.0.0.1:${server.address().port}/hive.html`);
+    assert.equal(await page.locator('#board .hex').count(), 1, 'Hive should render its first legal hex');
+    await page.locator('#whiteReserve button[title="Queen Bee"]').tap();
+    await page.locator('#board .hex.legal').first().tap();
+    assert.match(await page.locator('#turn').textContent(), /Black's turn/, 'White should place first');
+    await page.locator('#blackReserve button[title="Queen Bee"]').tap();
+    assert.equal(await page.locator('#board .hex.legal').count(), 6, 'Black should be able to place adjacent to White');
+    await page.locator('#board .hex.legal').first().tap();
+    assert.match(await page.locator('#turn').textContent(), /White's turn/, 'turns should alternate');
+    assert.deepEqual(pageErrors, [], 'the pages should not throw JavaScript errors');
     await context.close();
   } finally {
     if (browser) await browser.close();
@@ -138,6 +148,12 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.locator('#selectElephant').tap();
     await page.locator('#board .cell').nth(0).tap();
     assert.match(await page.locator('#turnLabel').textContent(), /Rhinos' turn/, 'published Siam should accept the first move');
+    await page.goto(process.env.GAMEARCADE_URL + '?hive-check=' + Date.now(), { waitUntil: 'networkidle' });
+    await page.getByRole('link', { name: 'Play Hive' }).tap();
+    await page.waitForURL('**/hive.html');
+    await page.locator('#whiteReserve button[title="Queen Bee"]').tap();
+    await page.locator('#board .hex.legal').first().tap();
+    assert.match(await page.locator('#turn').textContent(), /Black's turn/, 'published Hive should accept the first move');
     assert.deepEqual(pageErrors, [], 'published page should not throw JavaScript errors');
     await context.close();
   } finally {
