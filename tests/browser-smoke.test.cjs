@@ -184,8 +184,12 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:0,cells:{}}));
     assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),false, 'the Queen cannot be a player\'s first piece');
     assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('A')),true, 'a non-Queen piece may be placed first');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:0,cells:{
+      '0,0':[{type:'A',side:'W'}],'-1,0':[{type:'Q',side:'B'}]
+    }}));
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen may be placed as the first piece after another piece has already been placed');
     await page.evaluate(() => window.__hiveTest.setState({turn:'B',ply:1,cells:{'0,0':[{type:'A',side:'W'}]}}));
-    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),false, 'the second player also cannot open with the Queen');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the second player may also place the Queen on their first turn');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
       '0,0':[{type:'Q',side:'W'},{type:'B',side:'W'}],
       '1,0':[{type:'Q',side:'B'}],
@@ -205,11 +209,23 @@ test('real mobile browser runs local Pong without the online service', async () 
     }}));
     assert.equal((await page.evaluate(() => window.__hiveTest.movesFor('0,0'))).length,0, 'a piece moved on the previous turn must rest for this turn');
 
+    // Sliding clearance is measured at the moving insect's actual level.
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'A',side:'W'}],'-1,1':[{type:'Q',side:'B'}],'1,-1':[{type:'S',side:'W'}]
+    }}));
+    assert.equal(await page.evaluate(() => window.__hiveTest.canSlide('0,0','1,0',0)),false, 'a ground-level insect cannot squeeze between two raised stacks');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canSlide('0,0','1,0',1)),true, 'a Beetle at stack level one can slide through a gate at that same height');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'A',side:'W'}],'1,0':[{type:'Q',side:'B'},{type:'B',side:'B'}],
+      '-1,1':[{type:'Q',side:'B'},{type:'B',side:'B'}],'1,-1':[{type:'S',side:'W'},{type:'B',side:'W'}]
+    }}));
+    assert.equal(await page.evaluate(() => window.__hiveTest.canSlide('0,0','1,0',0)),true, 'a Beetle may climb onto a two-high stack through a gate at its destination level');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
       '0,0':[{type:'P',side:'W'}],
       '1,0':[{type:'A',side:'B'}]
     }}));
     assert.ok((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length>0, 'a Pillbug should be able to lift an adjacent unstacked piece');
+    assert.equal(await page.evaluate(() => window.__hiveTest.hasLiftAction()),true, 'a legal Pillbug lift counts as an available action and must prevent a forced pass');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
       '0,0':[{type:'P',side:'W'}],
       '1,0':[{type:'A',side:'B'},{type:'B',side:'B'}]
@@ -233,6 +249,10 @@ test('real mobile browser runs local Pong without the online service', async () 
       '-1,0':[{type:'A',side:'W'}]
     }}));
     assert.ok((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length>0, 'a Mosquito may copy a resting adjacent Pillbug power');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'M',side:'W'}],'-1,0':[{type:'A',side:'B'}]
+    }}));
+    assert.equal((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length,0, 'a Mosquito cannot use the Pillbug power unless it touches an uncovered Pillbug');
     assert.equal((await page.evaluate(() => window.__hiveTest.liftTargets('1,0'))).length,0, 'a Pillbug that moved on the previous turn cannot use its own power');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
       '0,0':[{type:'Q',side:'W'},{type:'M',side:'W'}],
