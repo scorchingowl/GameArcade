@@ -5,14 +5,14 @@
   const readChoice = () => { try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; } };
   let choice = readChoice();
   const style = document.createElement('style');
-  style.textContent = `.owl-cookie-banner{position:fixed;z-index:10000;right:14px;bottom:14px;left:auto;width:min(410px,calc(100% - 28px));margin:0;padding:12px 14px;border:1px solid #76502e;border-radius:13px;background:#1b120df2;box-shadow:0 8px 28px #0008;color:#fff4e8;font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;backdrop-filter:blur(10px)}.owl-cookie-banner[hidden]{display:none}.owl-cookie-banner strong{display:block;margin:0 0 3px;color:#ffd09a;font-size:13px}.owl-cookie-banner p{margin:0 0 9px;color:#d9c1aa;font-size:12px}.owl-cookie-actions{display:flex;gap:8px}.owl-cookie-actions button{flex:1 1 0;min-height:36px;padding:7px 12px;border:1px solid #956039;border-radius:9px;background:#24170f;color:#fff4e8;font:700 12px system-ui;cursor:pointer}.owl-cookie-actions button[data-choice="accepted"]{background:#e99a51;color:#241309;border-color:#e99a51}.owl-cookie-settings{display:inline-block;margin-top:9px;padding:0;border:0;background:none;color:#d9a875;text-decoration:underline;font:12px system-ui;cursor:pointer}.owl-cookie-banner button:focus-visible,.owl-cookie-settings:focus-visible{outline:3px solid #ffc27e;outline-offset:3px}@media(max-width:480px){.owl-cookie-banner{right:8px;bottom:8px;width:calc(100% - 16px);padding:10px 12px}.owl-cookie-actions button{min-height:36px}}@media(prefers-reduced-motion:reduce){.owl-cookie-banner{backdrop-filter:none}}`;
+  style.textContent = `.owl-cookie-banner{position:fixed;z-index:10000;right:12px;bottom:12px;left:auto;width:min(300px,calc(100% - 24px));margin:0;padding:9px 11px;border:1px solid #76502e;border-radius:11px;background:#1b120df2;box-shadow:0 6px 20px #0007;color:#fff4e8;font:12px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;backdrop-filter:blur(8px)}.owl-cookie-banner[hidden]{display:none}.owl-cookie-banner strong{display:block;margin:0 0 7px;color:#ffd09a;font-size:12px;font-weight:650}.owl-cookie-actions{display:flex;gap:7px}.owl-cookie-actions button{flex:1 1 0;min-height:32px;padding:5px 10px;border:1px solid #956039;border-radius:8px;background:#24170f;color:#fff4e8;font:650 11px system-ui;cursor:pointer}.owl-cookie-actions button[data-choice="accepted"]{background:#e99a51;color:#241309;border-color:#e99a51}.owl-cookie-settings{display:inline-block;margin-top:7px;padding:0;border:0;background:none;color:#d9a875;text-decoration:underline;font:11px system-ui;cursor:pointer}.owl-cookie-banner button:focus-visible,.owl-cookie-settings:focus-visible{outline:3px solid #ffc27e;outline-offset:3px}@media(max-width:480px){.owl-cookie-banner{right:8px;bottom:8px;width:min(300px,calc(100% - 16px));padding:8px 10px}.owl-cookie-actions button{min-height:30px}}@media(prefers-reduced-motion:reduce){.owl-cookie-banner{backdrop-filter:none}}`;
   document.head.appendChild(style);
   const banner = document.createElement('section');
   banner.className = 'owl-cookie-banner';
   banner.setAttribute('aria-label', 'Analytics preferences');
   banner.setAttribute('aria-live', 'polite');
   banner.hidden = true;
-  banner.innerHTML = '<strong>Help improve ScorchedOwl?</strong><p>Optional Google Analytics helps us see which games are popular. It stays off unless you accept.</p><div class="owl-cookie-actions"><button type="button" data-choice="accepted">Accept</button><button type="button" data-choice="rejected">Reject</button></div>';
+  banner.innerHTML = '<strong>Allow optional analytics?</strong><div class="owl-cookie-actions"><button type="button" data-choice="accepted">Accept</button><button type="button" data-choice="rejected">Reject</button></div>';
   document.body.appendChild(banner);
   function startAnalytics() {
     if (window.__scorchedOwlAnalyticsStarted) return;
@@ -42,7 +42,7 @@
   const settings = document.createElement('button');
   settings.type = 'button';
   settings.className = 'owl-cookie-settings';
-  settings.textContent = 'Privacy & analytics settings';
+  settings.textContent = 'Privacy settings';
   settings.addEventListener('click', () => { banner.hidden = false; banner.querySelector('[data-choice="rejected"]').focus(); });
   const footer = document.querySelector('footer,.footer');
   (footer || document.body).appendChild(settings);
