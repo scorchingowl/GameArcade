@@ -8,8 +8,9 @@ const { chromium } = require('/tmp/gamearcade-browser/node_modules/playwright');
 test('real mobile browser runs local Pong without the online service', async () => {
   const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')) };
   const server = http.createServer((req, res) => {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    res.end(pages[new URL(req.url, 'http://localhost').pathname] || pages['/']);
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
+    res.end(pages[pathname] || pages['/']);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 
@@ -148,8 +149,9 @@ test('published home page links to the separate Pong game page on mobile', { ski
 test('Siam online room synchronises alternating turns between two players', async () => {
   const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/siam.html': fs.readFileSync(path.join(__dirname, '..', 'siam.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')) };
   const server = http.createServer((req, res) => {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    res.end(pages[new URL(req.url, 'http://localhost').pathname] || pages['/']);
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
+    res.end(pages[pathname] || pages['/']);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   let browser;
