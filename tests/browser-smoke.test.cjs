@@ -238,6 +238,19 @@ test('real mobile browser runs local Pong without the online service', async () 
       '0,0':[{type:'P',side:'W'}],
       '1,0':[{type:'A',side:'B'}]
     }}));
+    await page.evaluate(() => window.__hiveTest.select('0,0'));
+    assert.equal(await page.locator('#special').isDisabled(),true, 'the Pillbug special ability is unavailable before its owner places their Queen');
+    await page.evaluate(() => window.__hiveTest.useLift());
+    assert.equal(await page.evaluate(() => window.__hiveTest.getMode()),'normal', 'the Pillbug cannot lift a piece before its owner places their Queen');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'P',side:'W'}],
+      '1,0':[{type:'A',side:'B'}],
+      '-1,0':[{type:'Q',side:'W'}]
+    }}));
+    await page.evaluate(() => window.__hiveTest.select('0,0'));
+    assert.equal(await page.locator('#special').isDisabled(),false, 'a Pillbug with its Queen placed can use a legal lift');
+    await page.evaluate(() => window.__hiveTest.useLift());
+    assert.equal(await page.evaluate(() => window.__hiveTest.getMode()),'lift-piece', 'the legal Pillbug lift should enter piece-selection mode');
     assert.ok((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length>0, 'a Pillbug should be able to lift an adjacent unstacked piece');
     assert.equal(await page.evaluate(() => window.__hiveTest.hasLiftAction()),true, 'a legal Pillbug lift counts as an available action and must prevent a forced pass');
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
