@@ -382,8 +382,11 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.goto(process.env.GAMEARCADE_URL + '?live-check=' + Date.now(), { waitUntil: 'networkidle' });
 
     assert.equal(await page.title(), 'ScorchedOwl Games | Free Online Multiplayer Games', 'home page should use the SEO title');
-    await page.getByRole('button', { name: 'Reject analytics' }).click();
+    const consentBanner = page.locator('.owl-cookie-banner');
+    await consentBanner.waitFor({ state: 'visible' });
+    await consentBanner.getByRole('button', { name: 'Reject', exact: true }).click();
     assert.equal(await page.evaluate(() => localStorage.getItem('scorchedowl-analytics-consent')), 'rejected', 'analytics should remain disabled when rejected');
+    assert.equal(await page.evaluate(() => Boolean(window.__scorchedOwlAnalyticsStarted)), false, 'rejecting analytics must not initialise GA4');
     assert.match(await page.locator('header.top .brand').textContent(), /ScorchedOwl Games/, 'the navigation bar should carry the site title');
     assert.equal(await page.locator('.landing-title').count(), 0, 'the redundant large homepage title should stay removed');
     assert.equal(await page.locator('#game-wheel a').count(), 3, 'the rotating wheel should contain one slice for each available game');
