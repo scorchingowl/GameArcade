@@ -43,7 +43,7 @@ function isEdge(i){return typeof i==='number'&&(i%N===0||i%N===N-1||Math.floor(i
 function cellLabel(p,i){return 'Row '+(Math.floor(i/N)+1)+', column '+(i%N+1)+': '+(!p?'empty':p.type==='rock'?'rock':playerName(p.type)+' facing '+dirs[p.dir].name);}
 function render(){
  const active=canAct();
- $('turnLabel').innerHTML=winner?playerName(winner)+'s win! <small>Start a new game to play again.</small>':playerName(turn)+'s\\' turn <small>'+(online?(active?'Your move.':'Waiting for '+playerName(turn).toLowerCase()+'s.'):'Choose an animal or reserve.')+'</small>';
+ $('turnLabel').innerHTML=winner?playerName(winner)+'s win! <small>Start a new game to play again.</small>':playerName(turn)+'s\' turn <small>'+(online?(active?'Your move.':'Waiting for '+playerName(turn).toLowerCase()+'s.'):'Choose an animal or reserve.')+'</small>';
  $('turnPill').textContent=winner?'GAME OVER':(turn==='E'?'ELEPHANTS':'RHINOS');
  $('elephantCount').textContent=(5-ownerCount('E'))+' in reserve';$('rhinoCount').textContent=(5-ownerCount('R'))+' in reserve';
  $('elephantSupply').classList.toggle('active',selected==='E');$('rhinoSupply').classList.toggle('active',selected==='R');
