@@ -225,6 +225,20 @@ test('real mobile browser runs local Pong without the online service', async () 
       '2,0':[{type:'Q',side:'B'}]
     }}));
     assert.equal((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length,0, 'a Pillbug must not lift an articulation piece that would split the Hive');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',lastMoved:'1,0',cells:{
+      '0,0':[{type:'M',side:'W'}],
+      '1,0':[{type:'P',side:'B'}],
+      '-1,0':[{type:'A',side:'W'}]
+    }}));
+    assert.ok((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length>0, 'a Mosquito may copy a resting adjacent Pillbug power');
+    assert.equal((await page.evaluate(() => window.__hiveTest.liftTargets('1,0'))).length,0, 'a Pillbug that moved on the previous turn cannot use its own power');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'Q',side:'W'},{type:'M',side:'W'}],
+      '1,0':[{type:'P',side:'B'}],
+      '-1,0':[{type:'A',side:'W'}]
+    }}));
+    assert.equal((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length,0, 'a Mosquito on top of the Hive acts as a Beetle, not a Pillbug');
+
     await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:6,cells:{
       '0,0':[{type:'B',side:'W'}],
       '1,0':[{type:'A',side:'W'}],
