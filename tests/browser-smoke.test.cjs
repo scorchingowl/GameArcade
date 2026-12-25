@@ -275,6 +275,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[12].type, 'E', 'undo should restore the pre-action position');
     assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[13], null, 'undo should remove the uncommitted destination placement');
     await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
+    assert.ok((await page.locator('#board .cell').nth(0).getAttribute('class')).includes('target-deploy'), 'available edge deployment squares should be highlighted before selecting reserve');
     await page.locator('#board .cell').nth(0).tap();
     assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).board[0].type, 'E', 'an empty edge square should deploy directly from reserve');
     assert.equal(await page.locator('#undo').isDisabled(), false, 'undo should be available after deployment');
