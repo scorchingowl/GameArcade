@@ -186,7 +186,7 @@ function inwardDirection(i){const x=i%N,y=Math.floor(i/N);return x===0?1:x===N-1
 function cellLabel(p,i){return 'Row '+(Math.floor(i/N)+1)+', column '+(i%N+1)+': '+(!p?'empty':p.type==='rock'?'gold nugget':playerName(p.type)+' facing '+dirs[p.dir].name);}
 function render(){
  const active=canAct();
- $('turnLabel').innerHTML=winner?teamPlural(winner)+' win! <small>Start a new game to play again.</small>':teamPlural(turn)+"' turn <small>'+(online?(active?'Your move.':'Waiting for '+teamPlural(turn).toLowerCase()+'.'):'Choose a team member or reserve.')+'</small>';
+ $('turnLabel').innerHTML=winner?teamPlural(winner)+' win! <small>Start a new game to play again.</small>':teamPlural(turn)+"' turn <small>"+(online?(active?'Your move.':'Waiting for '+teamPlural(turn).toLowerCase()+'.'):'Choose a team member or reserve.')+'</small>';
  $('turnPill').textContent=winner?'GAME OVER':(turn==='E'?'ELEPHANTS':'RHINOS');
  $('dwarfCount').textContent=(5-ownerCount('E'))+' in reserve';$('cowboyCount').textContent=(5-ownerCount('R'))+' in reserve';
  $('dwarfSupply').classList.toggle('active',selected==='E');$('cowboySupply').classList.toggle('active',selected==='R');
