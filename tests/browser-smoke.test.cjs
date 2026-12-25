@@ -372,7 +372,9 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.route('**/supabase-js@2', route => route.abort());
     await page.goto(process.env.GAMEARCADE_URL + '?live-check=' + Date.now(), { waitUntil: 'networkidle' });
 
-    assert.equal(await page.title(), 'ScorchedOwl Games', 'home page should use the updated brand title');
+    assert.equal(await page.title(), 'ScorchedOwl Games | Free Online Multiplayer Games', 'home page should use the SEO title');
+    await page.getByRole('button', { name: 'Reject analytics' }).click();
+    assert.equal(await page.evaluate(() => localStorage.getItem('scorchedowl-analytics-consent')), 'rejected', 'analytics should remain disabled when rejected');
     await page.getByRole('heading', { name: 'ScorchedOwl Games' }).waitFor();
     assert.equal(await page.locator('#game-wheel a').count(), 3, 'the rotating wheel should contain one slice for each available game');
     await page.locator('#game-wheel a[aria-label="Play Pong"]').evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
