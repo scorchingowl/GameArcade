@@ -38,8 +38,29 @@
 .owl-lightbox-close{position:absolute;z-index:1;top:9px;right:9px;width:42px;height:42px;min-height:42px;padding:0;border:1px solid #80512f;border-radius:50%;background:#21150e;color:#fff0dc;font-size:28px;line-height:1}
 @media(max-width:520px){.owl-zoom-trigger{width:38px;height:38px}.owl-lightbox-panel{padding:14px;border-radius:17px}.owl-lightbox-panel img{max-height:75vh}}
 @media(prefers-reduced-motion:reduce){.owl-zoom-trigger:hover .owl-logo{transform:none}}
+
+/* Usability pass: clearer action hierarchy and mobile touch targets */
+.top nav a{min-height:42px;padding:9px 11px}
+button{min-height:48px}
+.actions button{min-height:50px}
+.bottom button{min-height:50px;font-size:13px}
+.cell{touch-action:manipulation}
+@media(max-width:520px){
+ .top{align-items:center;flex-wrap:wrap}
+ .top nav{flex:1 1 100%;justify-content:center;flex-wrap:wrap}
+ .top nav a{flex:1 1 auto;min-width:64px}
+ .panel{padding:11px}
+ .supplies{gap:10px}
+ .supply{padding:12px 9px}
+ .supply button{min-height:48px;font-size:13px}
+ .selected-info{padding:13px}
+ .actions{gap:9px}
+ .actions button{min-width:calc(50% - 5px);padding:10px 8px}
+ .bottom{display:grid;grid-template-columns:1fr 1fr}
+ .bottom #endTurn{grid-column:1/-1;min-height:54px;font-size:15px}
+}
 </style></head><body><main class="wrap">
-<header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.svg" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="Scorched Owl Arcade home"><img class="owl-logo" src="assets/scorched-owl.svg" alt="" aria-hidden="true"> SCORCHED <em>OWL</em></a></div><nav aria-label="Game navigation"><a href="./">Games</a><a href="pong.html">Pong</a><a href="siam.html" aria-current="page">Stoneward</a></nav></header>
+<header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.svg" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="Scorched Owl Arcade home"><img class="owl-logo" src="assets/scorched-owl.svg" alt="" aria-hidden="true"> SCORCHED <em>OWL</em></a></div><nav aria-label="Game navigation"><a href="./">Games</a><a href="pong.html">Pong</a><a href="siam.html" aria-current="page">Stoneward</a><a href="hive.html">Hexwild</a></nav></header>
 <section class="hero"><div class="eyebrow">SCORCHED OWL PRESENTS</div><h1>Stoneward</h1><p>Two rival guardian clans contest an ancient field of monoliths. Read the terrain, combine facing and force, and drive a stone beyond the boundary.</p><a class="official-siam" href="https://en.ferti-games.com/siam" target="_blank" rel="noopener noreferrer">Discover the original Siam game · Ferti Games ↗</a><p class="independent-note">An independent Scorched Owl adaptation. Not affiliated with or endorsed by Ferti Games.</p></section>
 <section class="panel">
 <div id="room-ui-root"></div>
