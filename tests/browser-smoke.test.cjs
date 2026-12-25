@@ -259,11 +259,15 @@ test('Siam online room synchronises alternating turns between two players', asyn
     const base = 'http://127.0.0.1:' + server.address().port;
     await host.goto(base + '/siam.html?test=1');
     await host.evaluate(installMock);
-    await host.evaluate(() => window.__siamTest.connect('OWL123', true, 'Host'));
-    await host.waitForFunction(() => document.querySelector('#roomCode').textContent === 'OWL123', undefined, { timeout: 3000 });
+    await host.locator('details.room-ui summary').tap();
+    await host.locator('#roomCreate').tap();
+    await host.waitForFunction(() => document.querySelector('#roomCode').textContent !== '------', undefined, { timeout: 3000 });
+    const code = await host.locator('#roomCode').textContent();
     await guest.goto(base + '/siam.html?test=1');
     await guest.evaluate(installMock);
-    await guest.evaluate(() => window.__siamTest.connect('OWL123', false, 'Guest'));
+    await guest.locator('details.room-ui summary').tap();
+    await guest.locator('#roomInput').fill(code);
+    await guest.locator('#roomJoin').tap();
 
     await host.waitForFunction(() => document.querySelector('#roomStatus').textContent.toLowerCase().includes('friend connected'));
     await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Elephants'));
