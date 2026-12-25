@@ -37,8 +37,30 @@
 .owl-lightbox-close{position:absolute;z-index:1;top:9px;right:9px;width:42px;height:42px;min-height:42px;padding:0;border:1px solid #80512f;border-radius:50%;background:#21150e;color:#fff0dc;font-size:28px;line-height:1}
 @media(max-width:520px){.owl-zoom-trigger{width:38px;height:38px}.owl-lightbox-panel{padding:14px;border-radius:17px}.owl-lightbox-panel img{max-height:75vh}}
 @media(prefers-reduced-motion:reduce){.owl-zoom-trigger:hover .owl-logo{transform:none}}
+
+/* Usability pass: larger reserve controls, clearer board navigation */
+.top nav a{min-height:42px;padding:9px 11px}
+button{min-height:48px}
+.reserve button{min-height:44px;padding:7px 10px;font-size:13px}
+.tools button{min-height:50px}
+.board-shell{overscroll-behavior-x:contain;scrollbar-color:#80512f #17100c;scrollbar-width:thin}
+.hex{touch-action:manipulation}
+@media(max-width:520px){
+ .top{align-items:center;flex-wrap:wrap}
+ .top nav{flex:1 1 100%;justify-content:center;flex-wrap:wrap}
+ .top nav a{flex:1 1 auto;min-width:64px}
+ .panel{padding:11px}
+ .pieces{gap:9px}
+ .reserve{padding:10px}
+ .reserve-list{gap:7px}
+ .reserve button{flex:1 1 calc(50% - 7px);min-height:46px}
+ .tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .tools button{min-height:52px}
+ .message{font-size:14px;line-height:1.5}
+}
+@media(max-width:360px){.pieces{grid-template-columns:1fr}.reserve-list{display:grid;grid-template-columns:1fr 1fr}}
 </style></head><body><main class="wrap">
-<header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.svg" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="Scorched Owl Arcade home"><img class="owl-logo" src="assets/scorched-owl.svg" alt="" aria-hidden="true"> SCORCHED <em>OWL</em></a></div><nav><a href="./">Games</a><a href="pong.html">Pong</a><a href="siam.html">Siam</a><a href="hive.html" aria-current="page">Hexwild</a></nav></header>
+<header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.svg" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="Scorched Owl Arcade home"><img class="owl-logo" src="assets/scorched-owl.svg" alt="" aria-hidden="true"> SCORCHED <em>OWL</em></a></div><nav aria-label="Game navigation"><a href="./">Games</a><a href="pong.html">Pong</a><a href="siam.html">Stoneward</a><a href="hive.html" aria-current="page">Hexwild</a></nav></header>
 <section class="hero"><div style="color:#ffad55;font-size:10px;font-weight:900;letter-spacing:.2em">SCORCHED OWL PRESENTS</div><h1>Hexwild</h1><p>Build a living formation, exploit each creature's movement and trap the opposing royal insect before your own is surrounded.</p><a class="official-siam" href="https://www.gen42.com/product/hive-ultimate/" target="_blank" rel="noopener noreferrer">Explore the original Hive Ultimate · Gen42 Games ↗</a><p class="independent-note">An independent Scorched Owl adaptation. Not affiliated with or endorsed by Gen42 Games.</p></section>
 <section class="panel"><div id="room-ui-root"></div><div class="turnbar"><strong id="turn">White's turn</strong><span class="pill" id="turnPill">WHITE</span></div>
 <div class="board-shell"><div class="board" id="board" role="group" aria-label="Hexwild hexagonal playing field"></div></div>
