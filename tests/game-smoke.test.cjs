@@ -7,7 +7,7 @@ class FakeElement {
   constructor(id = '', dataset = {}) {
     this.id = id;
     this.dataset = dataset;
-    this.style = {};
+    this.style = { setProperty(name, value) { this[name] = value; } };
     this.textContent = '';
     this.disabled = false;
     this.value = 'Player';
