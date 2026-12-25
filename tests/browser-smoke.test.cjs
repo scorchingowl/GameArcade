@@ -43,13 +43,13 @@ test('real mobile browser runs local Pong without the online service', async () 
     });
     const motionParts = await page.evaluate(() => ({
       pongBall: getComputedStyle(document.querySelector('.wheel-pong-ball')).animationName,
-      cowboy: getComputedStyle(document.querySelector('.wheel-dwarf')).animationName,
+      dwarf: getComputedStyle(document.querySelector('.wheel-dwarf')).animationName,
       rock: getComputedStyle(document.querySelector('.wheel-gold-nuggets')).animationName,
       insectLegs: [...document.querySelectorAll('.wheel-insect-leg')].map(el => getComputedStyle(el).animationName)
     }));
     assert.equal(motionParts.pongBall, 'owl-pong-ball', 'the Pong ball should travel back and forth over the paddle');
-    assert.equal(motionParts.cowboy, 'owl-dwarf-work', 'the GoldShunt cowboy should animate its pushing motion');
-    assert.equal(motionParts.rock, 'owl-gold-glint', 'the GoldShunt rock should visibly nudge when pushed');
+    assert.equal(motionParts.dwarf, 'owl-dwarf-work', 'the GoldShunt dwarf should animate its pushing motion');
+    assert.equal(motionParts.rock, 'owl-gold-glint', 'the GoldShunt gold nuggets should visibly shift when pushed');
     assert.equal(motionParts.insectLegs.length, 6, 'the Hexwild insect should have six separately animated legs');
     assert.ok(motionParts.insectLegs.every(name => name === 'owl-insect-step'), 'all six insect legs should animate');
     assert.equal(iconRadii.length, 3, 'the wheel should contain all three game icons');
@@ -238,7 +238,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
     assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Dwarf facing right/);
-    assert.match(await page.locator('#turnLabel').textContent(), /Dwarfs' turn/, 'the turn should remain with Dwarfs until ended');
+    assert.match(await page.locator('#turnLabel').textContent(), /Dwarves' turn/, 'the turn should remain with Dwarves until ended');
     await page.locator('#endTurn').tap();
     assert.match(await page.locator('#turnLabel').textContent(), /Cowboys' turn/, 'ending the turn should pass play to Cowboys');
 
@@ -427,12 +427,12 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.equal(await page.locator('#game-wheel .wheel-icon-hexwild').count(), 1, 'Hexwild should have its own animated insect mark');
     const wheelMotion = await page.locator('#game-wheel').evaluate(el => ({
       logos: [...el.querySelectorAll('.wheel-game-icon')].map(node => getComputedStyle(node).animationName),
-      cowboy: getComputedStyle(el.querySelector('.wheel-dwarf')).animationName,
+      dwarf: getComputedStyle(el.querySelector('.wheel-dwarf')).animationName,
       rock: getComputedStyle(el.querySelector('.wheel-gold-nuggets')).animationName,
       insectLegs: [...el.querySelectorAll('.wheel-insect-leg')].map(node => getComputedStyle(node).animationName)
     }));
     assert.deepEqual(wheelMotion.logos, ['owl-pong-bat', 'none', 'owl-insect-bob'], 'Pong and Hexwild animate at logo level while GoldShunt animates its pushing parts');
-    assert.equal(wheelMotion.cowboy, 'owl-dwarf-work', 'GoldShunt should animate the cowboy pushing');
+    assert.equal(wheelMotion.dwarf, 'owl-dwarf-work', 'GoldShunt should animate the dwarf working');
     assert.equal(wheelMotion.rock, 'owl-gold-glint', 'GoldShunt should animate the rock being nudged');
     assert.equal(wheelMotion.insectLegs.length, 6, 'Hexwild should animate six separate legs');
     assert.ok(wheelMotion.insectLegs.every(name => name === 'owl-insect-step'), 'all Hexwild legs should move');
@@ -460,7 +460,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
     assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Dwarf facing right/);
-    assert.match(await page.locator('#turnLabel').textContent(), /Dwarfs' turn/);
+    assert.match(await page.locator('#turnLabel').textContent(), /Dwarves' turn/);
     await page.locator('#endTurn').tap();
     assert.match(await page.locator('#turnLabel').textContent(), /Cowboys' turn/, 'published GoldShunt should pass play after End Turn');
     await page.goto(process.env.GAMEARCADE_URL + '?hive-check=' + Date.now(), { waitUntil: 'networkidle' });
@@ -531,16 +531,16 @@ test('GoldShunt online room synchronises alternating turns between two players',
     await guest.locator('#roomJoin').tap();
 
     await host.waitForFunction(() => document.querySelector('#roomStatus').textContent.toLowerCase().includes('friend is connected'));
-    await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarfs'));
+    await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarves'));
     await host.locator('#selectDwarf').tap();
     await host.locator('#board .cell').nth(0).tap();
-    await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarfs'));
+    await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarves'));
     await host.locator('#endTurn').tap();
     await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Cowboys'));
     await guest.locator('#selectCowboy').tap();
     await guest.locator('#board .cell').nth(4).tap();
     await guest.locator('#endTurn').tap();
-    await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarfs'));
+    await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarves'));
     assert.deepEqual(errors, [], 'both online game pages should remain error-free');
     await context.close();
   } finally {
