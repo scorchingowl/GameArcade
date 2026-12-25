@@ -31,18 +31,20 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.route('**/supabase-js@2', route => route.abort());
     await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
 
-    const menuButton = page.locator('.arcade-nav-toggle');
-    assert.equal(await menuButton.isVisible(), true, 'mobile navigation should show its menu toggle');
-    assert.equal(await page.locator('#arcade-main-nav').isVisible(), false, 'mobile navigation should start collapsed');
-    await menuButton.tap();
-    assert.equal(await page.locator('#arcade-main-nav').isVisible(), true, 'menu toggle should expand navigation');
-    assert.equal(await page.locator('#arcade-main-nav a[aria-current="page"]').textContent(), 'Pong', 'current game should be highlighted');
-    await menuButton.tap();
-    assert.equal(await page.locator('#arcade-main-nav').isVisible(), false, 'menu toggle should collapse navigation');
+    const mainNav = page.locator('#arcade-main-nav');
+    assert.equal(await page.locator('.arcade-nav-toggle').count(), 0, 'navigation should not use a collapsed menu toggle');
+    assert.equal(await mainNav.isVisible(), true, 'all mobile navigation links should be visible by default');
+    assert.equal(await mainNav.locator('a').count(), 4, 'all four main navigation links should be visible');
+    assert.equal(await mainNav.locator('a[aria-current="page"]').textContent(), 'Pong', 'current game should be highlighted');
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await page.waitForFunction(() => document.querySelector('header.top').classList.contains('nav-hidden'));
+    await page.evaluate(() => window.scrollTo(0, 250));
+    await page.waitForFunction(() => !document.querySelector('header.top').classList.contains('nav-hidden'));
+    assert.equal(await mainNav.isVisible(), true, 'navigation should reappear when scrolling upwards');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
     const pongArenaBox = await page.locator('#arena').boundingBox();
-    assert.ok(pongArenaBox.y < 280, 'Pong court should appear near the top of a mobile screen');
+    assert.ok(pongArenaBox.y < 420, 'Pong court should appear near the top of a mobile screen');
     const ball = page.locator('#ball');
     const beforeBall = await ball.evaluate(el => el.style.left);
     await page.getByRole('button', { name: 'Start game' }).tap();
