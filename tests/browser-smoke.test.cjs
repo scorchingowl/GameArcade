@@ -36,9 +36,15 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await mainNav.isVisible(), true, 'all mobile navigation links should be visible by default');
     assert.equal(await mainNav.locator('a').count(), 4, 'all four main navigation links should be visible');
     assert.equal(await mainNav.locator('a[aria-current="page"]').textContent(), 'Pong', 'current game should be highlighted');
-    await page.evaluate(() => window.scrollTo(0, 420));
+    // Disable smooth scrolling for deterministic position changes in this direction test.
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 420);
+    });
+    await page.waitForFunction(() => window.scrollY >= 400);
     await page.waitForFunction(() => document.querySelector('header.top').classList.contains('nav-hidden'));
     await page.evaluate(() => window.scrollTo(0, 250));
+    await page.waitForFunction(() => window.scrollY === 250);
     await page.waitForFunction(() => !document.querySelector('header.top').classList.contains('nav-hidden'));
     assert.equal(await mainNav.isVisible(), true, 'navigation should reappear when scrolling upwards');
 
