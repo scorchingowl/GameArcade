@@ -386,7 +386,8 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await consentBanner.waitFor({ state: 'visible' });
     assert.match(await consentBanner.innerText(), /^Allow optional analytics\?/,'consent prompt should be short and omit promotional wording');
     assert.equal(await consentBanner.locator('p').count(), 0, 'consent prompt should not include explanatory or promotional copy');
-    assert.ok(await consentBanner.evaluate(el => el.getBoundingClientRect().width <= 320), 'mobile consent prompt should remain compact');
+    assert.ok(await consentBanner.evaluate(el => el.getBoundingClientRect().width <= 260), 'mobile consent prompt should be a compact notification, not a wide panel');
+    assert.ok(await consentBanner.locator('.owl-cookie-actions').evaluate(el => getComputedStyle(el).display === 'inline-flex'), 'consent choices should sit beside the label rather than in a full-width button row');
     await consentBanner.getByRole('button', { name: 'Reject', exact: true }).click();
     assert.equal(await page.evaluate(() => localStorage.getItem('scorchedowl-analytics-consent')), 'rejected', 'analytics should remain disabled when rejected');
     assert.equal(await page.evaluate(() => Boolean(window.__scorchedOwlAnalyticsStarted)), false, 'rejecting analytics must not initialise GA4');
