@@ -312,8 +312,9 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('A')),false, 'the Queen must be placed by the fourth turn, not merely the fourth placement');
     assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen must remain placeable on the fourth turn');
     assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('B')),false, 'the Queen must be the only placement choice on the fourth turn');
-    await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:0,cells:{'0,0':[{type:'A',side:'W'}],'1,0':[{type:'A',side:'B'}]}}));
-    assert.equal((await page.evaluate(() => window.__hiveTest.movesFor('0,0'))).length,0, 'a player cannot move any existing piece before placing their Queen');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',ply:2,cells:{'0,0':[{type:'A',side:'W'}],'1,0':[{type:'A',side:'B'}],'2,0':[{type:'Q',side:'B'}]}}));
+    assert.equal((await page.evaluate(() => window.__hiveTest.movesFor('0,0'))).length,0, 'the opponent placing their Queen must not unlock movement before this player places their own Queen');
+    assert.equal(await page.evaluate(() => window.__hiveTest.hasAction()),true, 'the player can still place their own Queen while movement remains locked');
 
     assert.deepEqual(pageErrors, [], 'the pages should not throw JavaScript errors');
     await context.close();
