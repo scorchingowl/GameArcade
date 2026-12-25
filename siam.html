@@ -7,7 +7,7 @@
 <header class="top"><a class="brand" href="./"><span class="owl">🦉</span> SCORCHED <em>OWL</em></a><nav aria-label="Game navigation"><a href="./">Games</a><a href="pong.html">Pong</a><a href="siam.html" aria-current="page">Siam</a></nav></header>
 <section class="hero"><div class="eyebrow">SCORCHED OWL PRESENTS</div><h1>Siam</h1><p>Elephants versus rhinos. Use strength and positioning to push one of the three rocks off the board.</p></section>
 <section class="panel">
-<details class="online"><summary>Play online with a friend</summary><p>Create a room and share its six-character code, or join a room.</p><div class="online-grid"><div class="online-card"><label for="siamName">YOUR NAME</label><input id="siamName" maxlength="18" value="Player" autocomplete="nickname"><button class="primary" id="siamCreate">Create room</button></div><div class="online-card"><label for="siamRoomInput">ROOM CODE</label><input id="siamRoomInput" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters"><button id="siamJoin">Join room</button></div></div><div class="room-info" id="siamRoomInfo" hidden><div><small id="siamRoleText">You are the host</small><div class="room-code" id="siamRoomCode">------</div></div><button id="siamCopy">Copy code</button></div><div class="online-status" id="siamConnection" role="status" aria-live="polite">● Local game · two players on this device</div><button class="leave" id="siamLeave" disabled>Leave online room</button></details>
+<div id="room-ui-root"></div>
 <div class="turnbar"><div class="turn" id="turnLabel">Elephants' turn <small>Choose an animal to move, rotate or deploy.</small></div><span class="turn-pill" id="turnPill">ELEPHANTS</span></div>
 <div class="board-wrap"><div class="board" id="board" role="group" aria-label="Siam five by five game board"></div></div>
 <div class="supplies"><div class="supply" id="elephantSupply"><strong>🐘 ELEPHANTS</strong><span id="elephantCount">5 in reserve</span><button id="selectElephant" class="secondary">Select reserve</button></div><div class="supply" id="rhinoSupply"><strong>🦏 RHINOS</strong><span id="rhinoCount">5 in reserve</span><button id="selectRhino" class="secondary">Select reserve</button></div></div>
@@ -18,6 +18,7 @@
 <details class="rules"><summary>How to play</summary><ul><li>Elephants move first. Take one action each turn: deploy from reserve to an empty edge square, move one square orthogonally, rotate in place, return an animal from an edge square to reserve, or push straight ahead.</li><li>Animals face one of four directions. Rotation is a separate action; animals cannot turn while pushing.</li><li>For a push, animals facing the push direction add strength; animals facing the opposite direction subtract strength; sideways animals have no effect. You need positive strength at least equal to the number of rocks in the pushed line.</li><li>Animals pushed off the board return to their owner's reserve. The player whose animal is closest to the rock and facing the push direction wins when a rock leaves the board.</li></ul></details>
 <footer class="footer">A LITTLE FRIENDLY COMPETITION · SCORCHED OWL</footer>
 </main>
+<script src="room-ui.js"></script>
 <script>
 (()=>{
 const N=5,dirs=[{x:0,y:-1,a:'↑',name:'up'},{x:1,y:0,a:'→',name:'right'},{x:0,y:1,a:'↓',name:'down'},{x:-1,y:0,a:'←',name:'left'}];
@@ -100,28 +101,23 @@ $('rotateLeft').onclick=()=>rotate(3);$('rotateRight').onclick=()=>rotate(1);
 $('returnSupply').onclick=()=>{if(typeof selected!=='number'||!isEdge(selected)||!canAct())return;save();board[selected]=null;endTurn();};
 $('newGame').onclick=()=>{if(online&&role!=='host')return;initial();if(online)sendState(true);};
 $('undo').onclick=()=>{if(!history.length||winner||online)return;const s=history.pop();board=s.board;turn=s.turn;winner=s.winner;selected=null;selectedDir=0;render();say('Last turn undone.');};
-function roomUI(on){$('siamRoomInfo').hidden=!on;$('siamCreate').disabled=on;$('siamJoin').disabled=on;$('siamLeave').disabled=!on;}
-function makeCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s;}
-async function connect(code,host){
+function roomUI(on){if(!on)RoomUI.setDisconnected('Local game · two players on this device.');}
+async function connect(code,host,playerName){
  try{await ensureSupabase();}catch(e){say('Online play unavailable: '+e.message);return;}
  if(channel)await supabase.removeChannel(channel);
  room=code;role=host?'host':'guest';localSide=host?'E':'R';online=true;peer=false;
  if(host)initial();else{selected=null;render();}
- $('siamRoomCode').textContent=room;$('siamRoleText').textContent=host?'You are the host · Elephants':'You are the guest · Rhinos';
- $('siamConnection').textContent='Connecting to room…';roomUI(true);render();
+ RoomUI.setConnecting(room,host?'You are the host · Elephants':'You are the guest · Rhinos');render();
  channel=supabase.channel('siam-'+room,{config:{broadcast:{self:false},presence:{key:Math.random().toString(36).slice(2)}}});
- channel.on('presence',{event:'sync'},()=>{peer=Object.keys(channel.presenceState()).length>1;$('siamConnection').innerHTML=peer?'<strong>● Friend connected</strong>':'● Waiting for friend';if(host&&peer)sendState(true);});
+ channel.on('presence',{event:'sync'},()=>{peer=Object.keys(channel.presenceState()).length>1;RoomUI.setPeer(peer,peer?'Friend connected.':'Waiting for friend to join.');if(host&&peer)sendState(true);});
  channel.on('broadcast',{event:'state'},({payload})=>{if(!payload?.state)return;const s=payload.state;if(payload.initial||s.winner||s.turn===localSide)applyState(s);});
  channel.subscribe(async status=>{
-  if(status==='SUBSCRIBED'){await channel.track({name:$('siamName').value.trim()||'Player',side:localSide,joined_at:Date.now()});$('siamConnection').textContent=host?'Room ready · share your code.':'Joined room · waiting for the host to send the board.';if(host)sendState(true);}
-  else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){$('siamConnection').textContent='Connection failed. Please try again.';online=false;role=null;localSide=null;roomUI(false);render();}
+  if(status==='SUBSCRIBED'){await channel.track({name:playerName||RoomUI.getName(),side:localSide,joined_at:Date.now()});RoomUI.setStatus(host?'Room ready · share your code.':'Joined room · waiting for the host to send the board.');if(host)sendState(true);}
+  else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){RoomUI.setDisconnected('Connection failed. Please try again.');online=false;role=null;localSide=null;roomUI(false);render();}
  });
 }
-$('siamCreate').onclick=()=>connect(makeCode(),true);
-$('siamRoomInput').addEventListener('input',()=>{$('siamRoomInput').value=$('siamRoomInput').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
-$('siamJoin').onclick=()=>{const c=$('siamRoomInput').value.trim().toUpperCase();if(c.length!==6){say('Enter the six-character room code.');return;}connect(c,false);};
-$('siamCopy').onclick=async()=>{try{await navigator.clipboard.writeText(room);$('siamCopy').textContent='Copied!';}catch(_){const t=document.createElement('textarea');t.value=room;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();$('siamCopy').textContent='Copied!';}};
-$('siamLeave').onclick=async()=>{if(channel){await supabase.removeChannel(channel);channel=null;}online=false;role=null;localSide=null;room=null;peer=false;roomUI(false);initial();$('siamConnection').textContent='● Local game · two players on this device';};
+async function leaveRoom(){if(channel){await supabase.removeChannel(channel);channel=null;}online=false;role=null;localSide=null;room=null;peer=false;roomUI(false);initial();}
+RoomUI.mount({onCreate:(c,n)=>connect(c,true,n),onJoin:(c,n)=>connect(c,false,n),onLeave:leaveRoom});
 initial();
 })();
 </script></body></html>
