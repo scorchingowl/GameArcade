@@ -40,12 +40,12 @@ body{background:radial-gradient(ellipse at 50% -20%,#67371c 0,transparent 48%),l
 .score-card{flex:1;max-width:170px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:9px 13px;border-radius:14px;background:#17100c;border:1px solid #513722;text-align:left}
 .score-card small{font-size:9px;letter-spacing:.13em;color:var(--muted);font-weight:900}
 .score-card strong{grid-column:2;grid-row:1/3;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
-.score-card.p1 strong{color:#ffbd78}.score-card.p2 strong{color:#e58a7a}
+.score-card.p1 strong{color:#7fe0a0}.score-card.p2 strong{color:#c39aff}
 .player-caption{font-size:10px;color:#9e8877;margin-top:3px}
 .score-divider{font-size:10px;letter-spacing:.15em;color:#9c806b;font-weight:900}
 .arena{aspect-ratio:16/9;min-height:180px;border-radius:16px;border:1px solid #76502e;background:radial-gradient(ellipse at center,#21170f,#100c09 72%);box-shadow:inset 0 0 35px #0008;touch-action:none}
 .arena:before{border-left:1px dashed #69452d}
-.paddle{width:11px;height:20%;border-radius:8px}
+.paddle{width:11px;height:20%;border-radius:8px;background:#70e39b;box-shadow:0 0 18px #70e39b99}.paddle.right{background:#b58aff;box-shadow:0 0 18px #b58aff99}
 .ball{width:14px;height:14px}
 .game-actions{display:grid;grid-template-columns:1fr auto;gap:9px;margin:13px 0 12px}
 .game-actions button{min-height:52px;border-radius:14px}
@@ -58,8 +58,8 @@ button:active{transform:scale(.97);filter:brightness(1.15)}
 .player-control{padding:10px;border-radius:15px;background:#17100c;border:1px solid #513722;min-width:0}
 .player-control-title{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.1em;font-weight:900;color:#f5dfca;margin:0 2px 9px}
 .player-control-title small{margin-left:auto;color:#aa927d;font-size:10px;letter-spacing:.04em}
-.player-dot{width:7px;height:7px;border-radius:50%;background:#ffb96f;box-shadow:0 0 10px #ffad55}
-.player-two .player-dot{background:#e58a7a;box-shadow:0 0 10px #e58a7a}
+.player-dot{width:7px;height:7px;border-radius:50%;background:#70e39b;box-shadow:0 0 10px #70e39b}
+.player-two .player-dot{background:#b58aff;box-shadow:0 0 10px #b58aff}
 .control-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .control-pair button{min-height:54px;font-size:21px;border-radius:12px;background:#352316;border-color:#76502e;color:#ffd3a5;touch-action:none}
 .player-two .control-pair button{background:#321c18;border-color:#704039;color:#f2b0a0}
@@ -154,20 +154,22 @@ async function ensureSupabase(){
  throw new Error((lastError?.message||'Supabase library unavailable')+' Try disabling content blockers or using Chrome.');
 }
 let online=false,channel=null,role=null,room=null,peer=false,raf=0,last=0,guestPaddleTouched=false,paddleVelocity1=0,paddleVelocity2=0;
-let state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,s1:0,s2:0,running:false};
+let state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,spin:0,lastHit:null,s1:0,s2:0,running:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function render(){ $('pad1').style.top=(state.y1*81+2)+'%';$('pad2').style.top=(state.y2*81+2)+'%';$('ball').style.left=(state.bx*100)+'%';$('ball').style.top=(state.by*100)+'%';$('s1').textContent=state.s1;$('s2').textContent=state.s2;}
+function render(){ $('pad1').style.top=(state.y1*81+2)+'%';$('pad2').style.top=(state.y2*81+2)+'%';$('ball').style.left=(state.bx*100)+'%';$('ball').style.top=(state.by*100)+'%';const ball=$('ball');const hue=state.lastHit==='p1'?'#70e39b':state.lastHit==='p2'?'#b58aff':null;ball.style.background=hue?'linear-gradient(90deg,#fff 0 48%, '+hue+' 52% 100%)':'#fff';ball.style.boxShadow=hue?'0 0 18px '+hue+'99':'0 0 18px white';$('s1').textContent=state.s1;$('s2').textContent=state.s2;}
 function say(t){$('notice').textContent=t}
 function roomUI(on){if(on)RoomUI.setRoom(room,'You are '+(role==='host'?'Player 1 (host)':'Player 2'));else RoomUI.setDisconnected('You are playing locally.');$('connection').textContent=on?'● '+(peer?'FRIEND CONNECTED':'ROOM OPEN'):'● READY';document.querySelectorAll('[data-move]').forEach(btn=>{const p=btn.dataset.move.startsWith('p1')?'p1':'p2';btn.disabled=on&&((role==='host'&&p==='p2')||(role==='guest'&&p==='p1'));});}
 function send(type,payload){if(channel)channel.send({type:'broadcast',event:type,payload});}
 function snapshot(){send('state',{...state});}
 function stopGame(){state.running=false;$('start').textContent='Start game';cancelAnimationFrame(raf);render();if(online)snapshot();}
-function reset(){state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,s1:0,s2:0,running:false};paddleVelocity1=0;paddleVelocity2=0;stopGame();$('start').textContent='Start game';render();if(online)snapshot();}
+function reset(){state={y1:.4,y2:.4,bx:.5,by:.5,vx:.34,vy:.19,spin:0,lastHit:null,s1:0,s2:0,running:false};paddleVelocity1=0;paddleVelocity2=0;stopGame();$('start').textContent='Start game';render();if(online)snapshot();}
 function startGame(){if(online&&role==='guest'){say('The host starts the game.');return;}if(!state.running){state.running=true;$('start').textContent='Pause';last=performance.now();raf=requestAnimationFrame(loop);if(online)snapshot();}else{stopGame();}}
 function loop(now){if(!state.running)return;const dt=Math.min((now-last)/1000,.04);last=now;
 if(!online||role==='host'){
  const previousX=state.bx,previousY=state.by;
  paddleVelocity1*=Math.exp(-dt*7);paddleVelocity2*=Math.exp(-dt*7);
+ state.vy+=state.spin*dt;
+ state.spin*=Math.exp(-dt*1.8);
  state.bx+=state.vx*dt;state.by+=state.vy*dt;
  if(state.by<.025||state.by>.975){state.vy*=-1;state.by=clamp(state.by,.025,.975);}
  const paddleHit=(which,side)=>{
@@ -176,15 +178,17 @@ if(!online||role==='host'){
   if(!crossed||Math.abs(state.by-center)>.11)return false;
   const impact=clamp((state.by-center)/.11,-1,1);
   const speed=Math.min(Math.hypot(state.vx,state.vy)*1.045,1.2);
-  const angle=clamp(impact*1.02+clamp(velocity,-2,2)*.18,-1.12,1.12);
+  const angle=clamp(impact*1.02-clamp(velocity,-2,2)*.18,-1.12,1.12);
   state.vx=(side==='left'?1:-1)*Math.cos(angle)*speed;
   state.vy=Math.sin(angle)*speed;
+  state.spin=clamp(-velocity*.24,-.48,.48);
+  state.lastHit=which;
   state.bx=side==='left'?.05:.95;
   return true;
  };
  paddleHit('p1','left');paddleHit('p2','right');
- if(state.bx<0){state.s2++;state.bx=.5;state.by=.5;state.vx=.34;state.vy=(Math.random()-.5)*.5;paddleVelocity1=0;paddleVelocity2=0;}
- if(state.bx>1){state.s1++;state.bx=.5;state.by=.5;state.vx=-.34;state.vy=(Math.random()-.5)*.5;paddleVelocity1=0;paddleVelocity2=0;}
+ if(state.bx<0){state.s2++;state.bx=.5;state.by=.5;state.vx=.34;state.vy=(Math.random()-.5)*.5;state.spin=0;state.lastHit=null;paddleVelocity1=0;paddleVelocity2=0;}
+ if(state.bx>1){state.s1++;state.bx=.5;state.by=.5;state.vx=-.34;state.vy=(Math.random()-.5)*.5;state.spin=0;state.lastHit=null;paddleVelocity1=0;paddleVelocity2=0;}
  if(online&&now%50<17)snapshot();
 }
 render();raf=requestAnimationFrame(loop);
