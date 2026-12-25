@@ -45,12 +45,12 @@ test('real mobile browser runs local Pong without the online service', async () 
     });
     assert.ok(maxScroll > 70, 'the mobile page should have enough content to test scroll navigation');
     await page.waitForFunction(maxY => window.scrollY >= maxY - 1, maxScroll);
-    await page.waitForFunction(() => document.querySelector('header.top').classList.contains('nav-hidden'));
+    await page.waitForFunction(() => !document.querySelector('header.top').classList.contains('nav-hidden'));
+    assert.equal(await mainNav.isVisible(), true, 'navigation should remain visible while scrolling down');
     const returnScroll = Math.floor(maxScroll / 2);
     await page.evaluate(y => window.scrollTo(0, y), returnScroll);
     await page.waitForFunction(y => Math.abs(window.scrollY - y) < 2, returnScroll);
-    await page.waitForFunction(() => !document.querySelector('header.top').classList.contains('nav-hidden'));
-    assert.equal(await mainNav.isVisible(), true, 'navigation should reappear when scrolling upwards');
+    assert.equal(await mainNav.isVisible(), true, 'navigation should remain visible while scrolling up');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
     // A same-page navigation can preserve the prior scroll offset in mobile Chromium.
@@ -207,6 +207,10 @@ test('real mobile browser runs local Pong without the online service', async () 
 
     await page.goto(`http://127.0.0.1:${server.address().port}/hive.html`);
     assert.equal(await page.locator('#board .hex').count(), 1, 'Hive should render its first legal hex');
+    const firstHexBox = await page.locator('#board .hex').first().boundingBox();
+    const boardViewport = await page.locator('.board-shell').boundingBox();
+    assert.ok(firstHexBox.x + firstHexBox.width / 2 >= boardViewport.x + boardViewport.width / 2 - 3 && firstHexBox.x + firstHexBox.width / 2 <= boardViewport.x + boardViewport.width / 2 + 3, 'the opening Hive hex should be horizontally centred in the phone viewport');
+    assert.ok(firstHexBox.y + firstHexBox.height / 2 >= boardViewport.y + boardViewport.height / 2 - 3 && firstHexBox.y + firstHexBox.height / 2 <= boardViewport.y + boardViewport.height / 2 + 3, 'the opening Hive hex should be vertically centred in the board viewport');
     await page.locator('#whiteReserve button[title="Soldier Ant"]').first().tap();
     await page.locator('#board .hex.legal').first().tap();
     assert.match(await page.locator('#turn').textContent(), /Black's turn/, 'White should be able to open with a non-Queen piece');
