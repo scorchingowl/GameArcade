@@ -387,7 +387,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await consentBanner.getByRole('button', { name: 'Reject', exact: true }).click();
     assert.equal(await page.evaluate(() => localStorage.getItem('scorchedowl-analytics-consent')), 'rejected', 'analytics should remain disabled when rejected');
     assert.equal(await page.evaluate(() => Boolean(window.__scorchedOwlAnalyticsStarted)), false, 'rejecting analytics must not initialise GA4');
-    assert.match(await page.locator('header.top .brand').textContent(), /ScorchedOwl Games/, 'the navigation bar should carry the site title');
+    assert.match(await page.locator('header.top .brand').textContent(), /SCORCHED\\s+OWL/, 'the navigation bar should display the Scorched Owl brand');
     assert.equal(await page.locator('.landing-title').count(), 0, 'the redundant large homepage title should stay removed');
     assert.equal(await page.locator('#game-wheel a').count(), 3, 'the rotating wheel should contain one slice for each available game');
     await page.locator('#game-wheel a[aria-label="Play Pong"]').evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
