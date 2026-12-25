@@ -58,10 +58,14 @@ test('real mobile browser runs local Pong without the online service', async () 
       raf = requestAnimationFrame(loop);
     });
     await page.waitForFunction(() => state.vx < 0, undefined, { timeout: 2000 });
-    const rebound = await page.evaluate(() => ({ vx: state.vx, vy: state.vy, speed: Math.hypot(state.vx, state.vy) }));
+    const rebound = await page.evaluate(() => ({ vx: state.vx, vy: state.vy, speed: Math.hypot(state.vx, state.vy), lastHit: state.lastHit, ballBackground: document.querySelector('#ball').style.background }));
     assert.ok(rebound.vx < 0, 'the ball should rebound away from the right paddle');
-    assert.ok(rebound.vy < 0, 'an upper-edge hit and upward paddle movement should send the ball upwards');
+    assert.ok(rebound.vy > 0, 'an upward-moving paddle should impart downward spin at a centred hit');
     assert.ok(rebound.speed > .6, 'the ball should speed up after a paddle hit');
+    assert.equal(rebound.lastHit, 'p2', 'the ball should remember the last hitter');
+    assert.match(rebound.ballBackground, /b58aff/, 'the ball should take on the last hitter\'s purple colour');
+    assert.match(await page.locator('#pad1').evaluate(el => getComputedStyle(el).backgroundColor), /112, 227, 155/, 'Player 1 paddle should be green');
+    assert.match(await page.locator('#pad2').evaluate(el => getComputedStyle(el).backgroundColor), /181, 138, 255/, 'Player 2 paddle should be purple');
     await page.locator('#reset').tap();
 
     // Two independent pointers must be able to drag opposite paddles at once.
