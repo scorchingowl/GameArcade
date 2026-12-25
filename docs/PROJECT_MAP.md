@@ -75,3 +75,7 @@ A successful local/static syntax check is not enough. Report a change as live on
 
 
 GoldShunt interaction: legal movement, push, and deployment destinations are highlighted on the board. Tapping a valid empty edge square deploys directly from reserve without requiring the reserve button. Undo Move restores the complete pre-action position until End Turn; after a turn is ended, Undo Last Turn restores the previous turn.
+
+
+### GoldShunt icon orientation
+- Character artwork faces opposite the board movement direction: up uses a 180° rotation (upside down), right uses 90°, down uses 0°, and left uses 270°. Board arrows and movement directions remain unchanged.
