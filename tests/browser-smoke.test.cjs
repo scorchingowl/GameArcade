@@ -44,6 +44,24 @@ test('real mobile browser runs local Pong without the online service', async () 
     const afterPaddle = await paddle.evaluate(el => el.style.top);
     assert.notEqual(afterPaddle, beforePaddle, 'touching the P1 control should move its paddle');
 
+    // A paddle hit should accelerate the ball and use both impact position and paddle motion.
+    await page.evaluate(() => {
+      state.bx = .94;
+      state.by = .12 + .81 * state.y2 - .075;
+      state.vx = .6;
+      state.vy = 0;
+      paddleVelocity2 = -1;
+      last = performance.now();
+      state.running = true;
+      raf = requestAnimationFrame(loop);
+    });
+    await page.waitForFunction(() => state.vx < 0, { timeout: 2000 });
+    const rebound = await page.evaluate(() => ({ vx: state.vx, vy: state.vy, speed: Math.hypot(state.vx, state.vy) }));
+    assert.ok(rebound.vx < 0, 'the ball should rebound away from the right paddle');
+    assert.ok(rebound.vy < 0, 'an upper-edge hit and upward paddle movement should send the ball upwards');
+    assert.ok(rebound.speed > .6, 'the ball should speed up after a paddle hit');
+    await page.locator('#reset').tap();
+
     // Two independent pointers must be able to drag opposite paddles at once.
     const beforeP1 = await page.locator('#pad1').evaluate(el => el.style.top);
     const beforeP2 = await page.locator('#pad2').evaluate(el => el.style.top);
@@ -83,6 +101,25 @@ test('real mobile browser runs local Pong without the online service', async () 
     })));
     assert.notEqual(await page.locator('#pad1').evaluate(el => el.style.top), buttonP1, 'first finger should hold Player 1 control');
     assert.notEqual(await page.locator('#pad2').evaluate(el => el.style.top), buttonP2, 'second finger should hold Player 2 control');
+
+    await page.goto(`http://127.0.0.1:${server.address().port}/siam.html?test=1`);
+    // Entering from an occupied edge must push the line inward.
+    await page.evaluate(() => window.__siamTest.setPosition([{x:0,y:2,type:'R',dir:0}],'E'));
+    await page.locator('#selectElephant').tap();
+    await page.locator('#rotateRight').tap();
+    await page.locator('#board .cell').nth(10).tap();
+    let siamState = await page.evaluate(() => window.__siamTest.getState());
+    assert.equal(siamState.board[10].type, 'E', 'the entering Elephant should occupy the edge square');
+    assert.equal(siamState.board[11].type, 'R', 'the Rhino should be pushed one square inward');
+
+    // The closest animal facing the push direction, not necessarily the mover, wins.
+    await page.evaluate(() => window.__siamTest.setPosition([
+      {x:2,y:2,type:'E',dir:1},{x:3,y:2,type:'R',dir:1},{x:4,y:2,type:'rock'}
+    ],'E'));
+    await page.locator('#board .cell').nth(12).tap();
+    await page.locator('#board .cell').nth(13).tap();
+    siamState = await page.evaluate(() => window.__siamTest.getState());
+    assert.equal(siamState.winner, 'R', 'the nearest Rhino facing the push direction should receive the win');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/siam.html`);
     assert.equal(await page.locator('#board .cell').count(), 25, 'Siam should render a 5x5 board');
