@@ -176,6 +176,58 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await page.locator('#board .hex.legal').count(), 6, 'Black should be able to place adjacent to White');
     await page.locator('#board .hex.legal').first().tap();
     assert.match(await page.locator('#turn').textContent(), /White's turn/, 'turns should alternate');
+
+    // Focused Hive edge-case checks against controlled board positions.
+    await page.goto(`http://127.0.0.1:${server.address().port}/hive.html?test=1`);
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'Q',side:'W'},{type:'B',side:'W'}],
+      '1,0':[{type:'Q',side:'B'}],
+      '-1,0':[{type:'A',side:'W'}]
+    }}));
+    assert.ok((await page.evaluate(() => window.__hiveTest.movesFor('0,0'))).length>0, 'a Beetle on top of a stack must be able to move');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'Q',side:'W'},{type:'M',side:'W'}],
+      '1,0':[{type:'Q',side:'B'}],
+      '-1,0':[{type:'A',side:'W'}]
+    }}));
+    assert.ok((await page.evaluate(() => window.__hiveTest.movesFor('0,0'))).length>0, 'a Mosquito on top of a stack must move as a Beetle');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',lastMoved:'0,0',cells:{
+      '0,0':[{type:'Q',side:'W'},{type:'B',side:'W'}],
+      '1,0':[{type:'Q',side:'B'}],
+      '-1,0':[{type:'A',side:'W'}]
+    }}));
+    assert.equal((await page.evaluate(() => window.__hiveTest.movesFor('0,0'))).length,0, 'a piece moved on the previous turn must rest for this turn');
+
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'P',side:'W'}],
+      '1,0':[{type:'A',side:'B'}]
+    }}));
+    assert.ok((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length>0, 'a Pillbug should be able to lift an adjacent unstacked piece');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'P',side:'W'}],
+      '1,0':[{type:'A',side:'B'},{type:'B',side:'B'}]
+    }}));
+    assert.equal((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length,0, 'a Pillbug must not lift a piece from a stack');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',lastMoved:'1,0',cells:{
+      '0,0':[{type:'P',side:'W'}],
+      '1,0':[{type:'A',side:'B'}]
+    }}));
+    assert.equal((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length,0, 'a Pillbug must not lift the piece moved on the previous turn');
+
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'P',side:'W'}],
+      '1,0':[{type:'A',side:'B'}],
+      '2,0':[{type:'Q',side:'B'}]
+    }}));
+    assert.equal((await page.evaluate(() => window.__hiveTest.liftTargets('0,0'))).length,0, 'a Pillbug must not lift an articulation piece that would split the Hive');
+    await page.evaluate(() => window.__hiveTest.setState({turn:'W',cells:{
+      '0,0':[{type:'Q',side:'W'}],
+      '1,0':[{type:'B',side:'W'}],
+      '0,1':[{type:'A',side:'W'}]
+    }}));
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('A')),false, 'the Queen must be placed by the fourth placement');
+    assert.equal(await page.evaluate(() => window.__hiveTest.canPlace('Q')),true, 'the Queen must remain placeable on the fourth placement');
+
     assert.deepEqual(pageErrors, [], 'the pages should not throw JavaScript errors');
     await context.close();
   } finally {
