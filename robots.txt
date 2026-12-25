@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://scorchingowl.github.io/GameArcade/sitemap.xml
