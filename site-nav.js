@@ -133,4 +133,63 @@ header.top .arcade-nav-toggle{display:none!important}
 @media(prefers-reduced-motion:reduce){header.top{transition:none!important}}
 `;
 document.head.appendChild(navMotion);
+
+/* Subtle animated charcoal flecks in the site's ember-orange accents. */
+const coalEmbers=document.createElement('style');
+coalEmbers.textContent=`
+@keyframes owl-coal-shift{
+  0%,100%{background-position:0 0,0 0,center}
+  35%{background-position:8px -5px,-6px 7px,center}
+  70%{background-position:-5px 6px,7px -4px,center}
+}
+@keyframes owl-coal-flicker{
+  0%,100%{filter:brightness(1) drop-shadow(0 0 0 #0000)}
+  42%{filter:brightness(.985) drop-shadow(0 0 1px #09060455)}
+  48%{filter:brightness(1.035) drop-shadow(0 0 3px #ff8b3740)}
+  53%{filter:brightness(.99) drop-shadow(0 0 1px #09060466)}
+}
+.hero h1{
+  background-image:
+    radial-gradient(circle at 17% 28%,#17100c 0 1.4px,transparent 2.8px),
+    radial-gradient(circle at 73% 66%,#21150e 0 1px,transparent 2.5px),
+    linear-gradient(100deg,#fff4e8 0%,#ffd09a 54%,#e87942 100%);
+  background-size:150px 105px,190px 130px,100% 100%;
+  animation:owl-coal-shift 7s steps(5,end) infinite,owl-coal-flicker 5.2s ease-in-out infinite;
+}
+.primary,.room-ui-primary{
+  background-image:
+    radial-gradient(circle at 16% 32%,#24150d99 0 1.2px,transparent 2.5px),
+    radial-gradient(circle at 68% 72%,#21140d88 0 1px,transparent 2.2px),
+    linear-gradient(135deg,#ffb45f,#e46b35);
+  background-size:130px 95px,175px 125px,100% 100%;
+  animation:owl-coal-shift 6.5s steps(4,end) infinite,owl-coal-flicker 4.8s ease-in-out infinite;
+}
+.status,.turnbar .pill,.turnbar .turn-pill,.mode-pill,.online-orb,.owl-mark{
+  background-image:
+    radial-gradient(circle at 21% 30%,#09070588 0 1px,transparent 2px),
+    radial-gradient(circle at 76% 68%,#09070577 0 1.1px,transparent 2.2px);
+  background-size:115px 82px,155px 108px;
+  animation:owl-coal-shift 8s steps(5,end) infinite,owl-coal-flicker 5.5s ease-in-out infinite;
+}
+.hero .eyebrow,.eyebrow,.option-kicker,.brand span:last-child{
+  text-shadow:0 0 7px #e8794240,0 0 1px #100a06;
+  animation:owl-coal-flicker 5.8s ease-in-out infinite;
+}
+@media(max-width:620px){
+  /* Keep the playable area high on the screen on compact phones. */
+  body:has(#arena) .wrap{padding-top:8px}
+  body:has(#arena) .top{margin-bottom:12px}
+  body:has(#arena) .hero{margin-bottom:10px}
+  body:has(#arena) .scores{margin:6px 0}
+  body:has(#arena) #pong{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero h1,.primary,.room-ui-primary,.status,.turnbar .pill,.turnbar .turn-pill,
+  .mode-pill,.online-orb,.owl-mark,.hero .eyebrow,.eyebrow,.option-kicker,.brand span:last-child{
+    animation:none!important;filter:none!important
+  }
+}
+`;
+document.head.appendChild(coalEmbers);
+
 })();
