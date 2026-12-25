@@ -341,7 +341,8 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.route('**/supabase-js@2', route => route.abort());
     await page.goto(process.env.GAMEARCADE_URL + '?live-check=' + Date.now(), { waitUntil: 'networkidle' });
 
-    assert.equal(await page.title(), 'Scorched Owl Arcade', 'home page should load');
+    assert.equal(await page.title(), 'ScorchedOwl Games', 'home page should use the updated brand title');
+    await page.getByRole('heading', { name: 'ScorchedOwl Games' }).waitFor();
     await page.getByRole('link', { name: 'Play Pong' }).tap();
     await page.waitForURL('**/pong.html');
     const ball = page.locator('#ball');
