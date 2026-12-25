@@ -159,11 +159,15 @@
    iconPath('M 8 -4 L 16 -8 L 12 0 Z','#f0d8b6');
    iconPath('M -4 -7 L -8 -14 L 0 -9 Z','#b8a28b');
    make('circle',{cx:5,cy:-3,r:1.6,fill:'#24170f'},rhino);
-   iconPath('M -22 11 L -23 23 M -12 14 L -12 25 M -1 12 L 1 23','#b8a28b');
+   const rhinoPath=(d,fill='none')=>make('path',{d,fill,stroke:ink,'stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round'},rhino);
+   rhinoPath('M 8 -4 L 16 -8 L 12 0 Z','#f0d8b6');
+   rhinoPath('M -4 -7 L -8 -14 L 0 -9 Z','#b8a28b');
+   rhinoPath('M -22 11 L -23 23 M -12 14 L -12 25 M -1 12 L 1 23','#b8a28b');
    const rock=make('g',{class:'wheel-push-rock'},icon);
-   iconPath('M 16 8 L 19 -3 L 27 -8 L 34 -2 L 35 9 L 28 16 L 18 15 Z','#c18a59');
-   iconPath('M 19 -3 L 27 -8 L 34 -2 L 26 2 Z','#e0b17b');
-   iconPath('M 26 2 L 34 -2 L 35 9 L 28 16 Z','#966342');
+   const rockPath=(d,fill)=>make('path',{d,fill,stroke:ink,'stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round'},rock);
+   rockPath('M 16 8 L 19 -3 L 27 -8 L 34 -2 L 35 9 L 28 16 L 18 15 Z','#c18a59');
+   rockPath('M 19 -3 L 27 -8 L 34 -2 L 26 2 Z','#e0b17b');
+   rockPath('M 26 2 L 34 -2 L 35 9 L 28 16 Z','#966342');
   }else{
    icon.classList.add('wheel-icon-hexwild');
    // Stylised insect head, segmented body, legs and open pincers.
