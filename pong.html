@@ -320,7 +320,7 @@ if(!online||role==='host'){
 render();raf=requestAnimationFrame(loop);
 }
 function move(which,delta){if(online&&((role==='host'&&which!=='p1')||(role==='guest'&&which!=='p2')))return;const key=which==='p1'?'y1':'y2';state[key]=clamp(state[key]+delta,0,.95);if(which==='p1')paddleVelocity1=clamp(delta*.81/.065,-2,2);else paddleVelocity2=clamp(delta*.81/.065,-2,2);if(online&&role==='guest'&&which==='p2')guestPaddleTouched=true;render();if(online){if(role==='host')snapshot();else send('paddle',{which:'p2',y:state.y2});}}
-document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,[contenteditable="true"]'))return;if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.preventDefault();const p=['w','W','s','S'].includes(e.key)?'p1':'p2';const down=['s','S','ArrowDown'].includes(e.key);move(p,down?.045:-.045);}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,[contenteditable="true"]'))return;if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.preventDefault();const p=['w','W','s','S'].includes(e.key)?'p1':'p2';const down=['s','S','ArrowDown'].includes(e.key);move(p,(['ArrowUp','ArrowDown'].includes(e.key)?(down?.10:-.10):(down?.045:-.045)));}});
 const activePaddlePointers=new Map();
 const arenaPointers=new Map();
 function applyMove(which,delta){move(which,delta);}
