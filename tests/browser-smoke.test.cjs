@@ -41,6 +41,17 @@ test('real mobile browser runs local Pong without the online service', async () 
         return Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
       });
     });
+    const motionParts = await page.evaluate(() => ({
+      pongBall: getComputedStyle(document.querySelector('.wheel-pong-ball')).animationName,
+      rhino: getComputedStyle(document.querySelector('.wheel-rhino')).animationName,
+      rock: getComputedStyle(document.querySelector('.wheel-push-rock')).animationName,
+      insectLegs: [...document.querySelectorAll('.wheel-insect-leg')].map(el => getComputedStyle(el).animationName)
+    }));
+    assert.equal(motionParts.pongBall, 'owl-pong-ball', 'the Pong ball should travel back and forth over the paddle');
+    assert.equal(motionParts.rhino, 'owl-rhino-push', 'the Stoneward rhino should animate its pushing motion');
+    assert.equal(motionParts.rock, 'owl-rock-shift', 'the Stoneward rock should visibly nudge when pushed');
+    assert.equal(motionParts.insectLegs.length, 6, 'the Hexwild insect should have six separately animated legs');
+    assert.ok(motionParts.insectLegs.every(name => name === 'owl-insect-step'), 'all six insect legs should animate');
     assert.equal(iconRadii.length, 3, 'the wheel should contain all three game icons');
     for (const radius of iconRadii) {
       assert.ok(radius > 65 && radius < 135, `each animated icon must stay inside its wheel wedge, away from the hub and rim (radius was ${radius.toFixed(1)}px)`);
