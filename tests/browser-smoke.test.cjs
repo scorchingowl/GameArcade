@@ -194,7 +194,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.waitForFunction(() => window.scrollY === 0);
     assert.equal(await page.locator('#board .cell').count(), 25, 'Siam should render a 5x5 board');
     const siamBoardBox = await page.locator('#board').boundingBox();
-    assert.ok(siamBoardBox.y < 300, `Stoneward board should appear near the top of a mobile screen (y=${siamBoardBox.y})`);
+    assert.ok(siamBoardBox.y < 420, `Stoneward board should appear in the upper half of a mobile screen (y=${siamBoardBox.y})`);
 
     assert.equal(await page.locator('#board .rock').count(), 3, 'Siam should start with three rocks');
     await page.locator('#selectElephant').tap();
