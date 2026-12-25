@@ -118,7 +118,7 @@ window.addEventListener('scroll',()=>{
  const delta=currentY-previousScrollY;
  if(currentY<70){header.classList.remove('nav-hidden');}
  else if(delta>8){header.classList.add('nav-hidden');}
- else if(delta< -8){header.classList.remove('nav-hidden');}
+ else if(delta< -1){header.classList.remove('nav-hidden');}
  previousScrollY=currentY;
 },{passive:true});
 const navMotion=document.createElement('style');
