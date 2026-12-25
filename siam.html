@@ -113,7 +113,22 @@ button{min-height:48px}
  .supply{padding:6px 5px}
 }
 
-</style><link rel="icon" type="image/webp" href="assets/scorched-owl.webp"></head><body><main class="wrap">
+</style><link rel="icon" type="image/webp" href="assets/scorched-owl.webp">
+<style>
+@media(max-width:620px){
+ main.wrap{padding-top:8px}
+ header.top{margin-bottom:12px}
+ .hero{padding:10px 14px;margin-bottom:10px}
+ .hero h1{font-size:clamp(30px,7vw,38px);margin:4px 0}
+ .hero p{font-size:12px;line-height:1.35;margin:0 0 6px}
+ #room-ui-root{margin-bottom:6px}
+ #room-ui-root .room-ui{margin-bottom:6px}
+ .panel{padding:10px}
+ .turnbar{min-height:36px;margin-bottom:5px}
+ .board-wrap{max-width:min(100%,430px)}
+}
+</style>
+</head><body><main class="wrap">
 <header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.webp" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="Scorched Owl Arcade home">SCORCHED <em>OWL</em></a></div><nav aria-label="Main navigation"><a href="./">Games</a><a href="pong.html">Pong</a><a href="siam.html" aria-current="page">Stoneward</a><a href="hive.html">Hexwild</a></nav></header><script src="site-nav.js" defer></script>
 <section class="hero"><h1>Stoneward</h1><p>Two rival guardian clans contest an ancient field of monoliths. Read the terrain, combine facing and force, and drive a stone beyond the boundary.</p></section>
 <section class="panel">
