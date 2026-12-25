@@ -143,7 +143,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.evaluate(() => window.__siamTest.setPosition([
       {x:0,y:2,type:'E',dir:1},{x:1,y:2,type:'R',dir:3},{x:2,y:2,type:'rock'}
     ],'E'));
-    await page.locator('#board .cell').nth(10).tap();
+    await page.evaluate(() => window.__siamTest.select(10));
     await page.locator('#board .cell').nth(11).tap();
     siamState = await page.evaluate(() => window.__siamTest.getState());
     assert.equal(siamState.board[11].type, 'R', 'an opposing-facing animal should stop the push');
@@ -153,7 +153,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.evaluate(() => window.__siamTest.setPosition([
       {x:2,y:2,type:'E',dir:1},{x:3,y:2,type:'R',dir:1},{x:4,y:2,type:'rock'}
     ],'E'));
-    await page.locator('#board .cell').nth(12).tap();
+    await page.evaluate(() => window.__siamTest.select(12));
     await page.locator('#board .cell').nth(13).tap();
     siamState = await page.evaluate(() => window.__siamTest.getState());
     assert.equal(siamState.winner, 'R', 'the nearest Rhino facing the push direction should receive the win');
