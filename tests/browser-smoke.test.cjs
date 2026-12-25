@@ -46,6 +46,8 @@ test('real mobile browser runs local Pong without the online service', async () 
 
     // A paddle hit should accelerate the ball and use both impact position and paddle motion.
     await page.evaluate(() => {
+      cancelAnimationFrame(raf);
+      state.running = false;
       state.bx = .94;
       state.by = .12 + .81 * state.y2 - .075;
       state.vx = .6;
@@ -55,7 +57,7 @@ test('real mobile browser runs local Pong without the online service', async () 
       state.running = true;
       raf = requestAnimationFrame(loop);
     });
-    await page.waitForFunction(() => state.vx < 0, { timeout: 2000 });
+    await page.waitForFunction(() => state.vx < 0, undefined, { timeout: 2000 });
     const rebound = await page.evaluate(() => ({ vx: state.vx, vy: state.vy, speed: Math.hypot(state.vx, state.vy) }));
     assert.ok(rebound.vx < 0, 'the ball should rebound away from the right paddle');
     assert.ok(rebound.vy < 0, 'an upper-edge hit and upward paddle movement should send the ball upwards');
@@ -111,6 +113,16 @@ test('real mobile browser runs local Pong without the online service', async () 
     let siamState = await page.evaluate(() => window.__siamTest.getState());
     assert.equal(siamState.board[10].type, 'E', 'the entering Elephant should occupy the edge square');
     assert.equal(siamState.board[11].type, 'R', 'the Rhino should be pushed one square inward');
+
+    // An opposing-facing animal cancels the pusher's strength.
+    await page.evaluate(() => window.__siamTest.setPosition([
+      {x:0,y:2,type:'E',dir:1},{x:1,y:2,type:'R',dir:3},{x:2,y:2,type:'rock'}
+    ],'E'));
+    await page.locator('#board .cell').nth(10).tap();
+    await page.locator('#board .cell').nth(11).tap();
+    siamState = await page.evaluate(() => window.__siamTest.getState());
+    assert.equal(siamState.board[11].type, 'R', 'an opposing-facing animal should stop the push');
+    assert.equal(siamState.board[12].type, 'rock', 'a blocked push must not move the rock');
 
     // The closest animal facing the push direction, not necessarily the mover, wins.
     await page.evaluate(() => window.__siamTest.setPosition([
