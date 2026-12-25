@@ -109,6 +109,21 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 .ball::after{content:"";position:absolute;width:5px;height:5px;right:-8px;top:-5px;border-radius:50%;background:#ffd27a;opacity:var(--spin-amount,0);box-shadow:0 0 7px #ffd27a}
 @keyframes spin-orbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media(max-width:480px){.paddle{width:14px;height:24%}.ball::before{width:33px;height:33px}}
+
+/* Unified Scorched Owl navigation polish */
+.top{position:relative;isolation:isolate;gap:12px;margin-bottom:26px;padding:9px 10px;border:1px solid #65452f;border-radius:18px;background:linear-gradient(110deg,#291b12eF,#17100deF);box-shadow:0 10px 28px #0005,inset 0 1px #ffffff0c;backdrop-filter:blur(12px)}
+.top:after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#ffad55aa,#e8794266,transparent);pointer-events:none}
+.top .brand{flex-shrink:0;gap:9px;letter-spacing:.13em;text-shadow:0 0 18px #ffad5522}
+.top .owl,.top .owl-mark{border:1px solid #956039;background:linear-gradient(145deg,#87502a,#382013);box-shadow:0 0 18px #e8794233,inset 0 1px #ffffff22}
+.top nav,.top .nav{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0;padding:4px;border:1px solid #513824;border-radius:14px;background:#100c09a8}
+.top nav a,.top .nav a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin:0;padding:8px 12px;border:1px solid transparent;border-radius:10px;color:#c7ad98;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.025em;white-space:nowrap;transition:color .16s ease,background .16s ease,border-color .16s ease,transform .16s ease}
+.top nav a[aria-current],.top .nav a[aria-current]{color:#fff0dc;border-color:#986238;background:linear-gradient(135deg,#68401f,#3b2415);box-shadow:0 3px 12px #e8794226,inset 0 1px #ffffff18}
+.top nav a:hover,.top .nav a:hover{color:#fff0dc;border-color:#76502e;background:#392417;transform:translateY(-1px)}
+.top nav a:focus-visible,.top .nav a:focus-visible{outline:2px solid #ffc27e;outline-offset:2px}
+@media(max-width:520px){.top{padding:7px;gap:7px;border-radius:15px}.top nav,.top .nav{gap:2px;padding:3px}.top nav a,.top .nav a{min-height:36px;padding:7px 8px;font-size:11px}.top .brand{font-size:10px;letter-spacing:.08em;gap:6px}.top .owl,.top .owl-mark{width:30px;height:30px}}
+@media(max-width:360px){.top{align-items:flex-start}.top nav,.top .nav{flex-wrap:wrap}.top nav a,.top .nav a{padding-inline:7px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.top nav a,.top .nav a{transition:none}}
+
 </style>
 </head>
 <body><main class="wrap">
