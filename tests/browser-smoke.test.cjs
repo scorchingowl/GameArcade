@@ -254,7 +254,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html`);
     await page.evaluate(() => window.__goldshuntTest.setPosition([{x:1,y:1,type:'E',dir:1}],'E'));
     await page.evaluate(() => window.__goldshuntTest.select(6));
-    await page.locator('#board [data-dir="2"]').tap();
+    await page.locator('.direction-pad [data-dir="2"]').tap();
     await page.locator('#board .cell').nth(7).tap();
     let oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
     assert.equal(oneActionState.board[7].type, 'E', 'a team member should move one orthogonal square');
@@ -266,6 +266,17 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await page.locator('#selectDwarf').isDisabled(), true, 'reserve actions must be disabled after the turn action is used');
     await page.locator('#endTurn').tap();
     assert.equal((await page.evaluate(() => window.__goldshuntTest.getState())).turn, 'R', 'the turn should pass after the single action is ended');
+
+    await page.evaluate(() => window.__goldshuntTest.setPosition([
+      {x:0,y:2,type:'E',dir:1},{x:1,y:2,type:'R',dir:3},{x:2,y:2,type:'rock'}
+    ],'E'));
+    await page.evaluate(() => window.__goldshuntTest.select(10));
+    await page.locator('.direction-pad [data-dir="0"]').tap();
+    await page.locator('#board .cell').nth(11).tap();
+    oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
+    assert.equal(oneActionState.board[10].dir, 1, 'a pushing animal must keep its existing facing');
+    assert.equal(oneActionState.board[11].type, 'R', 'changing facing and pushing cannot be combined into one action');
+    assert.equal(oneActionState.board[12].type, 'rock', 'a push must not proceed when the pusher attempts to turn');
 
     await page.evaluate(() => window.__goldshuntTest.setPosition([{x:1,y:1,type:'E',dir:0}],'E'));
     await page.locator('#board .cell').nth(6).tap();
