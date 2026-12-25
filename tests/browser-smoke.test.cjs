@@ -48,7 +48,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     await page.evaluate(() => {
       cancelAnimationFrame(raf);
       state.running = false;
-      state.bx = .91;
+      state.bx = .84;
       state.by = .12 + .81 * state.y2;
       state.vx = .6;
       state.vy = 0;
@@ -70,7 +70,7 @@ test('real mobile browser runs local Pong without the online service', async () 
 
     // A stationary paddle's upper edge should also change the rebound direction.
     await page.evaluate(() => {
-      state.bx = .91;
+      state.bx = .84;
       state.by = .12 + .81 * state.y2 - .075;
       state.vx = .6;
       state.vy = 0;
