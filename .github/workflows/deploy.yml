@@ -41,17 +41,17 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          for page in ('index.html', 'pong.html', 'siam.html', 'hive.html'):
+          for page in ('index.html', 'pong.html', 'goldshunt.html', 'hive.html'):
               html = Path(page).read_text()
               scripts = re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>', html)
               inline = [s for s in scripts if s.strip()]
-              if page in ('siam.html', 'hive.html') and not inline:
+              if page in ('goldshunt.html', 'hive.html') and not inline:
                   raise SystemExit(f"No inline game JavaScript was found in {page}")
               Path('/tmp/' + page + '.js').write_text('\n'.join(inline))
           PY
           node --check /tmp/index.html.js
           node --check /tmp/pong.html.js
-          node --check /tmp/siam.html.js
+          node --check /tmp/goldshunt.html.js
           node --check /tmp/hive.html.js
           node --test tests/game-smoke.test.cjs
       - name: Install real-browser test dependencies
