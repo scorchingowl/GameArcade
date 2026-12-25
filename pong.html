@@ -131,10 +131,23 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 @media(max-width:520px){.owl-logo{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.owl-logo{transition:none}}
 
+
+.owl-zoom-trigger{display:grid;place-items:center;flex:0 0 auto;width:46px;height:46px;padding:1px;border:0;border-radius:12px;background:transparent;cursor:zoom-in;touch-action:manipulation}
+.owl-zoom-trigger:focus-visible{outline:3px solid #ffc27e;outline-offset:3px}
+.owl-zoom-trigger:hover .owl-logo{filter:drop-shadow(0 0 13px #ff8b35d9);transform:scale(1.06)}
+.brand-name{color:inherit;text-decoration:none;font:inherit;letter-spacing:inherit}
+.owl-lightbox[hidden]{display:none}
+.owl-lightbox{position:fixed;z-index:9999;inset:0;display:grid;place-items:center;padding:22px;background:#050403ed;backdrop-filter:blur(10px)}
+.owl-lightbox-panel{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,680px);padding:22px;border:1px solid #80512f;border-radius:22px;background:radial-gradient(ellipse at 50% 42%,#382013,#17100c 72%);box-shadow:0 24px 90px #000c,0 0 36px #e8794228}
+.owl-lightbox-panel img{display:block;width:min(100%,580px);max-height:78vh;object-fit:contain;filter:drop-shadow(0 0 18px #ed6b2550)}
+.owl-lightbox-panel p{margin:0;color:#ffbd78;font-size:11px;font-weight:900;letter-spacing:.2em}
+.owl-lightbox-close{position:absolute;z-index:1;top:9px;right:9px;width:42px;height:42px;min-height:42px;padding:0;border:1px solid #80512f;border-radius:50%;background:#21150e;color:#fff0dc;font-size:28px;line-height:1}
+@media(max-width:520px){.owl-zoom-trigger{width:38px;height:38px}.owl-lightbox-panel{padding:14px;border-radius:17px}.owl-lightbox-panel img{max-height:75vh}}
+@media(prefers-reduced-motion:reduce){.owl-zoom-trigger:hover .owl-logo{transform:none}}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><a class="brand" href="./" aria-label="Scorched Owl Arcade home"><img class="owl-logo" src="assets/scorched-owl.svg" alt="" aria-hidden="true"> SCORCHED<span> OWL</span></a><nav aria-label="Game navigation" class="muted"><a href="./">Games</a> · <a href="pong.html" aria-current="page">Pong</a> · <a href="siam.html">Siam</a></nav><div class="status" id="connection" role="status">● READY</div></header>
+<header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.svg" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="Scorched Owl Arcade home"><img class="owl-logo" src="assets/scorched-owl.svg" alt="" aria-hidden="true"> SCORCHED<span> OWL</span></a></div><nav aria-label="Game navigation" class="muted"><a href="./">Games</a> · <a href="pong.html" aria-current="page">Pong</a> · <a href="siam.html">Siam</a></nav><div class="status" id="connection" role="status">● READY</div></header>
 <section class="hero" id="games"><div class="eyebrow">SCORCHED OWL PRESENTS</div><h1>Pong. Paddle up.</h1><p>The classic arcade duel. Play together on this device or challenge a friend online.</p></section>
 <div class="grid">
 <section class="panel" id="pong">
@@ -287,4 +300,25 @@ async function connect(roomCode,asHost,playerName){
 async function leaveRoom(){if(channel){await supabase.removeChannel(channel);channel=null;}online=false;role=null;room=null;peer=false;roomUI(false);$('modeLabel').textContent='LOCAL · 2 PLAYERS';$('gameHint').textContent='Player 1: W / S · Player 2: ↑ / ↓. On phones, use the paddle buttons or drag on your side.';reset();say('You left the room.');}
 RoomUI.mount({onCreate:(c,n)=>connect(c,true,n),onJoin:(c,n)=>connect(c,false,n),onLeave:leaveRoom});
 render();
+</script><div id="owl-lightbox" class="owl-lightbox" hidden aria-hidden="true">
+ <div class="owl-lightbox-panel" role="dialog" aria-modal="true" aria-label="Scorched Owl logo">
+  <button class="owl-lightbox-close" type="button" aria-label="Close enlarged logo">×</button>
+  <img src="assets/scorched-owl.svg" alt="Scorched Owl emblem, with glowing ember fissures and a dark branch">
+  <p>SCORCHED OWL</p>
+ </div>
+</div>
+<script>
+(()=>{
+ const overlay=document.getElementById('owl-lightbox');
+ const trigger=document.querySelector('.owl-zoom-trigger');
+ const close=overlay.querySelector('.owl-lightbox-close');
+ if(!overlay||!trigger||!close)return;
+ let previousFocus=null;
+ function open(){previousFocus=document.activeElement;overlay.hidden=false;overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';close.focus();}
+ function shut(){overlay.hidden=true;overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';if(previousFocus)previousFocus.focus();}
+ trigger.addEventListener('click',open);
+ close.addEventListener('click',shut);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)shut();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)shut();});
+})();
 </script></body></html>
