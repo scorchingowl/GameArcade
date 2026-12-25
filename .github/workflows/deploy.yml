@@ -22,9 +22,18 @@ jobs:
         uses: actions/checkout@v4
       - name: Set up Pages
         uses: actions/configure-pages@v5
+      - name: Restore dependency and browser caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/ms-playwright
+          key: ${{ runner.os }}-gamearcade-playwright-1.57.0-chromium
+          restore-keys: |
+            ${{ runner.os }}-gamearcade-playwright-
       - name: Bundle the Supabase client for same-origin hosting
         run: |
-          npm install --prefix /tmp/gamearcade-supabase @supabase/supabase-js@2.49.4
+          npm install --prefix /tmp/gamearcade-supabase --cache ~/.npm --prefer-offline --no-audit --no-fund @supabase/supabase-js@2.49.4
           cp /tmp/gamearcade-supabase/node_modules/@supabase/supabase-js/dist/umd/supabase.js ./supabase.js
           test -s ./supabase.js
       - name: Validate game JavaScript
@@ -43,11 +52,12 @@ jobs:
           node --check /tmp/index.html.js
           node --check /tmp/pong.html.js
           node --check /tmp/siam.html.js
+          node --check /tmp/hive.html.js
           node --test tests/game-smoke.test.cjs
       - name: Install real-browser test dependencies
         run: |
-          npm install --prefix /tmp/gamearcade-browser playwright
-          /tmp/gamearcade-browser/node_modules/.bin/playwright install --with-deps chromium
+          npm install --prefix /tmp/gamearcade-browser --cache ~/.npm --prefer-offline --no-audit --no-fund playwright@1.57.0
+          /tmp/gamearcade-browser/node_modules/.bin/playwright install chromium
       - name: Test on a real mobile browser
         run: node --test tests/browser-smoke.test.cjs
       - name: Upload website
