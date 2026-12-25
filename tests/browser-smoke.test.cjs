@@ -209,6 +209,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     // Entering from an occupied edge must push the line inward.
     await page.evaluate(() => window.__goldshuntTest.setPosition([{x:0,y:2,type:'R',dir:0}],'E'));
     await page.locator('#manual-controls summary').tap();
+    await page.locator('#manual-controls summary').tap();
     await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(10).tap();
@@ -301,7 +302,8 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Dwarf facing right/);
     await page.locator('#board .cell').nth(0).tap();
     await page.locator('#board .cell').nth(0).tap();
-    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Dwarf facing left/, 'a deployed piece should remain directly clickable for repeated clockwise rotation');
+    await page.locator('#board .cell').nth(0).tap();
+    assert.match(await page.locator('#board .cell').nth(0).getAttribute('aria-label'), /Dwarf facing left/, 'after selecting a deployed piece, repeated taps should rotate it clockwise');
     assert.match(await page.locator('#turnLabel').textContent(), /Dwarves' turn/, 'the turn should remain with Dwarves until ended');
     await page.locator('#endTurn').tap();
     assert.match(await page.locator('#turnLabel').textContent(), /Cowboys' turn/, 'ending the turn should pass play to Cowboys');
@@ -660,6 +662,8 @@ test('GoldShunt online room synchronises alternating turns between two players',
 
     await host.waitForFunction(() => document.querySelector('#roomStatus').textContent.toLowerCase().includes('friend is connected'));
     await guest.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarves'));
+    await host.locator('#manual-controls summary').tap();
+    await guest.locator('#manual-controls summary').tap();
     await host.locator('#selectDwarf').tap();
     await host.locator('#board .cell').nth(0).tap();
     await host.waitForFunction(() => document.querySelector('#turnLabel').textContent.includes('Dwarves'));

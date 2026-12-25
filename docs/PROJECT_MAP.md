@@ -42,7 +42,7 @@ tests/
 ### GoldShunt (Siam-inspired)
 - The board is 5×5 and contains three gold nuggets.
 - Dwarves and cowboys have a facing direction; pushing depends on the direction and strength of the pushing line.
-- Current interaction intent: tap an animal to rotate clockwise; repeated taps rotate that same piece repeatedly. Press and hold, drag, then release to move; direction arrows can set facing.
+- Current interaction intent: the first tap selects an animal; the second tap rotates it clockwise, and further taps continue rotating that same piece. Press and hold, drag, then release to move; direction arrows can set facing.
 - Newly deployed reserve animals face inward by default unless the player chooses a direction. The deployed piece can still be rotated before End Turn.
 - One action is allowed per turn. Repeated facing changes apply only to the same piece and remain part of that action; after moving or deploying, that piece may still be rotated before End Turn. Do not allow a second move, a second piece, or rotation as part of a push.
 - Undo Turn reverses the uncommitted turn, not merely the most recent action.
