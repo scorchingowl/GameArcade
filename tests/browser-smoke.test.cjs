@@ -394,6 +394,10 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.match(await page.locator('header.top .brand').textContent(), /SCORCHED OWL/, 'the navigation bar should display the Scorched Owl brand');
     assert.equal(await page.locator('.landing-title').count(), 0, 'the redundant large homepage title should stay removed');
     assert.equal(await page.locator('#game-wheel a').count(), 3, 'the rotating wheel should contain one slice for each available game');
+    assert.equal(await page.locator('#game-wheel .wheel-icon-pong').count(), 1, 'Pong should have its own animated bat mark');
+    assert.equal(await page.locator('#game-wheel .wheel-icon-stoneward').count(), 1, 'Stoneward should have its own animated stone mark');
+    assert.equal(await page.locator('#game-wheel .wheel-icon-hexwild').count(), 1, 'Hexwild should have its own animated insect mark');
+    assert.deepEqual(await page.locator('#game-wheel .wheel-game-icon').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).animationName)), ['owl-pong-bat', 'owl-stone-bob', 'owl-insect-bob'], 'each game logo should use its restrained themed animation');
     await page.locator('#game-wheel a[aria-label="Play Pong"]').evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
     await page.waitForURL('**/pong.html');
     const ball = page.locator('#ball');
