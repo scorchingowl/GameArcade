@@ -234,6 +234,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.ok(goldshuntBoardBox.y < 420, `GoldShunt board should appear in the upper half of a mobile screen (y=${goldshuntBoardBox.y})`);
 
     assert.equal(await page.locator('#board .rock').count(), 3, 'GoldShunt should start with three gold nuggets');
+    assert.equal(await page.locator('#board .gold-nugget').count(), 3, 'all three central gold pieces should render as nuggets');
     await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
@@ -456,6 +457,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.waitForURL('**/goldshunt.html');
     assert.equal(await page.locator('#board .cell').count(), 25, 'published GoldShunt should show a 5x5 board');
     assert.equal(await page.locator('#board .rock').count(), 3, 'published GoldShunt should show three starting gold nuggets');
+    assert.equal(await page.locator('#board .gold-nugget').count(), 3, 'published GoldShunt should render three visible nugget shapes');
     await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
