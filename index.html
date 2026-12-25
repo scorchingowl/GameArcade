@@ -74,8 +74,8 @@
 .game-wheel a{cursor:pointer;outline:none}
 .game-wheel .wheel-slice{stroke:#f1b879;stroke-width:2.5;transition:filter .18s,stroke-width .18s}
 .game-wheel a:hover .wheel-slice,.game-wheel a:focus-visible .wheel-slice{filter:brightness(1.3);stroke:#fff0cf;stroke-width:5}
-.game-wheel .wheel-game-name{fill:#fff4e8;font:900 15px system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#1b110b;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
-.game-wheel .wheel-preview{pointer-events:none;filter:drop-shadow(0 5px 8px #0009)}
+.game-wheel .wheel-game-name{fill:#fff4e8;font:950 27px system-ui,sans-serif;letter-spacing:-1.1px;text-anchor:middle;paint-order:stroke;stroke:#1b110b;stroke-width:6px;stroke-linejoin:round;pointer-events:none}
+.game-wheel .wheel-game-mark{fill:#ffd09a;font:800 10px system-ui,sans-serif;letter-spacing:2px;text-anchor:middle;paint-order:stroke;stroke:#1b110b;stroke-width:3px;pointer-events:none}
 .game-wheel .wheel-hub{fill:#21150e;stroke:#d18a4d;stroke-width:3}
 .game-wheel .wheel-hub-text{fill:#ffd09a;font:950 12px system-ui,sans-serif;letter-spacing:1.5px;text-anchor:middle}
 @keyframes owl-wheel-turn{to{transform:rotate(360deg)}}
@@ -116,14 +116,12 @@
   const group=make('a',{href:card.getAttribute('href'),'aria-label':'Play '+card.querySelector('h2').textContent.trim()},wheel);
   make('path',{class:'wheel-slice',d:'M '+cx+' '+cy+' L '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+' A '+r+' '+r+' 0 '+large+' 1 '+p2.x.toFixed(2)+' '+p2.y.toFixed(2)+' Z',fill:colors[i]},group);
   const title=make('title',{},group);title.textContent='Play '+card.querySelector('h2').textContent.trim();
-  const preview=card.querySelector('.game-preview');
-  if(preview){
-   const serialized=new XMLSerializer().serializeToString(preview);
-   const imgPoint=point(mid),iw=n>=5?94:116,ih=n>=5?48:62;
-   make('image',{class:'wheel-preview',href:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(serialized),x:(imgPoint.x-iw/2).toFixed(1),y:(imgPoint.y-ih/2).toFixed(1),width:iw,height:ih,preserveAspectRatio:'xMidYMid meet'},group);
-  }
-  const labelPoint=point(mid),label=make('text',{class:'wheel-game-name',x:labelPoint.x.toFixed(1),y:(labelPoint.y+6).toFixed(1)},group);
-  label.textContent=card.querySelector('h2').textContent.trim();
+  // Put the game's identity prominently inside each wedge, not around the rim.
+  const labelPoint=point(158),gameName=card.querySelector('h2').textContent.trim();
+  const label=make('text',{class:'wheel-game-name',x:labelPoint.x.toFixed(1),y:(labelPoint.y+9).toFixed(1)},group);
+  label.textContent=gameName;
+  const mark=make('text',{class:'wheel-game-mark',x:labelPoint.x.toFixed(1),y:(labelPoint.y+29).toFixed(1)},group);
+  mark.textContent='PLAY GAME';
  });
  make('circle',{class:'wheel-hub',cx,cy,r:43},svg);
  const hub=make('text',{class:'wheel-hub-text',x:cx,y:cy+4},svg);hub.textContent='PLAY';
