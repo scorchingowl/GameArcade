@@ -36,21 +36,27 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await mainNav.isVisible(), true, 'all mobile navigation links should be visible by default');
     assert.equal(await mainNav.locator('a').count(), 4, 'all four main navigation links should be visible');
     assert.equal(await mainNav.locator('a[aria-current="page"]').textContent(), 'Pong', 'current game should be highlighted');
-    // Disable smooth scrolling for deterministic position changes in this direction test.
+    // Direction-aware navigation hides on downward movement and returns on upward
+    // movement only when it can sit fully above the game rather than covering it.
     const maxScroll = await page.evaluate(() => {
       document.documentElement.style.scrollBehavior = 'auto';
-      const maxY = document.documentElement.scrollHeight - window.innerHeight;
-      window.scrollTo(0, maxY);
-      return maxY;
+      return document.documentElement.scrollHeight - window.innerHeight;
     });
     assert.ok(maxScroll > 70, 'the mobile page should have enough content to test scroll navigation');
-    await page.waitForFunction(maxY => window.scrollY >= maxY - 1, maxScroll);
+    await page.evaluate(y => window.scrollTo(0, y), maxScroll);
+    await page.waitForFunction(y => Math.abs(window.scrollY - y) < 2, maxScroll);
+    await page.waitForFunction(() => document.querySelector('header.top').classList.contains('nav-hidden'));
+    assert.equal(await mainNav.isVisible(), false, 'navigation should hide while scrolling down');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => window.scrollY === 0);
     await page.waitForFunction(() => !document.querySelector('header.top').classList.contains('nav-hidden'));
-    assert.equal(await mainNav.isVisible(), true, 'navigation should remain visible while scrolling down');
-    const returnScroll = Math.floor(maxScroll / 2);
-    await page.evaluate(y => window.scrollTo(0, y), returnScroll);
-    await page.waitForFunction(y => Math.abs(window.scrollY - y) < 2, returnScroll);
-    assert.equal(await mainNav.isVisible(), true, 'navigation should remain visible while scrolling up');
+    assert.equal(await mainNav.isVisible(), true, 'navigation should reappear when scrolling up above the game');
+    const navBox = await page.locator('header.top').boundingBox();
+    const gameBox = await page.locator('#arena').boundingBox();
+    assert.ok(navBox.y + navBox.height <= gameBox.y, 'navigation must remain entirely above the game window');
+    await page.evaluate(y => window.scrollTo(0, y), maxScroll);
+    await page.waitForFunction(() => document.querySelector('header.top').classList.contains('nav-hidden'));
+    assert.equal(await mainNav.isVisible(), false, 'navigation should hide again on the next downward scroll');
 
     await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
     // A same-page navigation can preserve the prior scroll offset in mobile Chromium.
@@ -375,7 +381,8 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.equal(await page.title(), 'ScorchedOwl Games | Free Online Multiplayer Games', 'home page should use the SEO title');
     await page.getByRole('button', { name: 'Reject analytics' }).click();
     assert.equal(await page.evaluate(() => localStorage.getItem('scorchedowl-analytics-consent')), 'rejected', 'analytics should remain disabled when rejected');
-    await page.getByRole('heading', { name: 'ScorchedOwl Games' }).waitFor();
+    assert.match(await page.locator('header.top .brand').textContent(), /ScorchedOwl Games/, 'the navigation bar should carry the site title');
+    assert.equal(await page.locator('.landing-title').count(), 0, 'the redundant large homepage title should stay removed');
     assert.equal(await page.locator('#game-wheel a').count(), 3, 'the rotating wheel should contain one slice for each available game');
     await page.locator('#game-wheel a[aria-label="Play Pong"]').evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
     await page.waitForURL('**/pong.html');
