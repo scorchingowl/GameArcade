@@ -47,7 +47,11 @@ test('real mobile browser runs local Pong without the online service', async () 
       rock: getComputedStyle(document.querySelector('.wheel-gold-nuggets')).animationName,
       insectLegs: [...document.querySelectorAll('.wheel-insect-leg')].map(el => ({name:getComputedStyle(el).animationName, origin:getComputedStyle(el).transformOrigin, side:el.classList.contains('wheel-insect-leg-left')?'left':'right', path:el.querySelector('path')?.getAttribute('d')})),
       pongBalls: document.querySelectorAll('.wheel-icon-pong circle').length,
-      pongMovingBalls: document.querySelectorAll('.wheel-icon-pong .wheel-pong-ball').length
+      pongMovingBalls: document.querySelectorAll('.wheel-icon-pong .wheel-pong-ball').length,
+      miningHelmet: document.querySelectorAll('.wheel-mining-helmet path').length,
+      dwarfBeard: document.querySelectorAll('.wheel-dwarf-beard').length,
+      cowboyHat: document.querySelectorAll('.wheel-cowboy-hat path').length,
+      cowboyHead: document.querySelectorAll('.wheel-cowboy-head').length
     }));
     assert.equal(motionParts.pongBalls, 1, 'the Pong bat illustration should contain only one ball');
     assert.equal(motionParts.pongMovingBalls, 1, 'the single Pong ball should be the animated ball');
@@ -243,6 +247,11 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await page.locator('#board .rock').count(), 3, 'GoldShunt should start with three gold nuggets');
     assert.equal(await page.locator('#board .gold-nugget').count(), 3, 'the three central pieces should be drawn as gold nuggets');
     assert.equal(await page.locator('#board .gold-nugget').count(), 3, 'all three central gold pieces should render as nuggets');
+    await page.evaluate(() => window.__goldshuntTest.setPosition([{x:0,y:0,type:'E',dir:1},{x:4,y:4,type:'R',dir:3}],'E'));
+    assert.equal(await page.locator('.dwarf-icon svg .mining-helmet').count(), 1, 'the in-game dwarf piece should use a mining helmet');
+    assert.equal(await page.locator('.dwarf-icon svg .dwarf-beard').count(), 1, 'the in-game dwarf piece should show a beard');
+    assert.equal(await page.locator('.cowboy-icon svg .cowboy-hat').count(), 1, 'the in-game cowboy piece should use a broad hat');
+    await page.goto(`http://127.0.0.1:${server.address().port}/goldshunt.html?test=1`);
     await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
@@ -481,6 +490,10 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.equal(wheelMotion.rock, 'owl-gold-glint', 'GoldShunt should animate the rock being nudged');
     assert.equal(await page.locator('#game-wheel .wheel-cowboy').count(), 1, 'GoldShunt should show a distinct cowboy opponent');
     assert.equal(await page.locator('#game-wheel .wheel-dwarf').count(), 1, 'GoldShunt should show a distinct dwarf opponent');
+    assert.ok(motionParts.miningHelmet >= 2, 'the dwarf should be identified by a prominent mining helmet');
+    assert.equal(motionParts.dwarfBeard, 1, 'the dwarf should have a clear beard below the helmet');
+    assert.ok(motionParts.cowboyHat >= 2, 'the cowboy should be identified by a broad cowboy hat');
+    assert.equal(motionParts.cowboyHead, 1, 'the cowboy should have only a small head visible below the hat');
     assert.equal(await page.locator('#game-wheel text').filter({ hasText: 'DWARVES  VS  COWBOYS' }).count(), 0, 'GoldShunt wheel art should not add text to the cowboy illustration');
     assert.equal(wheelMotion.insectLegs.length, 6, 'Hexwild should animate six separate legs');
     assert.ok(wheelMotion.insectLegs.every(leg => leg.name === 'owl-insect-step' || leg.name === 'owl-insect-step-reverse'), 'all Hexwild legs should move in alternating directions');
