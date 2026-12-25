@@ -59,7 +59,38 @@ button{min-height:48px}
  .message{font-size:14px;line-height:1.5}
 }
 @media(max-width:360px){.pieces{grid-template-columns:1fr}.reserve-list{display:grid;grid-template-columns:1fr 1fr}}
-.action-guide{margin:0 0 10px;padding:10px 12px;border:1px solid #76502e;border-radius:11px;background:linear-gradient(110deg,#382416,#21160f);color:#ffe0bd;font-size:13px;font-weight:750;line-height:1.4}.action-guide:before{content:"YOUR NEXT ACTION";display:block;margin-bottom:3px;color:#ffbd78;font-size:9px;letter-spacing:.14em;font-weight:950}\n</style><link rel="icon" type="image/webp" href="assets/scorched-owl.webp"></head><body><main class="wrap">
+.action-guide{margin:0 0 10px;padding:10px 12px;border:1px solid #76502e;border-radius:11px;background:linear-gradient(110deg,#382416,#21160f);color:#ffe0bd;font-size:13px;font-weight:750;line-height:1.4}.action-guide:before{content:"YOUR NEXT ACTION";display:block;margin-bottom:3px;color:#ffbd78;font-size:9px;letter-spacing:.14em;font-weight:950}\n
+/* Mobile-first board visibility: keep the Hive immediately in view */
+@media(max-width:620px){
+ main.wrap{width:min(100% - 14px,760px);padding:5px 0 max(16px,env(safe-area-inset-bottom))}
+ header.top{position:relative;top:auto;margin:0 0 7px;padding:5px 7px;min-height:44px}
+ header.top .brand{font-size:10px;gap:5px}
+ header.top .owl-zoom-trigger{width:36px;height:25px}
+ header.top .owl-logo{width:36px;height:24px}
+ .hero{margin:0 0 7px;padding:0 3px;background:none;border:0;box-shadow:none;overflow:visible}
+ .hero:before,.hero:after{display:none}
+ .hero .eyebrow,.hero p{display:none}
+ .hero h1{font-size:23px;line-height:1;margin:0;letter-spacing:-.04em}
+ .panel{padding:8px!important;border-radius:15px!important}
+ .turnbar{min-height:34px;margin-bottom:5px}
+ .turnbar strong{font-size:13px}
+ .turnbar .pill{padding:4px 8px;font-size:9px}
+ .action-guide{margin:0 0 6px;padding:7px 9px;font-size:11px;line-height:1.3}
+ .action-guide:before{font-size:8px;margin-bottom:2px}
+ .board-shell{max-width:100%;margin:0 auto}
+ .board{max-width:100%;margin:0 auto}
+ .pieces{gap:6px;margin-top:7px}
+ .reserve{padding:7px;border-radius:10px}
+ .reserve h3{font-size:9px;margin:0 0 5px}
+ .reserve-list{gap:4px}
+ .reserve button{min-height:36px;padding:5px;font-size:10px}
+ .tools{gap:5px;margin-top:7px}
+ .tools button{min-height:39px;padding:6px;font-size:11px}
+ .message{margin-top:7px;padding:7px 9px;font-size:11px;line-height:1.35}
+ #room-ui-root:empty{display:none}
+}
+
+</style><link rel="icon" type="image/webp" href="assets/scorched-owl.webp"></head><body><main class="wrap">
 <header class="top"><div class="brand"><button type="button" class="owl-zoom-trigger" aria-label="Enlarge Scorched Owl logo"><img class="owl-logo" src="assets/scorched-owl.webp" alt="Scorched Owl logo"></button><a class="brand-name" href="./" aria-label="Scorched Owl Arcade home">SCORCHED <em>OWL</em></a></div><nav aria-label="Main navigation"><a href="./">Games</a><a href="pong.html">Pong</a><a href="siam.html">Stoneward</a><a href="hive.html" aria-current="page">Hexwild</a></nav></header><script src="site-nav.js" defer></script>
 <section class="hero"><div style="color:#ffad55;font-size:10px;font-weight:900;letter-spacing:.2em">SCORCHED OWL PRESENTS</div><h1>Hexwild</h1><p>Build a living formation, exploit each creature's movement and trap the opposing royal insect before your own is surrounded.</p></section>
 <section class="panel"><div id="room-ui-root"></div><div class="turnbar"><strong id="turn">White's turn</strong><span class="pill" id="turnPill">WHITE</span></div>

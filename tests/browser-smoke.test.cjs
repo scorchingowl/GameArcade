@@ -40,6 +40,9 @@ test('real mobile browser runs local Pong without the online service', async () 
     await menuButton.tap();
     assert.equal(await page.locator('#arcade-main-nav').isVisible(), false, 'menu toggle should collapse navigation');
 
+    await page.goto(`http://127.0.0.1:${server.address().port}/pong.html`);
+    const pongArenaBox = await page.locator('#arena').boundingBox();
+    assert.ok(pongArenaBox.y < 280, 'Pong court should appear near the top of a mobile screen');
     const ball = page.locator('#ball');
     const beforeBall = await ball.evaluate(el => el.style.left);
     await page.getByRole('button', { name: 'Start game' }).tap();
@@ -169,6 +172,9 @@ test('real mobile browser runs local Pong without the online service', async () 
 
     await page.goto(`http://127.0.0.1:${server.address().port}/siam.html`);
     assert.equal(await page.locator('#board .cell').count(), 25, 'Siam should render a 5x5 board');
+    const siamBoardBox = await page.locator('#board').boundingBox();
+    assert.ok(siamBoardBox.y < 300, 'Stoneward board should appear near the top of a mobile screen');
+
     assert.equal(await page.locator('#board .rock').count(), 3, 'Siam should start with three rocks');
     await page.locator('#selectElephant').tap();
     await page.locator('#rotateRight').tap();
