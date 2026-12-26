@@ -76,6 +76,9 @@ test('real mobile browser runs local Pong without the online service', async () 
     assert.equal(await mainNav.locator('a').count(), 5, 'Home, three two-player games and Letter Magnets should be available');
     assert.equal(await mainNav.locator('a[aria-current="page"]').textContent(), 'Pong', 'current game should be highlighted');
     assert.equal(await mainNav.locator('.arcade-nav-group').count(), 2, 'navigation should group the two-player and casual games');
+    assert.equal(await mainNav.locator('.arcade-nav-group').first().evaluate(el => el.open), false, 'dropdowns should stay collapsed to keep the game high on mobile');
+    await mainNav.locator('.arcade-nav-group').first().locator('summary').tap();
+    assert.equal(await mainNav.locator('.arcade-nav-group').first().locator('a').first().isVisible(), true, 'the two-player dropdown should expand on tap');
     assert.equal(await mainNav.locator('.arcade-nav-group').first().locator('a').count(), 3, 'the two-player menu should contain Pong, GoldShunt and Hexwild');
     // Direction-aware navigation hides on downward movement and returns on upward
     // movement only when it can sit fully above the game rather than covering it.
