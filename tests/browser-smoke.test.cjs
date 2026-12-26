@@ -5,6 +5,64 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('/tmp/gamearcade-browser/node_modules/playwright');
 
+
+test('first-visit privacy introduction is staged, remembers rejection and allows settings changes', async () => {
+  const pages = {
+    '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')),
+    '/analytics-consent.js': fs.readFileSync(path.join(__dirname, '..', 'analytics-consent.js')),
+    '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')),
+    '/adsense.js': fs.readFileSync(path.join(__dirname, '..', 'adsense.js'))
+  };
+  const server = http.createServer((req, res) => {
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
+    res.end(pages[pathname] || pages['/']);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    const analyticsRequests = [];
+    const adRequests = [];
+    page.on('request', request => {
+      if (request.url().includes('googletagmanager.com/gtag/js')) analyticsRequests.push(request.url());
+      if (request.url().includes('pagead2.googlesyndication.com')) adRequests.push(request.url());
+    });
+    await page.route('**/googletagmanager.com/**', route => route.abort());
+    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    const dialog = page.locator('.owl-privacy-dialog');
+    assert.equal(await dialog.isVisible(), true, 'first visit must show the full-screen privacy introduction');
+    assert.equal(await dialog.getAttribute('open') !== null, true, 'the introduction must be modal');
+    assert.equal(await dialog.locator('[data-step="choices"]').isVisible(), false, 'the detailed choices must not all appear at once');
+    await dialog.getByRole('button', { name: 'Continue to privacy choices' }).tap();
+    assert.equal(await dialog.locator('[data-step="welcome"]').isVisible(), false);
+    assert.equal(await dialog.locator('[data-step="choices"]').isVisible(), true);
+    assert.match(await dialog.innerText(), /Advertising[\s\S]*certified consent prompt/);
+    await dialog.getByRole('button', { name: 'Reject analytics' }).tap();
+    assert.equal(await dialog.isVisible(), false);
+    assert.equal(await page.evaluate(() => localStorage.getItem('scorchedowl-analytics-consent')), 'rejected');
+    assert.equal(await page.evaluate(() => localStorage.getItem('scorchedowl-privacy-intro-v1')), 'complete');
+    await page.waitForTimeout(100);
+    assert.equal(analyticsRequests.length, 0, 'rejecting analytics must not load GA4');
+    assert.equal(adRequests.length, 0, 'AdSense must remain disabled until a certified CMP and publisher ID are configured');
+    await page.reload();
+    assert.equal(await dialog.isVisible(), false, 'a saved rejection must not trigger the screen again on reload');
+    await page.getByRole('button', { name: 'Privacy & cookies' }).tap();
+    assert.equal(await dialog.isVisible(), true, 'visitors must be able to reopen privacy choices');
+    await dialog.getByRole('button', { name: 'Allow analytics' }).tap();
+    await page.waitForTimeout(100);
+    assert.equal(await page.evaluate(() => localStorage.getItem('scorchedowl-analytics-consent')), 'accepted');
+    assert.equal(analyticsRequests.length, 1, 'analytics should load only after the visitor opts in');
+    assert.equal(await dialog.isVisible(), false);
+    await context.close();
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
 test('real mobile browser runs local Pong without the online service', async () => {
   const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/goldshunt.html': fs.readFileSync(path.join(__dirname, '..', 'goldshunt.html')), '/hive.html': fs.readFileSync(path.join(__dirname, '..', 'hive.html')), '/letter-magnets.html': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.html')), '/letter-magnets.js': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.js')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')), '/adsense.js': fs.readFileSync(path.join(__dirname, '..', 'adsense.js')), '/analytics-consent.js': fs.readFileSync(path.join(__dirname, '..', 'analytics-consent.js')) };
   const server = http.createServer((req, res) => {
@@ -23,6 +81,7 @@ test('real mobile browser runs local Pong without the online service', async () 
       isMobile: true,
       hasTouch: true
     });
+    await context.addInitScript(() => { localStorage.setItem('scorchedowl-privacy-intro-v1', 'complete'); localStorage.setItem('scorchedowl-analytics-consent', 'rejected'); });
     const page = await context.newPage();
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
@@ -508,7 +567,7 @@ test('real mobile browser runs local Pong without the online service', async () 
 
 test('Snaky Dragons and Letter Magnets expose independent SEO metadata and sitemap entries', async () => {
  const snake=fs.readFileSync(path.join(__dirname,'..','snake-coins.html'),'utf8'),letters=fs.readFileSync(path.join(__dirname,'..','letter-magnets.html'),'utf8'),map=fs.readFileSync(path.join(__dirname,'..','sitemap.xml'),'utf8');
- for(const [page,url] of [[snake,'snake-coins.html'],[letters,'letter-magnets.html']]){assert.ok(page.includes('rel="canonical" href="https://scorchingowl.github.io/GameArcade/'+url+'"'));assert.ok(page.includes('property="og:title"'));assert.ok(page.includes('name="twitter:card"'));assert.ok(page.includes('application/ld+json'));assert.ok(page.includes('name="description"'));}
+ for(const [page,url] of [[snake,'snake-coins.html'],[letters,'letter-magnets.html']]){assert.ok(page.includes('rel="canonical" href="https://scorchingowl.github.io/GameArcade/'+url+'"'));assert.ok(page.includes('property="og:title"'));assert.ok(page.includes('name="twitter:card"'));assert.ok(page.includes('application/ld+json'));assert.ok(page.includes('name="description"'));assert.ok(page.includes('src="analytics-consent.js"'),'each indexable casual game must include the shared privacy choices');}
  assert.ok(map.includes('/snake-coins.html'));assert.ok(map.includes('/letter-magnets.html'));
 });
 test('published home page links to the separate Pong game page on mobile', { skip: !process.env.GAMEARCADE_URL }, async () => {
@@ -521,6 +580,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
       isMobile: true,
       hasTouch: true
     });
+    await context.addInitScript(() => { localStorage.setItem('scorchedowl-privacy-intro-v1', 'complete'); localStorage.setItem('scorchedowl-analytics-consent', 'rejected'); });
     const page = await context.newPage();
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
@@ -633,6 +693,7 @@ test('GoldShunt online room synchronises alternating turns between two players',
   try {
     browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await context.addInitScript(() => { localStorage.setItem('scorchedowl-privacy-intro-v1', 'complete'); localStorage.setItem('scorchedowl-analytics-consent', 'rejected'); });
     const installMock = () => {
       class FakeChannel {
         constructor(name) {
@@ -694,13 +755,14 @@ test('GoldShunt online room synchronises alternating turns between two players',
 });
 
 test('Letter Magnets mobile page exposes room choices and supports a draggable shared-board letter', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/letter-magnets.html': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.html')), '/letter-magnets.js': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')), '/adsense.js': fs.readFileSync(path.join(__dirname, '..', 'adsense.js')), '/supabase.js': "window.supabase={createClient:()=>({channel:()=>{const callbacks=[];return {on:(event,filter,cb)=>{if(event==='presence'&&filter?.event==='sync')callbacks.push(cb);return this;},subscribe:cb=>{setTimeout(()=>{cb('SUBSCRIBED');callbacks.forEach(fn=>fn());},0);return this;},presenceState:()=>({}),track:()=>Promise.resolve(),send:()=>Promise.resolve(),unsubscribe:()=>Promise.resolve()};},removeChannel:()=>Promise.resolve()})};" };
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/letter-magnets.html': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.html')), '/letter-magnets.js': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')), '/adsense.js': fs.readFileSync(path.join(__dirname, '..', 'adsense.js')), '/analytics-consent.js': fs.readFileSync(path.join(__dirname, '..', 'analytics-consent.js')), '/supabase.js': "window.supabase={createClient:()=>({channel:()=>{const callbacks=[];return {on:(event,filter,cb)=>{if(event==='presence'&&filter?.event==='sync')callbacks.push(cb);return this;},subscribe:cb=>{setTimeout(()=>{cb('SUBSCRIBED');callbacks.forEach(fn=>fn());},0);return this;},presenceState:()=>({}),track:()=>Promise.resolve(),send:()=>Promise.resolve(),unsubscribe:()=>Promise.resolve()};},removeChannel:()=>Promise.resolve()})};" };
   const server = http.createServer((req, res) => { const pathname = new URL(req.url, 'http://localhost').pathname; res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' }); res.end(pages[pathname] || pages['/']); });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   let browser;
   try {
     browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await context.addInitScript(() => { localStorage.setItem('scorchedowl-privacy-intro-v1', 'complete'); localStorage.setItem('scorchedowl-analytics-consent', 'rejected'); });
     const page = await context.newPage();
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto('http://127.0.0.1:' + server.address().port + '/letter-magnets.html');
@@ -725,10 +787,10 @@ test('Letter Magnets mobile page exposes room choices and supports a draggable s
 });
 
 test('Snaky Dragons mobile page exposes room choices, live leaderboard and respawn rules', async () => {
- const pages={'/':fs.readFileSync(path.join(__dirname,'..','index.html')),'/snake-coins.html':fs.readFileSync(path.join(__dirname,'..','snake-coins.html')),'/snake-coins.js':fs.readFileSync(path.join(__dirname,'..','snake-coins.js')),'/site-nav.js':fs.readFileSync(path.join(__dirname,'..','site-nav.js')),'/adsense.js':fs.readFileSync(path.join(__dirname,'..','adsense.js')),'/supabase.js':"window.supabase={createClient:()=>({channel:()=>{const callbacks=[];return {on:(event,filter,cb)=>{if(event==='presence'&&filter?.event==='sync')callbacks.push(cb);return this;},subscribe:cb=>{setTimeout(()=>{cb('SUBSCRIBED');callbacks.forEach(fn=>fn());},0);return this;},presenceState:()=>({}),track:()=>Promise.resolve(),send:()=>Promise.resolve(),unsubscribe:()=>Promise.resolve()};},removeChannel:()=>Promise.resolve()})};"};
+ const pages={'/':fs.readFileSync(path.join(__dirname,'..','index.html')),'/snake-coins.html':fs.readFileSync(path.join(__dirname,'..','snake-coins.html')),'/snake-coins.js':fs.readFileSync(path.join(__dirname,'..','snake-coins.js')),'/site-nav.js':fs.readFileSync(path.join(__dirname,'..','site-nav.js')),'/adsense.js':fs.readFileSync(path.join(__dirname,'..','adsense.js')),'/analytics-consent.js':fs.readFileSync(path.join(__dirname,'..','analytics-consent.js')),'/supabase.js':"window.supabase={createClient:()=>({channel:()=>{const callbacks=[];return {on:(event,filter,cb)=>{if(event==='presence'&&filter?.event==='sync')callbacks.push(cb);return this;},subscribe:cb=>{setTimeout(()=>{cb('SUBSCRIBED');callbacks.forEach(fn=>fn());},0);return this;},presenceState:()=>({}),track:()=>Promise.resolve(),send:()=>Promise.resolve(),unsubscribe:()=>Promise.resolve()};},removeChannel:()=>Promise.resolve()})};"};
  const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;res.writeHead(200,{'content-type':p.endsWith('.js')?'application/javascript; charset=utf-8':'text/html; charset=utf-8'});res.end(pages[p]||pages['/']);});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
- try{browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port+'/snake-coins.html');
+ try{browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await context.addInitScript(()=>{localStorage.setItem('scorchedowl-privacy-intro-v1','complete');localStorage.setItem('scorchedowl-analytics-consent','rejected');});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port+'/snake-coins.html');
  assert.match(await page.title(),/Snaky Dragons/);assert.equal(await page.locator('h1').textContent(),'Snaky Dragons');
  for(const id of ['createPrivate','hostPublic','joinRandom','joinGame','joinPrivate','arena','leaderboard'])assert.equal(await page.locator('#'+id).isVisible(),true);
  assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(),2);
@@ -749,6 +811,7 @@ test('published Snaky Dragons page works on a mobile browser', { skip: !process.
  try {
   browser=await chromium.launch({headless:true});
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  await context.addInitScript(()=>{localStorage.setItem('scorchedowl-privacy-intro-v1','complete');localStorage.setItem('scorchedowl-analytics-consent','rejected');});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.GAMEARCADE_URL+'snake-coins.html?live-check='+Date.now(),{waitUntil:'networkidle'});
   assert.match(await page.title(),/Snaky Dragons/);

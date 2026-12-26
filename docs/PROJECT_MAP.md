@@ -113,6 +113,10 @@ GoldShunt homepage art: the game wheel and card preview use larger, bolder chara
 See [SECURITY.md](../SECURITY.md) for the current trust boundaries, Supabase dashboard checklist, DDoS/rate-limit responsibilities and incident response. The browser uses only the Supabase publishable key; public Realtime room messages must be treated as untrusted. Weekly GitHub Actions dependency updates are configured in .github/dependabot.yml.
 
 
-## Advertising integration
+## Privacy and advertising
 
-`adsense.js` is loaded through the shared navigation bootstrap used by every page. It deliberately makes no network request until a valid AdSense publisher ID and a configured Google-certified CMP are supplied. Install Google's certified Funding Choices/CMP code before setting `window.SCORCHED_OWL_ADSENSE` in the bootstrap. Enable bottom anchor formats in the AdSense Auto ads account settings. Advertising consent remains separate from the existing analytics preference.
+`analytics-consent.js` provides a staged, first-visit privacy introduction on every page. The first screen explains the site's planned unobtrusive advertising; the second screen asks separately about optional GA4 analytics. The visitor's analytics choice and onboarding completion are saved in browser local storage so a rejection does not trigger the prompt on every page load. The persistent **Privacy & cookies** footer link reopens analytics settings.
+
+Advertising consent is deliberately not collected by this custom UI. No ads are served until the owner installs Google's certified Funding Choices/CMP, configures the AdSense publisher ID and sets the explicit CMP readiness gate. The CMP must present its own advertising accept/reject controls and allow rejection without blocking gameplay.
+
+Before enabling AdSense, block these sensitive categories at site level: **Politics**, **Reference to sex**, **Sexual and reproductive health**, and **Dating**. Also block **Apparel → Swimwear** and **Apparel → Underwear** in general categories. Review creatives in the Ad Review Centre and block individual advertisers/ads as needed. Google classifies ads automatically but states that it cannot guarantee every related ad will be blocked; category controls reduce risk but do not provide a perfect NSFW filter. See [Google's sensitive category controls](https://support.google.com/adsense/answer/164131?hl=en-GB) and [brand-safety guide](https://support.google.com/adsense/answer/180609?hl=en-GB).
