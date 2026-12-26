@@ -592,6 +592,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.equal(await page.locator('#board .cell').count(), 25, 'published GoldShunt should show a 5x5 board');
     assert.equal(await page.locator('#board .rock').count(), 3, 'published GoldShunt should show three starting gold nuggets');
     assert.equal(await page.locator('#board .gold-nugget').count(), 3, 'published GoldShunt should render three visible nugget shapes');
+    await page.locator('#manual-controls summary').tap();
     await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(0).tap();
