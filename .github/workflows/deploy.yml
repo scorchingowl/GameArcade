@@ -54,6 +54,7 @@ jobs:
           node --check /tmp/goldshunt.html.js
           node --check /tmp/hive.html.js
           node --check letter-magnets.js
+          node --check snake-coins.js
           node --test tests/game-smoke.test.cjs
       - name: Install real-browser test dependencies
         run: |
