@@ -63,7 +63,7 @@ jobs:
       - name: Test on a real mobile browser
         run: node --test tests/browser-smoke.test.cjs
       - name: Upload website
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: .
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
