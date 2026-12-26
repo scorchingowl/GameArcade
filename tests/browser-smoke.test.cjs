@@ -73,8 +73,10 @@ test('real mobile browser runs local Pong without the online service', async () 
     const mainNav = page.locator('#arcade-main-nav');
     assert.equal(await page.locator('.arcade-nav-toggle').count(), 0, 'navigation should not use a collapsed menu toggle');
     assert.equal(await mainNav.isVisible(), true, 'all mobile navigation links should be visible by default');
-    assert.equal(await mainNav.locator('a').count(), 4, 'all four main navigation links should be visible');
+    assert.equal(await mainNav.locator('a').count(), 5, 'Home, three two-player games and Letter Magnets should be available');
     assert.equal(await mainNav.locator('a[aria-current="page"]').textContent(), 'Pong', 'current game should be highlighted');
+    assert.equal(await mainNav.locator('.arcade-nav-group').count(), 2, 'navigation should group the two-player and casual games');
+    assert.equal(await mainNav.locator('.arcade-nav-group').first().locator('a').count(), 3, 'the two-player menu should contain Pong, GoldShunt and Hexwild');
     // Direction-aware navigation hides on downward movement and returns on upward
     // movement only when it can sit fully above the game rather than covering it.
     const maxScroll = await page.evaluate(() => {
