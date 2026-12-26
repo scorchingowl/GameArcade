@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">Scorched Owl</title>
+<defs>
+ <radialGradient id="haze"><stop stop-color="#ff7a1b" stop-opacity=".72"/><stop offset=".48" stop-color="#b83c0c" stop-opacity=".28"/><stop offset="1" stop-color="#160b06" stop-opacity="0"/></radialGradient>
+ <linearGradient id="coal" x1=".15" y1="0" x2=".8" y2="1"><stop stop-color="#30251e"/><stop offset=".38" stop-color="#100d0b"/><stop offset=".72" stop-color="#24160f"/><stop offset="1" stop-color="#080706"/></linearGradient>
+ <linearGradient id="crack" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdb86"/><stop offset=".25" stop-color="#ff8a27"/><stop offset=".7" stop-color="#e64b12"/><stop offset="1" stop-color="#7e210b"/></linearGradient>
+ <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+ <filter id="hotGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="body"><path d="M26 45 19 13 46 30Q64 22 82 30L109 13 102 46Q116 61 109 88L96 104 80 111 64 117 48 111 32 104 19 88Q12 61 26 45Z"/></clipPath>
+</defs>
+<rect width="128" height="128" fill="#090706"/>
+<ellipse cx="64" cy="66" rx="58" ry="58" fill="url(#haze)"/>
+<ellipse cx="64" cy="68" rx="42" ry="47" fill="#f45a12" opacity=".22" filter="url(#softGlow)"/>
+<!-- owl silhouette -->
+<path d="M26 45 19 13 46 30Q64 22 82 30L109 13 102 46Q116 61 109 88L96 104 80 111 64 117 48 111 32 104 19 88Q12 61 26 45Z" fill="url(#coal)" stroke="#24160f" stroke-width="1.5"/>
+<g clip-path="url(#body)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="m24 68 17-15-5 18 20-17-8 25 27-20-9 28 27-19-12 29 25-14" stroke="#d64b15" stroke-width="2.2" opacity=".65"/>
+ <path d="m30 87 17-12-4 17 23-15-7 20 25-16-8 22 22-13" stroke="url(#crack)" stroke-width="2.4" opacity=".96" filter="url(#hotGlow)"/>
+ <path d="m48 42 8-8-3 12 10-8-2 14 13-12" stroke="#f06a1b" stroke-width="1.6" opacity=".72"/>
+ <path d="m24 99 15-12-4 17 17-12-3 15" stroke="#ff9a36" stroke-width="1.7" opacity=".85"/>
+ <path d="m74 70 10-8-3 14 13-9" stroke="#ffb04a" stroke-width="1.5" opacity=".78"/>
+</g>
+<!-- brow and eyes -->
+<path d="M27 49Q42 34 57 50L64 64 71 50Q86 34 101 49L88 67Q77 77 64 78 51 77 40 67Z" fill="#090706" stroke="#4a2516" stroke-width="1.4"/>
+<path d="M35 52Q47 43 57 56L53 65Q43 65 35 52Z" fill="#ff7b20" filter="url(#hotGlow)"/>
+<path d="M93 52Q81 43 71 56L75 65Q85 65 93 52Z" fill="#ff7b20" filter="url(#hotGlow)"/>
+<path d="m59 67 5 10 5-10-5 3Z" fill="#f6a13b"/>
+<!-- plain branch: deliberately unburnt, flat silhouette -->
+<path d="M0 111Q22 104 39 103L57 99Q68 94 80 97L96 93 128 88 101 101 128 108 94 105 79 108 61 108 43 114 21 119 0 128Z" fill="#080706"/>
+<path d="M73 102Q88 90 101 81L118 75 103 88 91 99Z" fill="#080706"/>
+<path d="M35 110 21 98 11 91 27 97 44 106Z" fill="#080706"/>
+</svg>
