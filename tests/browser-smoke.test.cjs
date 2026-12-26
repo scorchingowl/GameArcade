@@ -215,6 +215,7 @@ test('real mobile browser runs local Pong without the online service', async () 
     // Entering from an occupied edge must push the line inward.
     await page.evaluate(() => window.__goldshuntTest.setPosition([{x:0,y:2,type:'R',dir:0}],'E'));
     await page.locator('#manual-controls summary').tap();
+    await page.locator('#manual-controls summary').tap();
     await page.locator('#selectDwarf').tap();
     await page.locator('#rotateRight').tap();
     await page.locator('#board .cell').nth(10).tap();
@@ -708,8 +709,20 @@ test('Letter Magnets mobile page exposes room choices and supports a draggable s
     assert.equal(await page.locator('#board .magnet > span:not(.remove)').textContent(), 'A');
     assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').count(), 2);
     assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(0).locator('a').count(), 3);
-    assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(), 1);
+    assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(), 2);
     assert.deepEqual(errors, []);
     await context.close();
   } finally { if (browser) await browser.close(); await new Promise(resolve => server.close(resolve)); }
+});
+
+test('Snake Coins mobile page exposes room choices, live leaderboard and respawn rules', async () => {
+ const pages={'/':fs.readFileSync(path.join(__dirname,'..','index.html')),'/snake-coins.html':fs.readFileSync(path.join(__dirname,'..','snake-coins.html')),'/snake-coins.js':fs.readFileSync(path.join(__dirname,'..','snake-coins.js')),'/site-nav.js':fs.readFileSync(path.join(__dirname,'..','site-nav.js'))};
+ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;res.writeHead(200,{'content-type':p.endsWith('.js')?'application/javascript; charset=utf-8':'text/html; charset=utf-8'});res.end(pages[p]||pages['/']);});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+ try{browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port+'/snake-coins.html');
+ for(const id of ['createPrivate','hostPublic','joinRandom','joinPrivate','arena','leaderboard'])assert.equal(await page.locator('#'+id).isVisible(),true);
+ assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(),2);
+ const result=await page.evaluate(()=>{const a=window.__snakeTest,now=Date.now();a.setState({players:[{id:'a',name:'A',body:[{x:5,y:5}],dir:'right',nextDir:'right',score:4,high:7,growth:0,alive:true,respawnAt:0},{id:'b',name:'B',body:[{x:9,y:9}],dir:'right',nextDir:'right',score:8,high:8,growth:0,alive:true,respawnAt:0}],coins:[]});const order=a.ordered().map(p=>p.id),p=a.getState().players[0];a.die(p,now);return {order,score:p.score,high:p.high,alive:p.alive,delay:p.respawnAt-now,limits:a.constants};});
+ assert.deepEqual(result.order,['b','a']);assert.equal(result.score,0);assert.equal(result.high,7);assert.equal(result.alive,false);assert.equal(result.delay,5000);assert.equal(result.limits.MAX_GROWTH,3);assert.deepEqual(errors,[]);await context.close();
+ }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 });
