@@ -4,7 +4,7 @@ This document is the fast orientation guide for Scorched Owl Arcade. Read it bef
 
 ## Search discovery and public-room flow
 
-Snake Coins and Letter Magnets are separate indexable game pages. Their canonical URLs, Open Graph/Twitter metadata and VideoGame JSON-LD describe each game; `sitemap.xml` lists both. Their public lobbies and realtime room channels are namespaced separately so random matchmaking cannot mix game types. Spectators do not consume the ten player places; hosts approve explicit play requests. Quickplay joins an available public room or creates a new public one.
+Snaky Dragons and Letter Magnets are separate indexable game pages. Their canonical URLs, Open Graph/Twitter metadata and VideoGame JSON-LD describe each game; `sitemap.xml` lists both. Their public lobbies and realtime room channels are namespaced separately so random matchmaking cannot mix game types. Spectators do not consume the ten player places; hosts approve explicit play requests. Quickplay joins an available public room or creates a new public one.
 
 ## Runtime architecture
 
@@ -16,7 +16,7 @@ index.html
   ├── goldshunt.html       GoldShunt board, turn state, facing, movement and pushes
   ├── hive.html       Hexwild board, placement, movement and expansion powers
   ├── letter-magnets.html + letter-magnets.js  Shared draggable letter board, private rooms and public matchmaking
-  └── snake-coins.html + snake-coins.js  Multiplayer Chinese-dragon treasure arena, chest collection, private/public rooms and session leaderboard
+  └── snake-coins.html + snake-coins.js  Snaky Dragons multiplayer Chinese-dragon treasure arena, chest collection, private/public rooms and session leaderboard
 
 room-ui.js            Shared room creation/join interface
 Supabase              Realtime room transport and shared game state
@@ -35,7 +35,7 @@ tests/
 | GoldShunt selection, facing, move/push, turn | `goldshunt.html` | GoldShunt tests; rule help text |
 | Hexwild placement, movement, special powers | `hive.html` | Hive tests; rules/help text |
 | Letter magnets and public/private rooms | `letter-magnets.html`, `letter-magnets.js` | mobile browser tests; Supabase Realtime |
-| Snake Coins dragon rendering, movement, scoring, collisions and rooms | `snake-coins.html`, `snake-coins.js` | mobile browser tests; two-browser room tests |
+| Snaky Dragons dragon rendering, movement, scoring, collisions and rooms | `snake-coins.html`, `snake-coins.js` | mobile browser tests; two-browser room tests |
 | Room creation/joining shared by games | `room-ui.js` | all game pages and online tests |
 | Deployment or validation | `.github/workflows/deploy.yml` | `tests/browser-smoke.test.cjs` |
 
@@ -61,7 +61,7 @@ tests/
 - Pillbug lift and Mosquito-copying-Pillbug restrictions are deliberate and require careful regression testing.
 - Selection, legal destination, special-action mode and cancellation should remain visually distinct.
 
-### Snake Coins
+### Snaky Dragons
 - Players have distinct dragon colours; dragons are rendered with horns, whiskers and scaled bodies. Normal and rare gold chests score one and three points respectively.
 - Blue speed powerups grant a temporary five-second boost; red mine powerups arm one automatically dropped mine behind the dragon. Any dragon touching a mine dies, including its owner.
 - Deaths show a short burst animation. Self-collision checks include the tail whenever it does not vacate on that move; collisions also check players between movement ticks.

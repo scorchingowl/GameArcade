@@ -506,7 +506,7 @@ test('real mobile browser runs local Pong without the online service', async () 
 });
 
 
-test('Snake Coins and Letter Magnets expose independent SEO metadata and sitemap entries', async () => {
+test('Snaky Dragons and Letter Magnets expose independent SEO metadata and sitemap entries', async () => {
  const snake=fs.readFileSync(path.join(__dirname,'..','snake-coins.html'),'utf8'),letters=fs.readFileSync(path.join(__dirname,'..','letter-magnets.html'),'utf8'),map=fs.readFileSync(path.join(__dirname,'..','sitemap.xml'),'utf8');
  for(const [page,url] of [[snake,'snake-coins.html'],[letters,'letter-magnets.html']]){assert.ok(page.includes('rel="canonical" href="https://scorchingowl.github.io/GameArcade/'+url+'"'));assert.ok(page.includes('property="og:title"'));assert.ok(page.includes('name="twitter:card"'));assert.ok(page.includes('application/ld+json'));assert.ok(page.includes('name="description"'));}
  assert.ok(map.includes('/snake-coins.html'));assert.ok(map.includes('/letter-magnets.html'));
@@ -721,7 +721,7 @@ test('Letter Magnets mobile page exposes room choices and supports a draggable s
   } finally { if (browser) await browser.close(); await new Promise(resolve => server.close(resolve)); }
 });
 
-test('Snake Coins mobile page exposes room choices, live leaderboard and respawn rules', async () => {
+test('Snaky Dragons mobile page exposes room choices, live leaderboard and respawn rules', async () => {
  const pages={'/':fs.readFileSync(path.join(__dirname,'..','index.html')),'/snake-coins.html':fs.readFileSync(path.join(__dirname,'..','snake-coins.html')),'/snake-coins.js':fs.readFileSync(path.join(__dirname,'..','snake-coins.js')),'/site-nav.js':fs.readFileSync(path.join(__dirname,'..','site-nav.js')),'/supabase.js':"window.supabase={createClient:()=>({channel:()=>{const callbacks=[];return {on:(event,filter,cb)=>{if(event==='presence'&&filter?.event==='sync')callbacks.push(cb);return this;},subscribe:cb=>{setTimeout(()=>{cb('SUBSCRIBED');callbacks.forEach(fn=>fn());},0);return this;},presenceState:()=>({}),track:()=>Promise.resolve(),send:()=>Promise.resolve(),unsubscribe:()=>Promise.resolve()};},removeChannel:()=>Promise.resolve()})};"};
  const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;res.writeHead(200,{'content-type':p.endsWith('.js')?'application/javascript; charset=utf-8':'text/html; charset=utf-8'});res.end(pages[p]||pages['/']);});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
@@ -738,20 +738,20 @@ test('Snake Coins mobile page exposes room choices, live leaderboard and respawn
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 });
 
-test('published Snake Coins page works on a mobile browser', { skip: !process.env.GAMEARCADE_URL }, async () => {
+test('published Snaky Dragons page works on a mobile browser', { skip: !process.env.GAMEARCADE_URL }, async () => {
  let browser;
  try {
   browser=await chromium.launch({headless:true});
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.GAMEARCADE_URL+'snake-coins.html?live-check='+Date.now(),{waitUntil:'networkidle'});
-  assert.match(await page.title(),/Snake Coins/);
-  for(const id of ['createPrivate','hostPublic','joinRandom','joinPrivate','arena','leaderboard'])assert.equal(await page.locator('#'+id).isVisible(),true,'published Snake Coins should expose '+id);
+  assert.match(await page.title(),/Snaky Dragons/);
+  for(const id of ['createPrivate','hostPublic','joinRandom','joinPrivate','arena','leaderboard'])assert.equal(await page.locator('#'+id).isVisible(),true,'published Snaky Dragons should expose '+id);
   assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(),2);
   assert.ok(await page.locator('#arena').evaluate(el=>el.getBoundingClientRect().width>300),'the published arena should fit a phone viewport');
   await page.locator('.rules').evaluate(el=>{el.open=true;});
   assert.match(await page.locator('.rules').innerText(),/five seconds/i);
-  assert.deepEqual(errors,[],'published Snake Coins should not throw JavaScript errors');
+  assert.deepEqual(errors,[],'published Snaky Dragons should not throw JavaScript errors');
   await context.close();
  } finally {if(browser)await browser.close();}
 });
