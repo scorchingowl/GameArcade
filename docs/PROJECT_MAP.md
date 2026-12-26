@@ -106,3 +106,8 @@ GoldShunt controls: team reserves and direction controls live in the collapsed-b
 
 
 GoldShunt homepage art: the game wheel and card preview use larger, bolder character portraits, identifying the dwarf with a lit mining helmet and full beard and the cowboy with a sweeping hat and red neckerchief.
+
+
+## Security and abuse-resilience
+
+See [SECURITY.md](../SECURITY.md) for the current trust boundaries, Supabase dashboard checklist, DDoS/rate-limit responsibilities and incident response. The browser uses only the Supabase publishable key; public Realtime room messages must be treated as untrusted. Weekly GitHub Actions dependency updates are configured in .github/dependabot.yml.
