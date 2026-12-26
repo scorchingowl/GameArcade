@@ -549,7 +549,7 @@ test('published home page links to the separate Pong game page on mobile', { ski
       dwarfBeard: [...el.querySelectorAll('.wheel-dwarf-beard')].map(node => node.getAttribute('d')),
       cowboyHat: el.querySelectorAll('.wheel-cowboy-hat path').length,
       cowboyHead: [...el.querySelectorAll('.wheel-cowboy-head')].map(node => ({rx:node.getAttribute('rx'),ry:node.getAttribute('ry')})),
-      cowboyCorn: el.querySelectorAll('.wheel-cowboy-corn path').length
+      cowboyNeckerchief: el.querySelectorAll('.wheel-cowboy-neckerchief').length
     }));
     assert.deepEqual(wheelMotion.logos, ['owl-pong-bat', 'none', 'owl-insect-bob'], 'Pong and Hexwild animate at logo level while GoldShunt animates its pushing parts');
     assert.equal(wheelMotion.dwarf, 'owl-dwarf-work', 'GoldShunt should animate the dwarf working');
@@ -558,11 +558,11 @@ test('published home page links to the separate Pong game page on mobile', { ski
     assert.equal(await page.locator('#game-wheel .wheel-dwarf').count(), 1, 'GoldShunt should show a distinct dwarf opponent');
     assert.ok(wheelMotion.miningHelmet >= 2, 'the dwarf should be identified by a prominent mining helmet');
     assert.equal(wheelMotion.dwarfBeard.length, 1, 'the dwarf should have a clear beard below the helmet');
-    assert.match(wheelMotion.dwarfBeard[0], /M -50 1.*-18 1/, 'the dwarf beard should be noticeably wider');
+    assert.match(wheelMotion.dwarfBeard[0], /M -53 11.*-15 11/, 'the dwarf beard should be broad and prominent');
     assert.ok(wheelMotion.cowboyHat >= 2, 'the cowboy should be identified by a broad cowboy hat');
     assert.equal(wheelMotion.cowboyHead.length, 1, 'the cowboy should have a normal-sized head visible below the hat');
-    assert.deepEqual(wheelMotion.cowboyHead[0], {rx:'9',ry:'8'}, 'the cowboy head should be normal-sized rather than tiny');
-    assert.ok(wheelMotion.cowboyCorn >= 2, 'the cowboy should have a visible piece of corn in its mouth');
+    assert.deepEqual(wheelMotion.cowboyHead[0], {rx:'15',ry:'14'}, 'the cowboy head should be clearly visible beneath the broad hat');
+    assert.ok(wheelMotion.cowboyNeckerchief >= 1, 'the cowboy should have a distinctive red neckerchief');
     assert.equal(await page.locator('#game-wheel text').filter({ hasText: 'DWARVES  VS  COWBOYS' }).count(), 0, 'GoldShunt wheel art should not add text to the cowboy illustration');
     assert.equal(wheelMotion.insectLegs.length, 6, 'Hexwild should animate six separate legs');
     assert.ok(wheelMotion.insectLegs.every(leg => leg.name === 'owl-insect-step' || leg.name === 'owl-insect-step-reverse'), 'all Hexwild legs should move in alternating directions');

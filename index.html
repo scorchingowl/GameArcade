@@ -154,9 +154,10 @@
    icon.classList.add('wheel-icon-goldshunt');
    // Bold portraits: the miner's lamp helmet and full beard; the cowboy's sweeping hat and red neckerchief.
    const dwarf=make('g',{class:'wheel-dwarf'},icon);
-   make('path',{d:'M -55 -7 Q -55 -34 -34 -36 Q -13 -34 -13 -7 Z',fill:'#d9a64e',stroke:ink,'stroke-width':3},dwarf);
-   make('path',{d:'M -61 -8 Q -34 -1 -7 -8 Q -10 0 -34 2 Q -55 0 -61 -8 Z',fill:'#9b6a2c',stroke:ink,'stroke-width':3},dwarf);
-   make('circle',{cx:-34,cy:-27,r:5,fill:'#fff0a0',stroke:'#fff8d7','stroke-width':2},dwarf);
+   const miningHelmet=make('g',{class:'wheel-mining-helmet'},dwarf);
+   make('path',{d:'M -55 -7 Q -55 -34 -34 -36 Q -13 -34 -13 -7 Z',fill:'#d9a64e',stroke:ink,'stroke-width':3},miningHelmet);
+   make('path',{d:'M -61 -8 Q -34 -1 -7 -8 Q -10 0 -34 2 Q -55 0 -61 -8 Z',fill:'#9b6a2c',stroke:ink,'stroke-width':3},miningHelmet);
+   make('circle',{cx:-34,cy:-27,r:5,fill:'#fff0a0',stroke:'#fff8d7','stroke-width':2},miningHelmet);
    make('ellipse',{cx:-34,cy:5,rx:15,ry:13,fill:'#d7a65c',stroke:ink,'stroke-width':2.5},dwarf);
    make('circle',{cx:-40,cy:3,r:1.8,fill:'#382417'},dwarf);
    make('circle',{cx:-28,cy:3,r:1.8,fill:'#382417'},dwarf);
@@ -169,7 +170,7 @@
    make('path',{d:'M 19 -17 Q 34 -22 49 -17',fill:'none',stroke:'#f0c477','stroke-width':3},cowboyHat);
    make('ellipse',{class:'wheel-cowboy-head',cx:34,cy:7,rx:15,ry:14,fill:'#c98d68',stroke:ink,'stroke-width':2.5},cowboy);
    make('path',{d:'M 19 12 Q 34 7 49 12 L 44 24 Q 34 31 24 24 Z',fill:'#a85b42',stroke:ink,'stroke-width':2.5},cowboy);
-   make('path',{d:'M 20 22 L 34 18 L 48 22 L 43 37 L 34 43 L 25 37 Z',fill:'#b84f37',stroke:ink,'stroke-width':2.5},cowboy);
+   make('path',{class:'wheel-cowboy-neckerchief',d:'M 20 22 L 34 18 L 48 22 L 43 37 L 34 43 L 25 37 Z',fill:'#b84f37',stroke:ink,'stroke-width':2.5},cowboy);
    make('path',{d:'M 34 20 L 34 39',fill:'none',stroke:'#f5bd79','stroke-width':2},cowboy);
    const nuggets=make('g',{class:'wheel-gold-nuggets'},icon);
    for(const [x,y,scale] of [[-2,-10,1],[1,3,.88],[-1,16,.76]]){
