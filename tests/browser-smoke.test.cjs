@@ -723,7 +723,7 @@ test('Snake Coins mobile page exposes room choices, live leaderboard and respawn
  for(const id of ['createPrivate','hostPublic','joinRandom','joinPrivate','arena','leaderboard'])assert.equal(await page.locator('#'+id).isVisible(),true);
  assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(),2);
  const result=await page.evaluate(()=>{const a=window.__snakeTest,now=Date.now();a.setState({players:[{id:'a',name:'A',body:[{x:5,y:5}],dir:'right',nextDir:'right',score:4,high:7,growth:0,alive:true,respawnAt:0},{id:'b',name:'B',body:[{x:9,y:9}],dir:'right',nextDir:'right',score:8,high:8,growth:0,alive:true,respawnAt:0}],coins:[]});const order=a.ordered().map(p=>p.id),p=a.getState().players[0];a.die(p,now);return {order,score:p.score,high:p.high,alive:p.alive,delay:p.respawnAt-now,limits:a.constants};});
- assert.deepEqual(result.order,['b','a']);assert.equal(result.score,0);assert.equal(result.high,7);assert.equal(result.alive,false);assert.equal(result.delay,5000);assert.equal(result.limits.MAX_GROWTH,3);assert.deepEqual(errors,[]);await context.close();
+ assert.deepEqual(result.order,['b','a']);assert.equal(result.score,0);assert.equal(result.high,7);assert.equal(result.alive,false);assert.equal(result.delay,5000);assert.equal(result.limits.MAX_GROWTH,3);assert.equal(await page.evaluate(()=>typeof window.__snakeTest.drawDragon),'function');assert.equal(await page.evaluate(()=>typeof window.__snakeTest.drawTreasureChest),'function');assert.deepEqual(errors,[]);await context.close();
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 });
 
