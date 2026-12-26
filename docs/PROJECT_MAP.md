@@ -11,7 +11,8 @@ index.html
   ├── pong.html       Pong rules, rendering, local controls, online game sync
   ├── goldshunt.html       GoldShunt board, turn state, facing, movement and pushes
   ├── hive.html       Hexwild board, placement, movement and expansion powers
-  └── letter-magnets.html + letter-magnets.js  Shared draggable letter board, private rooms and public matchmaking
+  ├── letter-magnets.html + letter-magnets.js  Shared draggable letter board, private rooms and public matchmaking
+  └── snake-coins.html + snake-coins.js  Multiplayer coin-collecting snake arena, private/public rooms and session leaderboard
 
 room-ui.js            Shared room creation/join interface
 Supabase              Realtime room transport and shared game state
@@ -30,6 +31,7 @@ tests/
 | GoldShunt selection, facing, move/push, turn | `goldshunt.html` | GoldShunt tests; rule help text |
 | Hexwild placement, movement, special powers | `hive.html` | Hive tests; rules/help text |
 | Letter magnets and public/private rooms | `letter-magnets.html`, `letter-magnets.js` | mobile browser tests; Supabase Realtime |
+| Snake Coins movement, scoring, collisions and rooms | `snake-coins.html`, `snake-coins.js` | mobile browser tests; two-browser room tests |
 | Room creation/joining shared by games | `room-ui.js` | all game pages and online tests |
 | Deployment or validation | `.github/workflows/deploy.yml` | `tests/browser-smoke.test.cjs` |
 
@@ -54,6 +56,12 @@ tests/
 - Queen Bee placement is allowed on the first turn but must occur by the fourth turn.
 - Pillbug lift and Mosquito-copying-Pillbug restrictions are deliberate and require careful regression testing.
 - Selection, legal destination, special-action mode and cancellation should remain visually distinct.
+
+### Snake Coins
+- Host-authoritative simulation keeps movement, collisions, coin collection and respawns consistent across clients.
+- A snake starts at three segments and can gain at most three additional segments.
+- Death resets current score but preserves the player's session high score; respawn delay is five seconds.
+- Leaderboard order is current score, then session high score. Rooms are temporary and support up to ten players.
 
 ### Letter Magnets
 - Free-form shared board; participants can add, move and remove any letter magnet.
