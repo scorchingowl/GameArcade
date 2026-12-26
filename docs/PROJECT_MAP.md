@@ -58,8 +58,10 @@ tests/
 - Selection, legal destination, special-action mode and cancellation should remain visually distinct.
 
 ### Snake Coins
-- Player snakes are rendered as colourful Chinese-style dragons with horns, whiskers and scaled bodies; collectible coins are illustrated as gold-filled treasure chests.
-- Host-authoritative simulation keeps movement, collisions, coin collection and respawns consistent across clients.
+- Players have distinct dragon colours; dragons are rendered with horns, whiskers and scaled bodies. Normal and rare gold chests score one and three points respectively.
+- Blue speed powerups grant a temporary five-second boost; red mine powerups arm one automatically dropped mine behind the dragon. Any dragon touching a mine dies, including its owner.
+- Deaths show a short burst animation. Self-collision checks include the tail whenever it does not vacate on that move; collisions also check players between movement ticks.
+- Host-authoritative simulation keeps movement, collisions, powerups, mine placement and respawns consistent across clients.
 - A snake starts at three segments and can gain at most three additional segments.
 - Death resets current score but preserves the player's session high score; respawn delay is five seconds.
 - Leaderboard order is current score, then session high score. Rooms are temporary and support up to ten players.
