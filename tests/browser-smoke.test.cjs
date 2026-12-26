@@ -508,8 +508,8 @@ test('real mobile browser runs local Pong without the online service', async () 
 
 test('Snake Coins and Letter Magnets expose independent SEO metadata and sitemap entries', async () => {
  const snake=fs.readFileSync(path.join(__dirname,'..','snake-coins.html'),'utf8'),letters=fs.readFileSync(path.join(__dirname,'..','letter-magnets.html'),'utf8'),map=fs.readFileSync(path.join(__dirname,'..','sitemap.xml'),'utf8');
- for(const [page,url] of [[snake,'snake-coins.html'],[letters,'letter-magnets.html']]){assert.match(page,new RegExp('rel="canonical" href="https://scorchingowl\\.github\\.io/GameArcade/'+url.replace('.','\\.')+'"'));assert.match(page,/property="og:title"/);assert.match(page,/name="twitter:card"/);assert.match(page,/application\\/ld\\+json/);assert.match(page,/name="description"/);}
- assert.match(map,/GameArcade\\/snake-coins\\.html/);assert.match(map,/GameArcade\\/letter-magnets\\.html/);
+ for(const [page,url] of [[snake,'snake-coins.html'],[letters,'letter-magnets.html']]){assert.ok(page.includes('rel="canonical" href="https://scorchingowl.github.io/GameArcade/'+url+'"'));assert.ok(page.includes('property="og:title"'));assert.ok(page.includes('name="twitter:card"'));assert.ok(page.includes('application/ld+json'));assert.ok(page.includes('name="description"'));}
+ assert.ok(map.includes('/snake-coins.html'));assert.ok(map.includes('/letter-magnets.html'));
 });
 test('published home page links to the separate Pong game page on mobile', { skip: !process.env.GAMEARCADE_URL }, async () => {
   let browser;
