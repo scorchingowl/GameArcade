@@ -588,15 +588,11 @@ test('published home page links to the separate Pong game page on mobile', { ski
     await page.goto(process.env.GAMEARCADE_URL + '?live-check=' + Date.now(), { waitUntil: 'networkidle' });
 
     assert.equal(await page.title(), 'ScorchedOwl Games | Free Online Multiplayer Games', 'home page should use the SEO title');
-    const consentBanner = page.locator('.owl-cookie-banner');
-    await consentBanner.waitFor({ state: 'visible' });
-    assert.match(await consentBanner.innerText(), /^Optional analytics\s+Accept\s+Reject$/, 'consent prompt should show a compact label and two choices');
-    assert.equal(await consentBanner.locator('p').count(), 0, 'consent prompt should not include explanatory or promotional copy');
-    assert.ok(await consentBanner.evaluate(el => el.getBoundingClientRect().width <= 260), 'mobile consent prompt should be a compact notification, not a wide panel');
-    assert.ok(await consentBanner.locator('.owl-cookie-actions').evaluate(el => getComputedStyle(el).display === 'inline-flex'), 'consent choices should sit beside the label rather than in a full-width button row');
-    await consentBanner.getByRole('button', { name: 'Reject', exact: true }).click();
-    assert.equal(await page.evaluate(() => localStorage.getItem('scorchedowl-analytics-consent')), 'rejected', 'analytics should remain disabled when rejected');
+    assert.equal(await page.locator('.owl-privacy-dialog').isVisible(), false, 'a saved privacy choice should prevent the first-visit introduction from interrupting returning visitors');
+    assert.equal(await page.locator('.owl-cookie-banner').count(), 0, 'the old overlapping cookie banner should no longer be present');
+    assert.equal(await page.evaluate(() => localStorage.getItem('scorchedowl-analytics-consent')), 'rejected', 'the saved analytics rejection should remain in place');
     assert.equal(await page.evaluate(() => Boolean(window.__scorchedOwlAnalyticsStarted)), false, 'rejecting analytics must not initialise GA4');
+    assert.equal(await page.getByRole('button', { name: 'Privacy & cookies' }).count(), 1, 'visitors must be able to reopen privacy settings from the footer');
     assert.match(await page.locator('header.top .brand').textContent(), /SCORCHED OWL/, 'the navigation bar should display the Scorched Owl brand');
     assert.equal(await page.locator('.landing-title').count(), 0, 'the redundant large homepage title should stay removed');
     assert.equal(await page.locator('#game-wheel a').count(), 3, 'the rotating wheel should contain one slice for each available game');
