@@ -738,6 +738,7 @@ test('published Snake Coins page works on a mobile browser', { skip: !process.en
   for(const id of ['createPrivate','hostPublic','joinRandom','joinPrivate','arena','leaderboard'])assert.equal(await page.locator('#'+id).isVisible(),true,'published Snake Coins should expose '+id);
   assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(),2);
   assert.ok(await page.locator('#arena').evaluate(el=>el.getBoundingClientRect().width>300),'the published arena should fit a phone viewport');
+  await page.locator('.rules summary').tap();
   assert.match(await page.locator('.rules').innerText(),/five seconds/i);
   assert.deepEqual(errors,[],'published Snake Coins should not throw JavaScript errors');
   await context.close();
