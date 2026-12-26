@@ -726,3 +726,20 @@ test('Snake Coins mobile page exposes room choices, live leaderboard and respawn
  assert.deepEqual(result.order,['b','a']);assert.equal(result.score,0);assert.equal(result.high,7);assert.equal(result.alive,false);assert.equal(result.delay,5000);assert.equal(result.limits.MAX_GROWTH,3);assert.deepEqual(errors,[]);await context.close();
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 });
+
+test('published Snake Coins page works on a mobile browser', { skip: !process.env.GAMEARCADE_URL }, async () => {
+ let browser;
+ try {
+  browser=await chromium.launch({headless:true});
+  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(process.env.GAMEARCADE_URL+'snake-coins.html?live-check='+Date.now(),{waitUntil:'networkidle'});
+  assert.match(await page.title(),/Snake Coins/);
+  for(const id of ['createPrivate','hostPublic','joinRandom','joinPrivate','arena','leaderboard'])assert.equal(await page.locator('#'+id).isVisible(),true,'published Snake Coins should expose '+id);
+  assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(),2);
+  assert.ok(await page.locator('#arena').evaluate(el=>el.getBoundingClientRect().width>300),'the published arena should fit a phone viewport');
+  assert.match(await page.locator('.rules').innerText(),/five seconds/i);
+  assert.deepEqual(errors,[],'published Snake Coins should not throw JavaScript errors');
+  await context.close();
+ } finally {if(browser)await browser.close();}
+});
