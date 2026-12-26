@@ -55,7 +55,7 @@ jobs:
           node --check /tmp/hive.html.js
           node --check letter-magnets.js
           node --check snake-coins.js
-          node --test tests/game-smoke.test.cjs
+          node --test tests/game-smoke.test.cjs tests/adsense.test.cjs
       - name: Install real-browser test dependencies
         run: |
           npm install --prefix /tmp/gamearcade-browser --cache ~/.npm --prefer-offline --no-audit --no-fund playwright@1.57.0

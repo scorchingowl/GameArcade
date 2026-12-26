@@ -43,3 +43,4 @@ What credible alternatives were considered, and why were they not chosen?
 ## Existing decisions
 
 - 0007 records the security boundaries and abuse-resilience approach for the static GitHub Pages and Supabase Realtime architecture.
+- 0008 records the gated Google AdSense Auto ads integration and consent dependency.

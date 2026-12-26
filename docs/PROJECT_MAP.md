@@ -111,3 +111,8 @@ GoldShunt homepage art: the game wheel and card preview use larger, bolder chara
 ## Security and abuse-resilience
 
 See [SECURITY.md](../SECURITY.md) for the current trust boundaries, Supabase dashboard checklist, DDoS/rate-limit responsibilities and incident response. The browser uses only the Supabase publishable key; public Realtime room messages must be treated as untrusted. Weekly GitHub Actions dependency updates are configured in .github/dependabot.yml.
+
+
+## Advertising integration
+
+`adsense.js` is loaded through the shared navigation bootstrap used by every page. It deliberately makes no network request until a valid AdSense publisher ID and a configured Google-certified CMP are supplied. Install Google's certified Funding Choices/CMP code before setting `window.SCORCHED_OWL_ADSENSE` in the bootstrap. Enable bottom anchor formats in the AdSense Auto ads account settings. Advertising consent remains separate from the existing analytics preference.
