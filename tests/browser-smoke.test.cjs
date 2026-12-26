@@ -6,7 +6,7 @@ const path = require('node:path');
 const { chromium } = require('/tmp/gamearcade-browser/node_modules/playwright');
 
 test('real mobile browser runs local Pong without the online service', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/goldshunt.html': fs.readFileSync(path.join(__dirname, '..', 'goldshunt.html')), '/hive.html': fs.readFileSync(path.join(__dirname, '..', 'hive.html')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')), '/analytics-consent.js': fs.readFileSync(path.join(__dirname, '..', 'analytics-consent.js')) };
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/index.html': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/pong.html': fs.readFileSync(path.join(__dirname, '..', 'pong.html')), '/goldshunt.html': fs.readFileSync(path.join(__dirname, '..', 'goldshunt.html')), '/hive.html': fs.readFileSync(path.join(__dirname, '..', 'hive.html')), '/letter-magnets.html': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.html')), '/letter-magnets.js': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.js')), '/room-ui.js': fs.readFileSync(path.join(__dirname, '..', 'room-ui.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')), '/analytics-consent.js': fs.readFileSync(path.join(__dirname, '..', 'analytics-consent.js')) };
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
@@ -332,7 +332,7 @@ test('real mobile browser runs local Pong without the online service', async () 
       {x:0,y:2,type:'E',dir:1},{x:1,y:2,type:'R',dir:3},{x:2,y:2,type:'rock'}
     ],'E'));
     await page.evaluate(() => window.__goldshuntTest.select(10));
-    await page.locator('#manual-controls summary').tap();
+    if (!await page.locator('#manual-controls').evaluate(el => el.open)) await page.locator('#manual-controls summary').tap();
     await page.locator('.direction-pad [data-dir="0"]').tap();
     await page.locator('#board .cell').nth(11).tap();
     oneActionState = await page.evaluate(() => window.__goldshuntTest.getState());
@@ -679,4 +679,31 @@ test('GoldShunt online room synchronises alternating turns between two players',
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
+});
+
+test('Letter Magnets mobile page exposes room choices and supports a draggable shared-board letter', async () => {
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/letter-magnets.html': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.html')), '/letter-magnets.js': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')) };
+  const server = http.createServer((req, res) => { const pathname = new URL(req.url, 'http://localhost').pathname; res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' }); res.end(pages[pathname] || pages['/']); });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.goto('http://127.0.0.1:' + server.address().port + '/letter-magnets.html');
+    assert.equal(await page.locator('#createPrivate').isVisible(), true);
+    assert.equal(await page.locator('#hostPublic').isVisible(), true);
+    assert.equal(await page.locator('#joinRandom').isVisible(), true);
+    assert.equal(await page.locator('#joinPrivate').isVisible(), true);
+    assert.equal(await page.locator('#tray button').count(), 26);
+    await page.locator('#tray button[aria-label="Add letter A"]').tap();
+    assert.equal(await page.locator('#board .magnet').count(), 1);
+    assert.equal(await page.locator('#board .magnet').textContent(), 'A');
+    assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').count(), 2);
+    assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(0).locator('a').count(), 3);
+    assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(), 1);
+    assert.deepEqual(errors, []);
+    await context.close();
+  } finally { if (browser) await browser.close(); await new Promise(resolve => server.close(resolve)); }
 });
