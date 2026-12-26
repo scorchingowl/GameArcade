@@ -701,7 +701,7 @@ test('Letter Magnets mobile page exposes room choices and supports a draggable s
     assert.equal(await page.locator('#tray button').count(), 26);
     await page.locator('#tray button[aria-label="Add letter A"]').tap();
     assert.equal(await page.locator('#board .magnet').count(), 1);
-    assert.equal(await page.locator('#board .magnet').textContent(), 'A');
+    assert.equal(await page.locator('#board .magnet > span:not(.remove)').textContent(), 'A');
     assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').count(), 2);
     assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(0).locator('a').count(), 3);
     assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(), 1);
