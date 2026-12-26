@@ -4,7 +4,7 @@ This document is the fast orientation guide for Scorched Owl Arcade. Read it bef
 
 ## Search discovery and public-room flow
 
-Snaky Dragons and Letter Magnets are separate indexable game pages. Their canonical URLs, Open Graph/Twitter metadata and VideoGame JSON-LD describe each game; `sitemap.xml` lists both. Their public lobbies and realtime room channels are namespaced separately so random matchmaking cannot mix game types. Spectators do not consume the ten player places; hosts approve explicit play requests. Quickplay joins an available public room or creates a new public one.
+Snaky Dragons and Letter Magnets are separate indexable game pages. Their canonical URLs, Open Graph/Twitter metadata and VideoGame JSON-LD describe each game; `sitemap.xml` lists both. Their public lobbies and realtime room channels are namespaced separately so random matchmaking cannot mix game types. Spectators do not consume the ten player places; hosts approve explicit play requests. Presence reconciliation releases places when participants leave, and returning Snaky Dragons players are reactivated with the room and session scores intact. Quickplay joins an available public room or creates a new public one.
 
 ## Runtime architecture
 
