@@ -2,6 +2,10 @@
 
 This document is the fast orientation guide for Scorched Owl Arcade. Read it before making a change that spans more than one file.
 
+## Search discovery and public-room flow
+
+Snake Coins and Letter Magnets are separate indexable game pages. Their canonical URLs, Open Graph/Twitter metadata and VideoGame JSON-LD describe each game; `sitemap.xml` lists both. Their public lobbies and realtime room channels are namespaced separately so random matchmaking cannot mix game types. Spectators do not consume the ten player places; hosts approve explicit play requests. Quickplay joins an available public room or creates a new public one.
+
 ## Runtime architecture
 
 The site is deliberately simple: separate HTML pages with page-local CSS and JavaScript, plus a shared JavaScript file for online-room UI. GitHub Pages serves the files directly; there is no application server or front-end framework.

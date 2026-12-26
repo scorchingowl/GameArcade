@@ -506,6 +506,11 @@ test('real mobile browser runs local Pong without the online service', async () 
 });
 
 
+test('Snake Coins and Letter Magnets expose independent SEO metadata and sitemap entries', async () => {
+ const snake=fs.readFileSync(path.join(__dirname,'..','snake-coins.html'),'utf8'),letters=fs.readFileSync(path.join(__dirname,'..','letter-magnets.html'),'utf8'),map=fs.readFileSync(path.join(__dirname,'..','sitemap.xml'),'utf8');
+ for(const [page,url] of [[snake,'snake-coins.html'],[letters,'letter-magnets.html']]){assert.match(page,new RegExp('rel="canonical" href="https://scorchingowl\\.github\\.io/GameArcade/'+url.replace('.','\\.')+'"'));assert.match(page,/property="og:title"/);assert.match(page,/name="twitter:card"/);assert.match(page,/application\\/ld\\+json/);assert.match(page,/name="description"/);}
+ assert.match(map,/GameArcade\\/snake-coins\\.html/);assert.match(map,/GameArcade\\/letter-magnets\\.html/);
+});
 test('published home page links to the separate Pong game page on mobile', { skip: !process.env.GAMEARCADE_URL }, async () => {
   let browser;
   try {
@@ -689,7 +694,7 @@ test('GoldShunt online room synchronises alternating turns between two players',
 });
 
 test('Letter Magnets mobile page exposes room choices and supports a draggable shared-board letter', async () => {
-  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/letter-magnets.html': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.html')), '/letter-magnets.js': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')) };
+  const pages = { '/': fs.readFileSync(path.join(__dirname, '..', 'index.html')), '/letter-magnets.html': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.html')), '/letter-magnets.js': fs.readFileSync(path.join(__dirname, '..', 'letter-magnets.js')), '/site-nav.js': fs.readFileSync(path.join(__dirname, '..', 'site-nav.js')), '/supabase.js': "window.supabase={createClient:()=>({channel:()=>{const callbacks=[];return {on:(event,filter,cb)=>{if(event==='presence'&&filter?.event==='sync')callbacks.push(cb);return this;},subscribe:cb=>{setTimeout(()=>{cb('SUBSCRIBED');callbacks.forEach(fn=>fn());},0);return this;},presenceState:()=>({}),track:()=>Promise.resolve(),send:()=>Promise.resolve(),unsubscribe:()=>Promise.resolve()};},removeChannel:()=>Promise.resolve()})};" };
   const server = http.createServer((req, res) => { const pathname = new URL(req.url, 'http://localhost').pathname; res.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/html; charset=utf-8' }); res.end(pages[pathname] || pages['/']); });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   let browser;
@@ -702,6 +707,7 @@ test('Letter Magnets mobile page exposes room choices and supports a draggable s
     assert.equal(await page.locator('#createPrivate').isVisible(), true);
     assert.equal(await page.locator('#hostPublic').isVisible(), true);
     assert.equal(await page.locator('#joinRandom').isVisible(), true);
+    assert.equal(await page.locator('#joinGame').isVisible(), true);
     assert.equal(await page.locator('#joinPrivate').isVisible(), true);
     assert.equal(await page.locator('#tray button').count(), 26);
     await page.locator('#tray button[aria-label="Add letter A"]').tap();
@@ -716,15 +722,15 @@ test('Letter Magnets mobile page exposes room choices and supports a draggable s
 });
 
 test('Snake Coins mobile page exposes room choices, live leaderboard and respawn rules', async () => {
- const pages={'/':fs.readFileSync(path.join(__dirname,'..','index.html')),'/snake-coins.html':fs.readFileSync(path.join(__dirname,'..','snake-coins.html')),'/snake-coins.js':fs.readFileSync(path.join(__dirname,'..','snake-coins.js')),'/site-nav.js':fs.readFileSync(path.join(__dirname,'..','site-nav.js'))};
+ const pages={'/':fs.readFileSync(path.join(__dirname,'..','index.html')),'/snake-coins.html':fs.readFileSync(path.join(__dirname,'..','snake-coins.html')),'/snake-coins.js':fs.readFileSync(path.join(__dirname,'..','snake-coins.js')),'/site-nav.js':fs.readFileSync(path.join(__dirname,'..','site-nav.js')),'/supabase.js':"window.supabase={createClient:()=>({channel:()=>{const callbacks=[];return {on:(event,filter,cb)=>{if(event==='presence'&&filter?.event==='sync')callbacks.push(cb);return this;},subscribe:cb=>{setTimeout(()=>{cb('SUBSCRIBED');callbacks.forEach(fn=>fn());},0);return this;},presenceState:()=>({}),track:()=>Promise.resolve(),send:()=>Promise.resolve(),unsubscribe:()=>Promise.resolve()};},removeChannel:()=>Promise.resolve()})};"};
  const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;res.writeHead(200,{'content-type':p.endsWith('.js')?'application/javascript; charset=utf-8':'text/html; charset=utf-8'});res.end(pages[p]||pages['/']);});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  try{browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port+'/snake-coins.html');
- for(const id of ['createPrivate','hostPublic','joinRandom','joinPrivate','arena','leaderboard'])assert.equal(await page.locator('#'+id).isVisible(),true);
+ for(const id of ['createPrivate','hostPublic','joinRandom','joinGame','joinPrivate','arena','leaderboard'])assert.equal(await page.locator('#'+id).isVisible(),true);
  assert.equal(await page.locator('#arcade-main-nav .arcade-nav-group').nth(1).locator('a').count(),2);
  const result=await page.evaluate(()=>{const a=window.__snakeTest,now=Date.now();a.setState({players:[{id:'a',name:'A',body:[{x:5,y:5}],dir:'right',nextDir:'right',score:4,high:7,growth:0,alive:true,respawnAt:0},{id:'b',name:'B',body:[{x:9,y:9}],dir:'right',nextDir:'right',score:8,high:8,growth:0,alive:true,respawnAt:0}],coins:[]});const order=a.ordered().map(p=>p.id),p=a.getState().players[0];a.die(p,now);return {order,score:p.score,high:p.high,alive:p.alive,delay:p.respawnAt-now,limits:a.constants};});
  assert.deepEqual(result.order,['b','a']);assert.equal(result.score,0);assert.equal(result.high,7);assert.equal(result.alive,false);assert.equal(result.delay,5000);assert.equal(result.limits.MAX_GROWTH,3);assert.equal(await page.evaluate(()=>typeof window.__snakeTest.drawDragon),'function');assert.equal(await page.evaluate(()=>typeof window.__snakeTest.drawTreasureChest),'function');
- const mechanics=await page.evaluate(()=>{const a=window.__snakeTest,now=Date.now(),base={id:'self',name:'Self',body:[{x:5,y:5},{x:5,y:6},{x:4,y:6},{x:4,y:5}],dir:'right',nextDir:'down',score:2,high:2,growth:0,alive:true,respawnAt:0,color:'#ff684d',online:true};a.setState({players:[base],coins:[],powerups:[],mines:[]});a.setHostMode();a.tick(now);const selfDied=!a.getState().players[0].alive,deathFx=a.getState().deathEffects.length>0;const runner={...base,id:'runner',body:[{x:5,y:5},{x:4,y:5},{x:3,y:5}],dir:'right',nextDir:'right',alive:true,mineCharges:1};a.setState({players:[runner],coins:[],powerups:[],mines:[]});a.tick(now+40);const mineDropped=a.getState().mines.some(m=>m.x===3&&m.y===5);const victim={...runner,id:'victim',body:[{x:5,y:5},{x:4,y:5},{x:3,y:5}],mineCharges:0};a.setState({players:[victim],coins:[],powerups:[],mines:[{x:6,y:5,expiresAt:now+10000}]});a.tick(now+80);const mineKills=a.getState().players[0].alive===false;const scorer={...runner,id:'scorer',body:[{x:5,y:5},{x:4,y:5},{x:3,y:5}],score:0,high:0,mineCharges:0};a.setState({players:[scorer],coins:[],powerups:[{x:6,y:5,type:'triple'}],mines:[]});a.tick(now+120);return {selfDied,deathFx,mineDropped,mineKills,rareChestScore:a.getState().players[0].score};});
+ const mechanics=await page.evaluate(()=>{const a=window.__snakeTest,now=Date.now(),base={id:'self',name:'Self',body:[{x:5,y:5},{x:5,y:6},{x:4,y:6},{x:4,y:5}],dir:'right',nextDir:'down',score:2,high:2,growth:0,alive:true,respawnAt:0,color:'#ff684d',online:true};a.setState({players:[base],coins:[],powerups:[],mines:[]});a.setHostMode();a.tick(now);const selfDied=!a.getState().players[0].alive,deathFx=a.getState().deathEffects.length>0;const runner={...base,id:'runner',body:[{x:5,y:5},{x:4,y:5},{x:3,y:5}],dir:'right',nextDir:'right',alive:true,mineCharges:1};a.setState({players:[runner],coins:[],powerups:[],mines:[]});a.tick(now+200);const mineDropped=a.getState().mines.some(m=>m.x===3&&m.y===5);const victim={...runner,id:'victim',body:[{x:5,y:5},{x:4,y:5},{x:3,y:5}],mineCharges:0};a.setState({players:[victim],coins:[],powerups:[],mines:[{x:6,y:5,expiresAt:now+10000}]});a.tick(now+400);const mineKills=a.getState().players[0].alive===false;const scorer={...runner,id:'scorer',body:[{x:5,y:5},{x:4,y:5},{x:3,y:5}],score:0,high:0,mineCharges:0};a.setState({players:[scorer],coins:[],powerups:[{x:6,y:5,type:'triple'}],mines:[]});a.tick(now+600);return {selfDied,deathFx,mineDropped,mineKills,rareChestScore:a.getState().players[0].score};});
  assert.deepEqual(mechanics,{selfDied:true,deathFx:true,mineDropped:true,mineKills:true,rareChestScore:3});
  assert.deepEqual(errors,[]);await context.close();
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
