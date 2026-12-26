@@ -23,7 +23,7 @@ jobs:
       - name: Set up Pages
         uses: actions/configure-pages@v5
       - name: Restore dependency and browser caches
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.npm
